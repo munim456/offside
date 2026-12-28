@@ -22,7 +22,7 @@ const FORM={
 const STYLE={def:[.84,.82],bal:[1,1],att:[1.17,1.2]}; // goals scored, goals let in
 /* seven rounds, each with the range of opponents it draws from: 0 is the weakest squad, 1 the strongest */
 const ROUNDS=[[.1,.5],[.25,.65],[.45,.8],[.6,.88],[.72,.95],[.82,.98],[.9,1]];
-const EASE=.65;
+const EASE=.75;
 const GROUP=3,NEED=4;
 const fits=(kind,p)=>[...p[4]].some(c=>FIT[kind].includes(c));
 /* xi: [[kind,player],...] */
@@ -95,7 +95,7 @@ function draw(squads,open,picked,seen,where=()=>true,rnd=Math.random){
  return ok.length?ok[Math.floor(rnd()*ok.length)]:-1}
 return{FORM,STYLE,GROUP,NEED,fits,strength,overall,tournament,duel,points,tally,draw}})();
 function SevenWins({$,t,num,panel,toast,img,DB}){
-const E=SevenEngine,KEY='offside-seven',DATA=2,RULES=3,ROLLS=3;
+const E=SevenEngine,KEY='offside-seven',DATA=2,RULES=4,ROLLS=3;
 /* Raise DATA when the squads or the order of players in squads.json change: saved teams point into it.
    Raise RULES when that, a rating or the engine above changes, so two phones never work out a match differently. */
 const $app=()=>$('#app'),here=()=>location.hash==='#game',calm=Art.calm,buzz=n=>{try{navigator.vibrate?.(n)}catch{}};
@@ -134,7 +134,7 @@ function field(live){
   const label=p?`${full(p)}, ${t(PLACE[k])}`:`${t(PLACE[k])}, ${t(['open','খালি'])}`;
   const [px,py]=Art.pct('full',x*.68,y*1.02+3);return `<button style="--x:${px};--y:${py};--w:${slots().filter(s=>Math.abs(s[2]-y)<4).length>3?19.5:25}%" class="${p?'in':'gap'}${on?' glow':''}${held?' held':''}" data-x="slot" data-i="${i}" aria-label="${label}"${live&&(p||on)?'':' disabled'}>${shirt(p?p[3]||0:undefined,k==='G'?'gk':'')}<span${p&&p[1].length>8?' class="long"':''}>${p?p[1]:t(PLACE[k])}</span>${p&&!g.hide?`<b>${num(p[5])}</b>`:''}</button>`}).join('')}</div>`}
 const seg=(o,d,v)=>`<div class="seg">${Object.entries(o).map(([k,w])=>`<button data-x="${d}" data-v="${k}" aria-pressed="${k===String(v)}">${t(w)}</button>`).join('')}</div>`;
-const credit=()=>`<p class="fine">${t(['Squads come from the','দলের তথ্য এসেছে'])} <a href="https://www.github.com/jfjelstul/worldcup">Fjelstul World Cup Database</a> ${t(['','থেকে'])} (1970–2022, © 2023 Joshua C. Fjelstul, Ph.D., <a href="https://creativecommons.org/licenses/by-sa/4.0/legalcode">CC BY-SA 4.0</a>), ${t(['the','আর'])} <a href="https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset">FIFA World Cup 2026 Dataset</a> ${t(['and','ও'])} <a href="https://github.com/openfootball/worldcup.json">openfootball</a> (2026)${t(['. We adapted it for this game: men’s squads from 1970 to 2026, players who got on the pitch. The ratings are our own. They measure what a player did at that World Cup, not a whole career. This game is not connected with FIFA or any team.',' থেকে। এই গেমের জন্য বদলানো হয়েছে: ১৯৭০ থেকে ২০২৬ পর্যন্ত পুরুষ দল, যারা মাঠে নেমেছেন। রেটিং আমাদের নিজস্ব। এটি শুধু ওই বিশ্বকাপের খেলা মাপে, পুরো ক্যারিয়ার নয়। ফিফা বা কোনো দলের সঙ্গে এই গেমের সম্পর্ক নেই।'])}</p>`;
+const credit=()=>`<p class="fine">${t(['Squads come from the','দলের তথ্য এসেছে'])} <a href="https://www.github.com/jfjelstul/worldcup">Fjelstul World Cup Database</a> ${t(['','থেকে'])} (1970–2022, © 2023 Joshua C. Fjelstul, Ph.D., <a href="https://creativecommons.org/licenses/by-sa/4.0/legalcode">CC BY-SA 4.0</a>), ${t(['the','আর'])} <a href="https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset">FIFA World Cup 2026 Dataset</a> ${t(['and','ও'])} <a href="https://github.com/openfootball/worldcup.json">openfootball</a> (2026)${t(['. We adapted it for this game: men’s squads from 1970 to 2026, players who got on the pitch. The ratings are our own. They count what a player did at that World Cup, and keep the great names of the time strong, using career awards listed on Wikipedia (CC BY-SA 4.0). This game is not connected with FIFA or any team.',' থেকে। এই গেমের জন্য বদলানো হয়েছে: ১৯৭০ থেকে ২০২৬ পর্যন্ত পুরুষ দল, যারা মাঠে নেমেছেন। রেটিং আমাদের নিজস্ব। এতে ওই বিশ্বকাপের খেলা ধরা হয়, আর উইকিপিডিয়ায় থাকা ক্যারিয়ারের পুরস্কার (CC BY-SA 4.0) দেখে সে সময়ের বড় তারকাদের রেটিং উঁচু রাখা হয়। ফিফা বা কোনো দলের সঙ্গে এই গেমের সম্পর্ক নেই।'])}</p>`;
 const record=c=>`${num(c.w)}–${num(c.l)}`;
 /* ---------- screens ---------- */
 function page(){

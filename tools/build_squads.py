@@ -4,17 +4,20 @@ Usage:
   git clone https://github.com/jfjelstul/worldcup
   git clone https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset
   git clone https://github.com/openfootball/worldcup.json
-  python3 tools/build_squads.py worldcup/data-csv FIFA-World-Cup-2026-Dataset/data/csv worldcup.json/2026
+  git clone https://github.com/SpoicyCurri/ballon-d-ata
+  python3 tools/build_squads.py worldcup/data-csv FIFA-World-Cup-2026-Dataset/data/csv worldcup.json/2026 ballon-d-ata/data
 
 Sources: 1970 to 2022 is the Fjelstul World Cup Database, (c) 2023 Joshua C. Fjelstul, Ph.D., CC BY-SA 4.0.
 2026 is the FIFA World Cup 2026 Dataset by mominullptr (CC0), with shirt numbers from openfootball (CC0).
 The build stops if those two disagree on a 2026 score or a starting eleven.
-squads.json is adapted from them and carries the CC BY-SA 4.0 license. The ratings are ours: they are
-worked out only from what each player and team did at World Cups, by the formula in rate().
+Career honours are the Ballon d'Or rankings 1956 to 2025 from ballon-d-ata by SpoicyCurri (MIT, taken from Wikipedia) and
+the South American Footballer of the Year (tools/south_america.csv, from Wikipedia, winners checked against rsssf.org).
+squads.json is adapted from them and carries the CC BY-SA 4.0 license. The ratings are ours. rate() works out what a
+player and team did at one World Cup. star() then keeps the famous names strong even in a poor one.
 """
 import collections, csv, json, math, pathlib, re, sys, unicodedata
 
-SRC, NEW, OPEN = map(pathlib.Path, sys.argv[1:4])
+SRC, NEW, OPEN, HONOURS = map(pathlib.Path, sys.argv[1:5])
 OUT = pathlib.Path(__file__).resolve().parent.parent / 'squads.json'
 FIRST = 1970  # line-ups are only recorded from this tournament on
 
@@ -214,6 +217,56 @@ def rate(key, pid, mine, p, record):
     return round(max(58, x))
 
 
+
+# Countries that share players under another name, and names the two sources spell differently.
+NATION = {'West Germany': 'Germany', 'Soviet Union': 'Russia', 'Ukraine': 'Russia', 'SFR Yugoslavia': 'Yugoslavia',
+          'FR Yugoslavia': 'Yugoslavia', 'Serbia and Montenegro': 'Yugoslavia', 'Serbia': 'Yugoslavia', 'Croatia': 'Yugoslavia',
+          'Slovenia': 'Yugoslavia', 'Bosnia and Herzegovina': 'Yugoslavia', 'Czech Republic': 'Czechoslovakia',
+          'Slovakia': 'Czechoslovakia', 'Ireland': 'Republic of Ireland'}
+# Same name, two players: which one the award went to.
+WHOSE = {'Luis Suárez': 'Uruguay', 'Carlos Sánchez': 'Uruguay', 'Pedro': 'Brazil'}
+ALIAS = json.loads((pathlib.Path(__file__).parent / 'star_names.json').read_text('utf-8'))
+honours = collections.defaultdict(list)  # player id: [(year, how much it counts)]
+
+
+def add_honours():
+    """Finds each honoured player in the squads by name and country."""
+    people = collections.defaultdict(set)
+    for (y, team, pid), mine in apps.items():
+        full = words(mine[0]['family_name'] + ' ' + mine[0]['given_name'].replace('not applicable', ''))
+        people[frozenset(full)].add((pid, NATION.get(team, team), y))
+
+    def add(player, nation, when, worth):
+        name = ALIAS.get(player, player)
+        near = {pid for pid, t, y in people[frozenset(words(name))] if abs(y - when) <= 16 and (not nation or t == NATION.get(nation, nation))}
+        if len(near) == 1:
+            honours[near.pop()].append((when, worth))
+        elif near and not nation and player in WHOSE:
+            add(player, WHOSE[player], when, worth)
+        elif near:
+            print('Two players could be', player, when)
+
+    with open(HONOURS / 'ballon_dor_all_years.csv', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            k = float(r['rank'] or 30)
+            add(r['player'], r['nationality'], int(r['year']),
+                next(w for top, w in ((1, 1), (2, .8), (3, .7), (5, .55), (10, .4), (20, .22), (99, .12)) if k <= top))
+    with open(pathlib.Path(__file__).parent / 'south_america.csv', encoding='utf-8') as f:
+        for r in csv.DictReader(f):  # until 1994 the Ballon d'Or was for Europeans only, so this counts for more
+            add(r['player'], '', int(r['year']), {1: .8, 2: .5, 3: .4}[int(r['rank'])] * (1 if int(r['year']) < 1995 else .4))
+
+
+def star(pid, when, own):
+    """The least a player gets that year: career honours near it, or a great World Cup of theirs in another year."""
+    s = sum(w * max(.1, min(1, 1 - (abs(y - when) - 3) / 10)) for y, w in honours[pid])
+    least = 80 + 16 * (1 - math.exp(-s / 1.2)) if s else 0
+    for y, r in own.items():
+        if r >= 90:
+            least = max(least, r - 4 - .8 * abs(y - when))
+    return round(max(own[when], least))
+
+
+add_honours()
 ids, squads = {}, []
 for key in sorted(games):
     if key[0] < FIRST:
@@ -236,9 +289,18 @@ for key in sorted(games):
         a[5] = final.get(a[0], a[5])
     squads.append([key[1], key[0], players])
 
+own = collections.defaultdict(dict)
+number = {n: pid for pid, n in ids.items()}
+for _, y, players in squads:
+    for a in players:
+        own[a[0]][y] = a[5]
+for _, y, players in squads:
+    for a in players:
+        a[5] = star(number[a[0]], y, own[a[0]])
+
 OUT.write_text(json.dumps({'source': 'Adapted from the Fjelstul World Cup Database (1970 to 2022), (c) 2023 Joshua C. Fjelstul, Ph.D., '
                            'https://www.github.com/jfjelstul/worldcup, CC BY-SA 4.0. 2026: FIFA World Cup 2026 Dataset by '
-                           'mominullptr and openfootball, both CC0. Changed: reduced to men\'s squads from 1970, joined '
+                           'mominullptr and openfootball, both CC0. Career honours from Wikipedia, CC BY-SA 4.0. Changed: reduced to men\'s squads from 1970, joined '
                            'together, with ratings added.', 'squads': squads},
                           ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print(len(squads), 'squads,', sum(len(s[2]) for s in squads), 'players,', OUT.stat().st_size, 'bytes')

@@ -36,7 +36,7 @@ The running, kicking, walking and standing movements come from the Carnegie Mell
 
 ## Squad data license
 
-`squads.json` covers 1970 to 2022 from the [Fjelstul World Cup Database](https://www.github.com/jfjelstul/worldcup), © 2023 Joshua C. Fjelstul, Ph.D., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode), and 2026 from the [FIFA World Cup 2026 Dataset](https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset) and [openfootball](https://github.com/openfootball/worldcup.json), both CC0. The build checks that the two 2026 sources agree on every score and starting eleven. `squads.json` is shared under CC BY-SA 4.0. Changes: men's squads from 1970 only, players who appeared in a match only, with our own ratings added.
+`squads.json` covers 1970 to 2022 from the [Fjelstul World Cup Database](https://www.github.com/jfjelstul/worldcup), © 2023 Joshua C. Fjelstul, Ph.D., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode), and 2026 from the [FIFA World Cup 2026 Dataset](https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset) and [openfootball](https://github.com/openfootball/worldcup.json), both CC0. The build checks that the two 2026 sources agree on every score and starting eleven. The ratings also use career awards: the Ballon d'Or rankings from [ballon-d-ata](https://github.com/SpoicyCurri/ballon-d-ata) (MIT) and the South American Footballer of the Year (`tools/south_america.csv`), both from Wikipedia, CC BY-SA 4.0. `squads.json` is shared under CC BY-SA 4.0. Changes: men's squads from 1970 only, players who appeared in a match only, with our own ratings added.
 
 ## Data
 
