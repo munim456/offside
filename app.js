@@ -107,6 +107,7 @@ function home(){
  <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
  <div class="do"><a class="btn" href="#offside">${t(['Watch offside in 3D','৩ডি-তে অফসাইড দেখুন'])}</a><a class="btn line" href="#quiz">${t(['Test yourself','নিজেকে যাচাই করুন'])}</a></div></section>
  <section class="band ask">${finder()}</section>
+ ${Scores.today()}
  <section class="band"><h2>${t(['See every rule happen','প্রতিটি নিয়ম চোখে দেখুন'])}</h2><div class="swipe shots">${[...new Set(['offside','penalty','fouls','freekick','goal','var',...ORDER()])].map(k=>`<a href="${to(k)}"><img src="art/see-${k}.webp" width="520" height="400" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>${t(LAW[k].t)}</span></a>`).join('')}</div></section>
  <section class="band pitchy"><div><h2>${t(['Tap the pitch to find a rule','মাঠে ট্যাপ করে নিয়ম খুঁজুন'])}</h2><p class="lead">${t(['Each name sits where that rule usually matters.','যে নিয়ম যেখানে বেশি লাগে, নামটি সেখানেই আছে।'])}</p></div>
  <div class="map"><canvas aria-hidden="true"></canvas>${SPOTS.map((s,i)=>{const a=pin(s,'full'),b=pin(s,'wide');return`<button style="--x:${a[0]};--y:${a[1]};--u:${b[0]};--v:${b[1]};--i:${i}" data-law="${s[0]}"${s[4]?' class="hot"':''}><span>${t(s[3])}</span></button>`}).join('')}</div></section>
@@ -116,7 +117,7 @@ function home(){
  ${APK&&/Android/.test(navigator.userAgent)&&!/OffsideAndroid\//.test(navigator.userAgent)?`<section class="band"><div class="get"><img src="icon-192.png" width="56" height="56" alt=""><div><h2>${t(['Offside for Android','অ্যান্ড্রয়েডের জন্য অফসাইড'])}</h2><p>${t(['The full app as an APK file.','পুরো অ্যাপ, APK ফাইল হিসেবে।'])}</p></div><a class="btn" href="${APK}">${t(['Download for Android','অ্যান্ড্রয়েড অ্যাপ ডাউনলোড করুন'])}</a></div></section>`:''}
  ${Account.invite()}
  <section class="band" id="install" hidden></section>`;
- $('#find').addEventListener('input',search);installCard();passing();
+ $('#find').addEventListener('input',search);installCard();passing();Scores.start();
  const v=$('.open video'),b=$('.open .again'),show=()=>{b.dataset.on=v.paused?'':'1';b.setAttribute('aria-label',v.paused?t(['Play the film','ভিডিও চালান']):t(['Pause the film','ভিডিও থামান']))};
  v.muted=true;v.onplay=v.onpause=show;b.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();show();
  /* the film rests while it is off the screen */
@@ -400,12 +401,15 @@ function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,
 /* ---------- shell ---------- */
 const Seven=SevenWins({$,t,num,panel,toast,img,DB});
 const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),forget:()=>DO.forget()});
+const Scores=OffsideMatches({$,t,num,DB,bn:()=>L});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
 referee:[referee,['Quiz','কুইজ'],'<circle cx="9" cy="14" r="5.5"/><circle cx="9" cy="14" r="1.5"/><path d="M9 8.5h12v4h-6.7M12 5.5V3M8 5.5L7 3.5"/>'],
 game:[Seven.page,['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
 news:[news,['New','নতুন']],
+/* opens from the Match scores card on Home */
+matches:[Scores.page],
 /* every rule has its own address, such as #law-corner */
 law:[law],
 /* no icon: these open from the account button, not the menu */
@@ -425,7 +429,7 @@ function render(top){
  if(top){scrollTo(0,0);if(!Art.calm()){const o=Object.keys(PAGES),d=Math.sign(o.indexOf(page())-o.indexOf(was));$('#app').animate({opacity:[0,1],translate:[`${d*26}px 0`,'0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}}
  was=page()}
 /* marks the open page in the menu and slides the gold marker to it */
-const TAB={news:'home',law:'rules'};
+const TAB={news:'home',matches:'home',law:'rules'};
 function tabs(){
  const k=TAB[page()]||page();$$('#nav a').forEach(a=>{if(a.dataset.tab===k)a.setAttribute('aria-current',k===page()?'page':'true');else a.removeAttribute('aria-current')});
  const i=$('#nav [aria-current] i'),b=$('#nav b');b.hidden=!i;if(!i)return;

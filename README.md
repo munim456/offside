@@ -14,6 +14,7 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 - `tools/art/`: the Blender (bpy) scripts that made the pictures.
 - `men.js`, `art/men-data.js`, `art/man-*.webp`, `art/cloth.webp`, `art/crowd.webp`: the footballers in the 3D rules: three bodies with bones, and short recorded movements. `tools/art/men/` makes them.
 - `account.js`, `account.css`: optional accounts (log in, sign up, password, account page). Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
+- `matches.js`, `matches.css`: match scores and league tables for the top five European leagues and the Champions League. `supabase/06_scores.sql` collects them from [football-data.org](https://www.football-data.org) once a minute; the app only reads that copy. The steps to switch it on are at the top of that file. The page must keep the line "Football data provided by the Football-Data.org API", and must not show club badges, which need each club's consent.
 - `sw.js`: keeps the app on the device for offline use.
 - `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed.
 - `privacy.html`: the privacy page.
