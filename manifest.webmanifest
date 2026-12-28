@@ -34,6 +34,16 @@
  ],
  "shortcuts": [
   {
+   "name": "World Cup game",
+   "url": "./#game",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
    "name": "Offside rule",
    "url": "./#offside",
    "icons": [

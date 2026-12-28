@@ -7,6 +7,7 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 ## Files
 
 - `index.html`, `app.css`, `app.js`: the app. There is no build step.
+- `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty.
 - `sw.js`: keeps the app on the device for offline use.
 - `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed.
 - `privacy.html`: the privacy page.
@@ -20,6 +21,10 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 3. Push to `main`. GitHub Pages publishes it, and open apps offer an Update button.
 
 Rules and quiz text can be edited in Supabase at any time, with no publishing.
+
+## Squad data license
+
+`squads.json` is adapted from the [Fjelstul World Cup Database](https://www.github.com/jfjelstul/worldcup), © 2023 Joshua C. Fjelstul, Ph.D., and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode). Changes: men's squads from 1970 to 2022 only, players who appeared in a match only, with our own ratings added.
 
 ## Data
 

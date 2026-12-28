@@ -95,6 +95,7 @@ function home(){
  ${finder()}</div>
  <div class="bowl"><div class="map">${mapSVG}${SPOTS.map(s=>`<button style="--l:${s[1]/1.05};--a:${s[2]/.68}" data-law="${s[0]}"${s[4]?' class="hot"':''}><span>${t(s[3])}</span></button>`).join('')}</div></div></section>
  <section class="band"><h2>${t(['What just happened?','এইমাত্র কী হলো?'])}</h2><p class="lead">${t(['Watching a match? Pick what you saw.','ম্যাচ দেখছেন? যা দেখলেন তা বেছে নিন।'])}</p><div class="swipe qs">${Q.map((q,i)=>`<button data-q="${i}"${/sent off/.test(q.k)?' class="sent"':''}>${t(q.t)}</button>`).join('')}</div></section>
+ <section class="band"><a class="sevenlink" href="#game"><b>${num(7)}–${num(0)}</b><div><h2>${t(['Win all seven','সাতে সাত'])}</h2><p>${t(['Build a team from past World Cup squads and try to win every match.','পুরোনো বিশ্বকাপের দল থেকে একাদশ গড়ুন, সব ম্যাচ জেতার চেষ্টা করুন।'])}</p></div></a></section>
  <section class="band" id="install" hidden></section>`;
  $('#find').addEventListener('input',search);installCard();
 }
@@ -298,10 +299,12 @@ const DB=(()=>{
 let fresh=null;
 function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=fresh);fresh=null;IDX=buildIndex()}
 /* ---------- shell ---------- */
+const Seven=SevenWins({$,t,num,panel,toast,pitch:stripes(68,105,10)+full});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
 referee:[referee,['Quiz','কুইজ'],'<circle cx="9" cy="14" r="5.5"/><circle cx="9" cy="14" r="1.5"/><path d="M9 8.5h12v4h-6.7M12 5.5V3M8 5.5L7 3.5"/>'],
+game:[Seven.page,['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
 news:[news,['New','নতুন'],'<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>']};
 const page=()=>{const p=location.hash.slice(1);return Object.hasOwn(PAGES,p)?p:'home'};
 function render(top){
@@ -355,13 +358,13 @@ const DO={
    ['Open this page in Safari.','এই পাতা Safari-তে খুলুন।'],
    ['Tap the Share button. If you do not see it, tap the three dots first.','Share বোতামে ট্যাপ করুন। না দেখলে আগে তিন ডটে ট্যাপ করুন।'],
    ['Choose Add to Home Screen, then tap Add.','Add to Home Screen বেছে নিন, তারপর Add-এ ট্যাপ করুন।']].map(s=>`<li><span>${t(s)}</span></li>`).join('')}</ol>`)},
- forget(){panel(t(['Privacy','গোপনীয়তা']),t(['Delete your saved data?','আপনার সংরক্ষিত তথ্য মুছবেন?']),`<p>${t(['This permanently deletes your quiz answers, scores and saved language from our database. It cannot be undone.','এতে আমাদের ডেটাবেস থেকে আপনার কুইজের উত্তর, স্কোর ও সংরক্ষিত ভাষা চিরতরে মুছে যাবে। এটি আর ফেরানো যাবে না।'])}</p><button class="btn" data-do="forgetNow">${t(['Delete my data','আমার তথ্য মুছুন'])}</button>`)},
+ forget(){panel(t(['Privacy','গোপনীয়তা']),t(['Delete your saved data?','আপনার সংরক্ষিত তথ্য মুছবেন?']),`<p>${t(['This permanently deletes your quiz answers, scores and saved language from our database, and your game from this device. It cannot be undone.','এতে আমাদের ডেটাবেস থেকে আপনার কুইজের উত্তর, স্কোর ও সংরক্ষিত ভাষা, আর এই ডিভাইস থেকে আপনার খেলা চিরতরে মুছে যাবে। এটি আর ফেরানো যাবে না।'])}</p><button class="btn" data-do="forgetNow">${t(['Delete my data','আমার তথ্য মুছুন'])}</button>`)},
  async forgetNow(){
-  try{if(!DB)throw Error('No database');await DB.forget();qi=0;ans=[];$('#dlg').close();toast(['Your saved data is deleted.','আপনার সংরক্ষিত তথ্য মুছে গেছে।'])}
+  try{if(!DB)throw Error('No database');await DB.forget();Seven.forget();qi=0;ans=[];$('#dlg').close();toast(['Your saved data is deleted.','আপনার সংরক্ষিত তথ্য মুছে গেছে।'])}
   catch(e){console.warn(e.message);$('#dlg').close();toast(['Could not delete it. Check your internet and try again.','মোছা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'])}}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;installCard()});
 addEventListener('appinstalled',()=>{ask=null;installCard()});
-addEventListener('offline',()=>toast(['You are offline. The rules and quiz still work.','আপনি অফলাইনে আছেন। নিয়ম ও কুইজ চলবে।']));
+addEventListener('offline',()=>toast(['You are offline. The rules, quiz and game still work.','আপনি অফলাইনে আছেন। নিয়ম, কুইজ ও খেলা চলবে।']));
 if('serviceWorker'in navigator){
  const sw=navigator.serviceWorker;let had=!!sw.controller;
  sw.addEventListener('controllerchange',()=>{if(had)location.reload();had=true});
