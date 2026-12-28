@@ -1,12 +1,80 @@
 {
-  "name": "Offside: football rules",
-  "short_name": "Offside",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#4a0819",
-  "theme_color": "#360410",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ]
+ "id": "/offside/",
+ "name": "Offside: football rules",
+ "short_name": "Offside",
+ "description": "Every football rule in short, plain words, in English and Bangla.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#4a0819",
+ "theme_color": "#360410",
+ "categories": [
+  "sports",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Offside rule",
+   "url": "./#offside",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Referee quiz",
+   "url": "./#referee",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "screens/home.png",
+   "sizes": "780x1688",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Tap the pitch to find a rule"
+  },
+  {
+   "src": "screens/offside.png",
+   "sizes": "780x1688",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Try the offside simulator"
+  },
+  {
+   "src": "screens/quiz.png",
+   "sizes": "780x1688",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Be the referee"
+  }
+ ]
 }
