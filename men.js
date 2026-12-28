@@ -84,7 +84,7 @@ function make(T,S,env){
    const K=kinds[look%kinds.length],js=K.L.joints,{w,p:pl}=chain(p.q,js),e=root.elements,size=1.79/K.L.tall,tall=js[13][2]/J[13][2],hip=[p.h[0],p.h[1],p.h[2]*tall],out={size};
    const world=v=>{const [x,y,z]=v.map(a=>a*size);return[e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]]};
    const at=(n,v)=>world(add(hip,add(pl[I[n]],turn(w[I[n]],v))));
-   out.head=at('head',[0,.02,.09]);for(const s of['L','R']){const d=unit(sub(js[I['hand'+s]],js[I['fore'+s]]));out[s]=at('hand'+s,d.map(v=>v*.09))}
+   out.head=at('head',[0,.02,.09]);if(o.parts)out.neck=at('head',[0,-.01,-.1]);for(const s of['L','R']){const d=unit(sub(js[I['hand'+s]],js[I['fore'+s]]));out[s]=at('hand'+s,d.map(v=>v*.09));if(o.parts)out['shin'+s]=[at('shin'+s,[0,0,0]),at('foot'+s,[0,0,0])]}
    if(o.hide||K.n>=MAX)return out;const r=K.n++*WIDE*4,F=K.data;
    for(let i=0;i<19;i++){const [x,y,z,s]=w[i],m=[1-2*(y*y+z*z),2*(x*y-z*s),2*(x*z+y*s),2*(x*y+z*s),1-2*(x*x+z*z),2*(y*z-x*s),2*(x*z-y*s),2*(y*z+x*s),1-2*(x*x+y*y)],t=sub(add(hip,pl[i]),[0,1,2].map(a=>m[a*3]*js[i][0]+m[a*3+1]*js[i][1]+m[a*3+2]*js[i][2]));
     for(let a=0;a<3;a++){const q=r+i*12+a*4;for(let c=0;c<3;c++)F[q+c]=(e[a]*m[c]+e[a+4]*m[3+c]+e[a+8]*m[6+c])*size;F[q+3]=(e[a]*t[0]+e[a+4]*t[1]+e[a+8]*t[2])*size+e[a+12]}}

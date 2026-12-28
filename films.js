@@ -23,8 +23,10 @@ field:[
  a:[['us',[[0,17,24],[1.6,24,16.4]],{p:[[1.6,'us_fall90'],[2.3,'us_down90']]}],['them',[[0,34,10],[1.2,29,15.4],[1.7,26.4,16.6]],{p:[[1.2,'!them_slide90',1],[2.6,'them_stand180']]}],['ref',[[0,16,14]],{p:[[2.2,'ref_whistle'],[3.2,'ref_side']]}]],
  b:[[0,18.6,22.6],[1.6,25.6,15.2],[2.4,29.5,11]],m:[['path',[[13.84,0],[13.84,16.5],[54.16,16.5],[54.16,0]],0,.5],['tag',['Penalty','পেনাল্টি'],25,12,'bad',2.6]]}],
 ball:[
-{o:'ballsize',c:['The ball must be round. Measured around the middle, it is 68 to 70 cm.','বল গোল হতে হবে। মাঝ বরাবর চারপাশের মাপ ৬৮ থেকে ৭০ সেন্টিমিটার।']},
-{o:'ballweight',c:['At the start of the match it weighs 410 to 450 grams. That is about the weight of a full tin of beans.','ম্যাচের শুরুতে ওজন ৪১০ থেকে ৪৫০ গ্রাম, প্রায় আধা কেজির একটু কম।']},
+{o:'ballsize',z:[34,24,3],close:1,ball:1,b:[[0,34,24]],m:[['loop',34,24,.13,.137,0,.5,1.8,99,.016],['part',['68 to 70 cm around','চারপাশে ৬৮–৭০ সেমি'],34,24,.2,2.3,1]],
+ c:['The ball must be round. Measured around the middle, it is 68 to 70 cm.','বল গোল হতে হবে। মাঝ বরাবর চারপাশের মাপ ৬৮ থেকে ৭০ সেন্টিমিটার।']},
+{o:'ballweight',z:[34,24,3],close:1,ball:1,b:[[0,34,24,1.6],[.45,34,24,0]],m:[['grams',.6],['part',['410 to 450 g is right','৪১০–৪৫০ গ্রাম ঠিক'],34,24,.2,2,1]],
+ c:['At the start of the match it weighs 410 to 450 grams. That is about the weight of a full tin of beans.','ম্যাচের শুরুতে ওজন ৪১০ থেকে ৪৫০ গ্রাম, প্রায় আধা কেজির একটু কম।']},
 {z:[33,18,1.7],c:['If the ball bursts while play is going on, the referee blows the whistle and stops the game.','খেলার মাঝে বল ফেটে গেলে রেফারি বাঁশি বাজিয়ে খেলা থামান।'],
  a:[['us',[[0,20,24],[2,31,18]]],['them',[[0,40,12],[2,35.6,15.6]]],['ref',[[0,40,22],[2,38.6,21]],{p:[[2.3,'ref_whistle',1]]}]],b:[[0,21.6,22.8],[2,33,17],[2.01,33.4,16.8]],m:[['puff',33.4,16.8,2],['tag',['Stop','থামুন'],44,17,'bad',2.6]]},
 {z:[34,18,1.7],c:['The referee drops a new ball to start again. The other players stay at least 4 m away until it touches the ground.','রেফারি নতুন বল মাটিতে ফেলে খেলা শুরু করেন। বল মাটি ছোঁয়ার আগে বাকিরা অন্তত ৪ মিটার দূরে থাকে।'],
@@ -38,8 +40,10 @@ players:[
  a:[['us',[[0,-3,54]],{ring:1}],['them',[[0,18,44]]],['us',[[0,22,58],[5,16,47]]]],b:[[0,20.6,57],[5,14.6,46]],m:[['clock',-1,60,0,5,1],['tag',['Wait 1 minute','১ মিনিট অপেক্ষা'],4,54,'bad',.6]]}],
 kit:[
 {o:'kit1',d:7,z:[34,40,3],close:1,a:[['us',[[0,34,40]],{look:[34,60]}]],m:[['part',['Shirt with sleeves','হাতাওয়ালা জার্সি'],34.1,40,1.18,.5,1],['part',['Shorts','শর্টস'],33.95,40,.72,1.5,-1],['part',['Socks over shinguards','মোজার নিচে শিনগার্ড'],34.12,40,.3,2.5,1],['part',['Boots or shoes','বুট বা জুতা'],33.88,40,.06,3.5,-1]],c:['Every player wears a shirt with sleeves, shorts, socks, shinguards and football boots or shoes.','প্রত্যেক খেলোয়াড় পরে হাতাওয়ালা জার্সি, শর্টস, মোজা, শিনগার্ড আর বুট বা জুতা।']},
-{o:'kit2',c:['Shinguards protect the front of the lower leg. They must be fully covered by the socks.','শিনগার্ড হাঁটুর নিচের সামনের অংশ রক্ষা করে। এগুলো মোজার নিচে ঢাকা থাকতে হবে।']},
-{o:'kit3',c:['A chain, a ring or a watch can hurt someone. It must come off. Putting tape over it is not enough.','চেইন, আংটি বা ঘড়িতে কেউ আঘাত পেতে পারে। এগুলো খুলতেই হবে। টেপ দিয়ে ঢাকলে চলবে না।']},
+{o:'kit2',z:[34,40,3],close:1,low:.42,a:[['us',[[0,34,40]],{look:[34,60],calm:1}]],m:[['guard',.8],['part',['Shinguard under the sock','মোজার নিচে শিনগার্ড'],34.1,40,.34,1.4,1]],
+ c:['Shinguards protect the front of the lower leg. They must be fully covered by the socks.','শিনগার্ড হাঁটুর নিচের সামনের অংশ রক্ষা করে। এগুলো মোজার নিচে ঢাকা থাকতে হবে।']},
+{o:'kit3',z:[34,40,3],close:1,low:1.45,a:[['us',[[0,34,40]],{look:[34,60],calm:1}]],m:[['loop',34,40.02,1.53,.085,.03,0,.01,3,.006,1],['tag',['Dangerous','বিপজ্জনক'],34,40,'bad',.8,3],['tag',['Taken off: ready to play','খুলে ফেলেছে: খেলতে পারবে'],34,40,'good',3.2]],
+ c:['A chain, a ring or a watch can hurt someone. It must come off. Putting tape over it is not enough.','চেইন, আংটি বা ঘড়িতে কেউ আঘাত পেতে পারে। এগুলো খুলতেই হবে। টেপ দিয়ে ঢাকলে চলবে না।']},
 {z:[34,20,1.6],c:['The two teams wear different colours. Each goalkeeper also wears a colour that is different from the players and the referee.','দুই দলের রং আলাদা হয়। গোলরক্ষকের রংও খেলোয়াড় ও রেফারির থেকে আলাদা হতে হবে।'],
  a:[['us',[[0,22,20]],{p:[[0,'us_stand180']],from:.2}],['us',[[0,27,20]],{p:[[0,'us_stand180']],from:.5}],['ref',[[0,34,20]],{from:1}],['them',[[0,41,20]],{from:1.5}],['them',[[0,46,20]],{from:1.8}],['gk',[[0,52,20]],{p:[[0,'gk_stand']],from:2.4}]],m:[['tag',['Team A','দল ক'],24.5,15,'gold',.8],['tag',['Referee','রেফারি'],34,15,'plain',1.2],['tag',['Team B','দল খ'],43.5,15,'plain',2],['tag',['Goalkeeper','গোলরক্ষক'],52,26.5,'gold',2.7]]}],
 referee:[
@@ -64,7 +68,8 @@ officials:[
 var:[
 {z:[34,14,1.4],c:['VAR is a team of officials who watch the match on screens. They check every goal, penalty and red card.','VAR হলো একদল অফিসিয়াল, যাঁরা স্ক্রিনে ম্যাচ দেখেন। তাঁরা প্রতিটি গোল, পেনাল্টি ও লাল কার্ড যাচাই করেন।'],
  a:[['us',[[0,22,30]],{p:[[.8,'us_kick45'],[1.5,'us_stand0']]}],['us',[[0,33,12],[2.4,37,6]],{p:[[2.4,'us_kick0'],[3.2,'us_cheer']]}],['them',[[0,27,15]]],['them',[[0,44,16]]],['gk',[[0,33,1.4]],{p:[[2.6,'!gk_dive',1]]}],['ref',[[0,52,20]],{p:[[3.4,'ref_ear']]}]],b:[[0,23.6,29],[.9,23.6,29],[2.4,37.6,4.6,0,3],[2.9,36.4,-2]],m:[['tag',['Checking the goal','গোল যাচাই হচ্ছে'],50,12,'gold',3.5]]},
-{o:'tv',c:['They look at the replay from many cameras. They speak up only if the referee made a clear mistake or missed something serious.','তাঁরা অনেক ক্যামেরায় রিপ্লে দেখেন। রেফারির স্পষ্ট ভুল হলে বা গুরুতর কিছু চোখ এড়ালে তবেই তাঁরা জানান।']},
+{o:'tv',d:7,z:[34,18,1.7],a:[['us',[[0,33,14],[2,33,14],[3.6,34,9]],{ring:1}],['them',[[0,27,16]]],['them',[[0,46,17]]],['us',[[0,22,30]],{p:[[1.6,'us_kick45'],[2.4,'us_stand0']]}],['gk',[[0,34,1.4]]]],b:[[0,23.6,29],[1.7,23.6,29],[3.6,34.6,7.6,0,3]],m:[['stamp',['Replay','রিপ্লে']],['zone',14.7,4.2],['line',14.7,4],['tag',['Past the line','লাইন পেরিয়ে'],33,9,'gold',4.8]],
+ c:['They look at the replay from many cameras. They speak up only if the referee made a clear mistake or missed something serious.','তাঁরা অনেক ক্যামেরায় রিপ্লে দেখেন। রেফারির স্পষ্ট ভুল হলে বা গুরুতর কিছু চোখ এড়ালে তবেই তাঁরা জানান।']},
 {z:[12,22,1.9],c:['The referee can go to a screen beside the pitch and look again. The referee, not VAR, decides.','রেফারি মাঠের পাশের স্ক্রিনে গিয়ে আবার দেখতে পারেন। সিদ্ধান্ত রেফারির, VAR-এর নয়।'],
  a:[['ref',[[0,24,22],[2,1.8,22]],{p:[[2,'ref_ear'],[3.4,'ref_tv']]}]],m:[['screen',-3.4,21.6,0]]},
 {z:[34,14,1.5],c:['Here the scorer was offside before the goal. The goal is cancelled and the other team gets a free kick.','এখানে গোলদাতা আগেই অফসাইড ছিল। গোল বাতিল, আর অন্য দল ফ্রি কিক পায়।'],
@@ -284,18 +289,37 @@ function pitch(c,w,h,s,u,prev){
  F.end();c.restore();
  const P=(x,y,z)=>{const p=F.px(x,y,z);return[p[0]*k+ox,p[1]*k+oy]};
  for(const m of s.m||[])over(c,w,h,P,m,u)}
+/* ---------- a short play (see art.js) told as one step of a film, so that the cameras work there too ----------
+   o: {line: the offside line or null, tag: [text, look], c: the words} */
+function fromPlay(s,o={}){
+ const T0=1.3,p=Art.plan(s),end=p.end,first=s.path[0],long=!p.by&&first[1]>40,thrown=first[0]<1.5&&first[1]>4;let b=[[0,...first,thrown?6.4:0],[T0-.02,...first,thrown?6.4:0]],at=T0;
+ /* a goal kick really starts at the far end of the pitch */
+ if(long){b=[[0,29,99.5],[T0,29,99.5]];at+=2.6;b.push([at,...end,0,9])}else for(const l of p.legs){at+=l.t*1.25;b.push([at,...l.b,l.b[1]<=1.6?1.2:0,l.h*1.1])}
+ const kick=(k,x,y)=>[k,[[0,x,y]],{p:[[0,k+'_stand'+(k==='us'?0:180)],[T0-.1,k+'_kick'+(k==='us'?0:180)],[T0+.8,k+'_stand'+(k==='us'?0:180)]]}],
+ us=s.us.map(([x,y],i)=>{
+  if(p.by?.[0]==='us'&&p.by[1]===i)return thrown?['us',[[0,-.6,first[1]+.6]],{p:[[0,'us_throw90'],[T0,'us_thrown90'],[T0+.7,'us_stand0']]}]:kick('us',x,y);
+  if(i||p.shot||o.leave)return['us',[[0,x,y]],i?{}:{ring:1}];
+  const d=Math.hypot(end[0]-x,end[1]-y),go=Math.max(T0,at-d/6.5);return['us',[[0,x,y],[go,x,y],[Math.max(at,go+d/7),end[0]-.5,end[1]+.6]],{ring:1}]}),
+ them=s.them.map(([x,y],i)=>i?p.by?.[0]==='them'&&p.by[1]===i?kick('them',x,y):['them',[[0,x,y],[T0+.2,x,y],[at+.4,x,y-2.6]]]:['gk',[[0,x,y]]]);
+ if(long)us.push(kick('us',29,100.2));
+ const m=[];if(o.line!=null)m.push(['zone',o.line,T0],['line',o.line,T0-.1]);if(o.tag)m.push(['tag',o.tag[0],...end,o.tag[1],at+.25]);
+ return{short:1,d:at+2.6,v:long?'wide':undefined,z:long?undefined:[34,18,1.2],focus:long?end:undefined,c:o.c||s.t,a:[...us,...them],b,m}}
 /* ---------- the player ---------- */
 /* The flat film starts at once. When the 3D stadium is ready it takes over, and the camera buttons wake up. */
+/* There is one 3D stadium. The film that is on the screen has it, the others stay flat until they are looked at.
+   key is a rule, or a list of steps. few: only the first three cameras */
+const kept={all:'tv',few:'top'};
 function open(root,key,t,num){
- T=t;N=num;const S=FILMS[key],cv=root.querySelector('.note'),steps=[...root.querySelectorAll('[data-step]')],btn=root.querySelector('.again'),eyes=[...root.querySelectorAll('[data-angle]')];
- let i=0,u=0,last=0,going=!calm(),from=null,sim=null;const len=s=>s.d||LEN,deep=()=>!!sim&&!sim.lost&&(!S[i].o||!!S[i].m);
+ T=t;N=num;const S=typeof key==='string'?FILMS[key]:key,mode=typeof key==='string'?'all':'few',cv=root.querySelector('.note'),steps=[...root.querySelectorAll('[data-step]')],btn=root.querySelector('.again'),eyes=[...root.querySelectorAll('[data-angle]')];
+ let i=0,u=0,last=0,going=!calm(),from=null,sim=null;const len=s=>s.d||LEN,deep=()=>!!sim&&!sim.lost&&sim.owner===root&&(!S[i].o||!!S[i].m);let seen=0;
  const show=()=>{steps.forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'));btn.dataset.on=going?'1':'';btn.setAttribute('aria-label',going?t(['Pause','থামান']):t(['Play','চালান']));
-  root.querySelector('.cap').textContent=T(S[i].c);
-  root.classList.toggle('flat',!deep());root.classList.toggle('near',!!sim&&!sim.lost&&!deep());eyes.forEach(b=>{b.disabled=!deep();b.setAttribute('aria-pressed',!!sim&&sim.angle===b.dataset.angle)})};
+  root.querySelector('.cap').innerHTML=T(S[i].c);
+  root.classList.toggle('flat',!deep());eyes.forEach(b=>{b.disabled=!sim||sim.lost;b.setAttribute('aria-pressed',!!sim&&kept[mode]===b.dataset.angle)})};
  const st=Art.stage(cv,'scene',(F,now)=>{
   const dt=clamp(now-last,0,.06);last=now;if(going)u+=dt;
   if(u>=len(S[i])){if(i<S.length-1){from=S[i];i++;u=0;show()}else{u=len(S[i])-.001;going=false;show()}}
   const s=S[i],q=calm()&&!going?len(s)-.6:u;
+  if(sim&&!deep()){cv.width=cv.width;const d=cv.width/F.w;F.c.setTransform(d,0,0,d,0,0)}
   if(deep())sim.frame(cv,s,q,dt,F.w,F.h,T,N);else if(s.o)DRAW[s.o](F.c,F.w,F.h,q);else pitch(F.c,F.w,F.h,s,q,from);
   steps[i]?.style.setProperty('--k',calm()?1:u/len(s));if(settle>0)settle--;return going||settle>0},true);
  let settle=0;const poke=()=>{settle=calm()?1:70;st.kick()};
@@ -303,18 +327,22 @@ function open(root,key,t,num){
  steps.forEach((b,j)=>b.onclick=()=>go(j,!calm()));
  const flip=()=>{if(!going&&i===S.length-1&&u>=len(S[i])-.01)return go(0,true);going=!going;show();poke()};
  btn.onclick=flip;
- eyes.forEach(b=>b.onclick=()=>{sim.angle=b.dataset.angle;show();poke()});
+ const claim=angle=>{if(!sim||sim.lost)return;if(angle)kept[mode]=angle;if(sim.owner!==root){const was=sim.owner;sim.owner=root;sim.onlost=lost;sim.jump();cv.before(sim.cv);was?._film?.rest()}if(sim.angle!==kept[mode]||angle)sim.angle=kept[mode];show();poke()};
+ eyes.forEach(b=>b.onclick=()=>claim(b.dataset.angle));
  /* a tap pauses, a drag looks around */
- let hold=null;cv.onpointerdown=e=>{hold=[e.clientX,e.clientY,0];cv.setPointerCapture(e.pointerId)};
+ let hold=null;cv.onpointerdown=e=>{claim();hold=[e.clientX,e.clientY,0];cv.setPointerCapture(e.pointerId)};
  cv.onpointermove=e=>{if(!hold)return;const dx=e.clientX-hold[0],dy=e.clientY-hold[1];hold[2]+=Math.abs(dx)+Math.abs(dy);hold[0]=e.clientX;hold[1]=e.clientY;if(deep()&&hold[2]>6){const r=cv.clientWidth;sim.look.yaw-=dx/r*2.4;sim.look.pitch+=dy/r*1.6;poke()}};
  cv.onpointerup=()=>{if(hold&&hold[2]<=6)flip();hold=null};cv.onpointercancel=()=>hold=null;
  /* if the phone takes the 3D picture away, the flat film goes on and the stadium is built again, at most three times */
- let tries=0;const enter=angle=>{tries++;Sim.get().then(x=>{if(!cv.isConnected)return;sim=x;sim.jump();sim.angle=angle||sim.angle||'tv';sim.onlost=lost;cv.before(sim.cv);show();poke()}).catch(e=>console.warn('No 3D picture:',e.message))};
- const lost=()=>{if(!cv.isConnected)return;show();poke();if(tries>3)return;const a=sim.angle,back=()=>{if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',back);setTimeout(()=>cv.isConnected&&enter(a),700)};document.addEventListener('visibilitychange',back);back()};
+ let tries=0;const enter=()=>{tries++;Sim.get().then(x=>{if(!cv.isConnected)return;sim=x;if(seen>=.5||!sim.owner?.isConnected)claim();show()}).catch(e=>console.warn('No 3D picture:',e.message))};
+ const lost=()=>{if(!cv.isConnected)return;show();poke();if(tries>3)return;const back=()=>{if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',back);setTimeout(()=>cv.isConnected&&enter(),700)};document.addEventListener('visibilitychange',back);back()};
  if(Sim.able())enter();
  /* the film waits while it is off the screen */
- if(typeof IntersectionObserver!=='undefined'){const io=new IntersectionObserver(([e])=>{if(!cv.isConnected)return io.disconnect();st.on=e.isIntersecting;if(st.on)st.kick()},{threshold:.2});io.observe(cv)}
- show();return root._film={go,get sim(){return sim},still(j,at,a){from=null;i=j;u=at;going=false;if(a&&sim){sim.angle=a;sim.jump()}show();settle=2;st.kick()}}}
+ if(typeof IntersectionObserver!=='undefined'){const io=new IntersectionObserver(([e])=>{if(!cv.isConnected)return io.disconnect();seen=e.intersectionRatio;st.on=seen>=.2;if(seen>=.55&&sim?.owner!==root){if(sim?.lost&&tries<4)enter();else claim()}if(st.on)st.kick()},{threshold:[.2,.55]});io.observe(cv)}
+ show();return root._film={go,get sim(){return sim},rest(){show();poke()},
+  /* another play in the same film */
+  set(steps){S.splice(0,S.length,...steps);go(0,!calm())},
+  still(j,at,a){from=null;i=j;u=at;going=false;if(sim){claim(a);sim.jump()}show();settle=2;st.kick()}}}
 /* one moment of one step, for still pictures */
 const still=(c,w,h,key,i,u)=>{const s=FILMS[key][i];s.o?DRAW[s.o](c,w,h,u):pitch(c,w,h,s,u,null)};
 /* the ten kicks of a shoot-out: a gold ball for a goal, a cross for a miss */
@@ -323,4 +351,4 @@ function pips(c,w,h,[ta,tb],u,N){const r=clamp(w/44,8,13),x0=w/2-r*2.7*2,y=r*2.2
  [A,B].forEach((t,j)=>{const yy=y+j*r*2.9;c.beginPath();c.arc(x0-r*3.2,yy,r*.95,0,7);c.fillStyle=j?'#2a55e0':'#f9c83a';c.fill();
   t.forEach((v,i)=>{const x=x0+i*r*2.7;c.beginPath();c.arc(x,yy,r*.95,0,7);if(v===1){c.fillStyle='#22a45d';c.fill()}else{c.strokeStyle=v?'#ffffff70':'#e0241c';c.lineWidth=2;if(v===0){c.fillStyle='#e0241c';c.fill();c.strokeStyle='#fff';c.beginPath();c.moveTo(x-r*.4,yy-r*.4);c.lineTo(x+r*.4,yy+r*.4);c.moveTo(x+r*.4,yy-r*.4);c.lineTo(x-r*.4,yy+r*.4)}c.stroke()}});
   c.fillStyle='#fff';c.font=`800 ${r*1.7}px "Anek Bangla",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(N(t.filter(v=>v===1).length),x0+r*14,yy+1)});c.restore()}
-return{FILMS,open,still,where,label,dial,squad,pips}})();
+return{FILMS,open,fromPlay,still,where,label,dial,squad,pips}})();

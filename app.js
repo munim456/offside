@@ -133,11 +133,14 @@ function passing(){
   if(k===1&&hit!==n){hit=n;pins[to[(n+1)%to.length]]?.firstChild.animate({scale:[1,1.13,1]},{duration:420,easing:'ease-out'})}
   return n<24})}
 /* ---------- one rule: the film, its steps and the words ---------- */
-const film=k=>`<div class="film" data-film="${k}"><div class="screen"><canvas class="note" role="img" aria-label="${t(LAW[k].t)}"></canvas><button class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="wait" d="M8 5v14M16 5v14"/></svg></button></div>
- <ol class="told">${Film.FILMS[k].map(s=>`<li><button data-step><span>${t(s.c)}</span></button></li>`).join('')}</ol><p class="cap" aria-hidden="true"></p>
- <div class="angles" role="group" aria-label="${t(['Camera','ক্যামেরা'])}">${Sim.ANGLES.map(([a,n])=>`<button data-angle="${a}" aria-pressed="false">${t(n)}</button>`).join('')}<p class="closeup">${t(['This part is a close-up. The cameras come back in the next part.','এই অংশটি কাছ থেকে দেখানো। পরের অংশে ক্যামেরাগুলো ফিরে আসবে।'])}</p></div></div>`;
+const film=k=>reel(Film.FILMS[k],t(LAW[k].t),`data-film="${k}"`,Sim.ANGLES);
+/* the examples, the quiz and the board have the first three cameras */
+const REELS=new Map,short=(id,steps,name,cls='')=>{REELS.set(id,steps);return reel(steps,name,`data-reel="${id}"`,Sim.ANGLES.slice(0,3),cls)};
+const reel=(steps,name,data,angles,cls='')=>`<div class="film ${cls}" ${data}><div class="screen"><canvas class="note" role="img" aria-label="${name}"></canvas><button class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="wait" d="M8 5v14M16 5v14"/></svg></button></div>
+ <ol class="told">${steps.map(s=>`<li><button data-step><span>${t(s.c)}</span></button></li>`).join('')}</ol><p class="cap" aria-hidden="true"></p>
+ <div class="angles" role="group" aria-label="${t(['Camera','ক্যামেরা'])}">${angles.map(([a,n])=>`<button data-angle="${a}" aria-pressed="false">${t(n)}</button>`).join('')}</div></div>`;
 const words=k=>(EXPLAIN[k]||[]).map(([h,p])=>`<h3>${t(h)}</h3><p>${t(p)}</p>`).join('');
-const start=()=>$$('[data-film]').forEach(e=>Film.open(e,e.dataset.film,t,num));
+const start=()=>{$$('[data-film]').forEach(e=>Film.open(e,e.dataset.film,t,num));$$('[data-reel]').forEach(e=>e._film||Film.open(e,REELS.get(e.dataset.reel),t,num))};
 const ORDER=()=>GROUPS.flatMap(g=>g[1].split(' ')),to=k=>k==='offside'?'#offside':'#law-'+k;
 const lawName=k=>LAW[k].n==='VAR'?t(['VAR protocol','VAR প্রটোকল']):t(['Law ','আইন '])+num(LAW[k].n);
 const beside=k=>{const o=ORDER(),i=o.indexOf(k),a=(j,c,n)=>o[j]?`<a class="${c}" href="${to(o[j])}"><small>${t(n)}</small>${t(LAW[o[j]].t)}</a>`:'<span></span>';return`<nav class="beside" aria-label="${t(['Other rules','অন্য নিয়ম'])}">${a(i-1,'back',['Previous rule','আগের নিয়ম'])}${a(i+1,'next',['Next rule','পরের নিয়ম'])}</nav>`};
@@ -203,6 +206,11 @@ function verdict(){
  if(!go)return['',['Play on','খেলা চলবে'],j.pos&&!res?['The attacker was in an offside position but left the ball alone. That is allowed if they do not affect an opponent.','আক্রমণকারী অফসাইড অবস্থানে ছিল, কিন্তু বল ছেড়ে দিয়েছে। প্রতিপক্ষকে প্রভাবিত না করলে এটি বৈধ।']:['No offside offence here.','এখানে অফসাইডের অপরাধ নেই।']];
  if(j.pos&&!res)return['off',['Offside','অফসাইড'],['They were in an offside position when the ball was played, and then played it. Indirect free kick from the spot marked with a cross.','বল খেলার মুহূর্তে অফসাইড অবস্থানে ছিল, তারপর বল খেলেছে। ক্রস চিহ্নের জায়গা থেকে পরোক্ষ ফ্রি কিক।']];
  return['',['Play on','খেলা চলবে'],res?['The ball came directly from the restart, so there is no offence.','বল সরাসরি এই রিস্টার্ট থেকে এসেছে, তাই অপরাধ নেই।']:j.r==='ball'?['They were not ahead of the ball when it was played, so there is no offence.','বল খেলার মুহূর্তে সে বলের সামনে ছিল না, তাই অপরাধ নেই।']:['Running past the line after the ball is played is fine. Only the moment of the pass counts.','বল খেলার পরে দৌড়ে লাইন পেরোলে সমস্যা নেই। শুধু পাসের মুহূর্তটাই ধরা হয়।']]}
+/* the same set-up for the three cameras */
+const mine=()=>{const off=judge().pos&&src==='pass',path=[src==='goalkick'?[34,71]:[...ballPos()],go?[Math.max(3,S.A[0]+(34-S.A[0])*.35),Math.max(6,S.A[1]-14)]:[Math.min(62,S.A[0]+13),Math.max(5,S.A[1]-7)]],[x,y]=path[0];
+ return Film.fromPlay({us:[S.A,...(src==='goalkick'?[]:[src==='corner'?[-.6,-.6]:[x-1.2,y+1.6]])],them:S.T,path},{line:src==='pass'?judge().line:null,tag:off&&go?[TAG.off,'bad']:[TAG.on,'good'],leave:!go,c:['Your set-up, seen by the three cameras.','আপনার সাজানো খেলা, তিনটি ক্যামেরায়।']})};
+let mineKey='';
+const showMine=()=>{const e=$('.mine'),k=JSON.stringify([S,src,go]);if(!e?._film||dragging||k===mineKey)return;mineKey=k;e._film.set([mine()])};
 /* where everyone is drawn. They glide to where the rules say they are. */
 let shown=null,sim=null;
 const goals=()=>{const b=ballPos(),k=played?played.k:0,mix=(p,q)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
@@ -237,6 +245,7 @@ function drawSim(){
  sim?.kick();
  const v=played&&k<1?['',['The ball is played','বল খেলা হয়েছে'],['The red line stays where it was at this moment.','লাল লাইন এই মুহূর্তের জায়গাতেই থাকে।']]:verdict(),c=$('#call');
  const h=`<strong>${t(v[1])}</strong><p>${t(v[2])}</p>`;c.className='call '+v[0];if(c.dataset.h!==h){const had=c.dataset.h;c.dataset.h=h;c.innerHTML=h;if(had&&!dragging&&!Art.calm())c.firstChild.animate({opacity:[0,1],translate:['0 8px','0 0']},{duration:260,easing:'ease-out'})}
+ showMine();
  $('#play').textContent=played?t(['Set up again','আবার সাজান']):t(['Play the ball','বল খেলুন']);
  $$('[data-pre]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.pre===pre));
  $$('[data-src]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.src===src));
@@ -267,8 +276,9 @@ function quiz(){
  $('#prog').innerHTML=QUIZ.map((q,i)=>`<i class="${ans[i]===undefined?i===qi?'now':'':ans[i]===q.off?'ok':'no'}"></i>`).join('');
  if(qi>=QUIZ.length){const n=ans.filter((a,i)=>a===QUIZ[i].off).length;el.innerHTML=`<div class="score">${img(n===QUIZ.length?'trophy':'referee')}</div><div class="q"><h3>${L?`${num(QUIZ.length)}টির মধ্যে ${num(n)}টি সঠিক`:`${n} of ${QUIZ.length} calls correct`}</h3><button class="btn" data-quiz="again">${t(['Start again','আবার শুরু করুন'])}</button></div>`;if(!Art.calm())el.querySelector('img').animate({scale:[.5,1.06,1],opacity:[0,1,1]},{duration:520,easing:'ease-out'});if(n===QUIZ.length)Art.confetti();return}
  const q=QUIZ[qi],a=ans[qi],done=a!==undefined;
- el.innerHTML=scene({...q,alt:q.t},done&&q.line,'q',done?[tag(q.off?'off':'on',{})]:[])+`<div class="q"><p><b>${L?`${num(QUIZ.length)}টির ${num(qi+1)} নম্বর`:`Call ${qi+1} of ${QUIZ.length}`}</b></p><p>${t(q.t)}</p>${done?`<div class="call ${q.off?'off':''}" role="status"><strong>${q.off?t(['Offside','অফসাইড']):t(['Play on','খেলা চলবে'])}</strong><p>${a===q.off?t(['You got it right. ','আপনি ঠিক বলেছেন। ']):t(['Not this time. ','এবার হলো না। '])}${t(q.a)}</p></div><button class="btn" data-quiz="next">${qi+1<QUIZ.length?t(['Next call','পরেরটি']):t(['See your score','ফল দেখুন'])}</button>`:`<div class="pick"><button class="btn" data-quiz="1">${t(['Offside','অফসাইড'])}</button><button class="btn" data-quiz="0">${t(['Play on','খেলা চলবে'])}</button></div>`}</div>`;live(el);if(!Art.calm())el.querySelector(done?'.call':'.scene').animate({opacity:[0,1],translate:[done?'0 14px':'28px 0','0 0']},{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})}
-const ex=(a,p,l)=>`<div class="swipe ex" tabindex="0" role="group" aria-label="${t(['Examples','উদাহরণ'])}">${a.map((s,i)=>`<div>${scene(s,l,p+i,[tag(l?'off':'on',{})])}<h3>${t(s.t)}</h3><p>${t(s.p)}</p></div>`).join('')}</div>`;
+ el.innerHTML=short('q',[Film.fromPlay(q,{line:done&&q.line?secondLast(q):null,tag:done?[TAG[q.off?'off':'on'],q.off?'bad':'good']:null})],t(q.t),'solo')+`<div class="q"><p><b>${L?`${num(QUIZ.length)}টির ${num(qi+1)} নম্বর`:`Call ${qi+1} of ${QUIZ.length}`}</b></p><p>${t(q.t)}</p>${done?`<div class="call ${q.off?'off':''}" role="status"><strong>${q.off?t(['Offside','অফসাইড']):t(['Play on','খেলা চলবে'])}</strong><p>${a===q.off?t(['You got it right. ','আপনি ঠিক বলেছেন। ']):t(['Not this time. ','এবার হলো না। '])}${t(q.a)}</p></div><button class="btn" data-quiz="next">${qi+1<QUIZ.length?t(['Next call','পরেরটি']):t(['See your score','ফল দেখুন'])}</button>`:`<div class="pick"><button class="btn" data-quiz="1">${t(['Offside','অফসাইড'])}</button><button class="btn" data-quiz="0">${t(['Play on','খেলা চলবে'])}</button></div>`}</div>`;start();if(!Art.calm())el.querySelector(done?'.call':'.q').animate({opacity:[0,1],translate:[done?'0 14px':'28px 0','0 0']},{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})}
+const secondLast=s=>s.them.map(q=>q[1]-FR).sort((a,b)=>a-b)[1];
+const ex=(a,p,l)=>short(p,a.map(s=>Film.fromPlay(s,{line:l?secondLast(s):null,tag:[TAG[l?'off':'on'],l?'bad':'good'],c:s.t.map((x,i)=>`<b>${x}</b> ${s.p[i]}`)})),t(['Examples','উদাহরণ']),'shorts');
 const li=a=>`<ul class="facts">${a.map(x=>`<li>${t(x)}</li>`).join('')}</ul>`;
 function offside(){
  const seg=(o,d)=>Object.entries(o).map(([k,v])=>`<button data-${d}="${k}">${t(v)}</button>`).join('');
@@ -281,6 +291,7 @@ function offside(){
  <fieldset><legend>${t(['Try a situation','একটি পরিস্থিতি দেখুন'])}</legend><div class="seg">${seg(Object.fromEntries(Object.entries(PRE).map(([k,v])=>[k,v[0]])),'pre')}</div></fieldset>
  <fieldset><legend>${t(['The ball comes from a','বল আসছে'])}</legend><div class="seg">${seg(SRC,'src')}</div></fieldset>
  <fieldset><legend>${t(['Then the attacker','তারপর আক্রমণকারী'])}</legend><div class="seg"><button data-go="1">${t(['Plays the ball','বল খেলে'])}</button><button data-go="0">${t(['Leaves it alone','বল ছেড়ে দেয়'])}</button></div></fieldset></div></div></section>
+ <section class="band"><h2>${t(['See your set-up in 3D','আপনার সাজানো খেলা ৩ডি-তে'])}</h2><p class="lead">${t(['Move the players above, then watch the same play from above, on the line, or as the referee.','ওপরে খেলোয়াড় সরান, তারপর একই খেলা দেখুন ওপর থেকে, লাইন বরাবর বা রেফারির চোখে।'])}</p>${short('mine',[mine()],t(['Your set-up in 3D','আপনার সাজানো খেলা ৩ডি-তে']),'mine')}</section>
  <section class="band"><h2>${t(['Ask three questions, in this order','পরপর তিনটি প্রশ্ন করুন'])}</h2><ol class="steps">
  ${[[['Were they in an offside position?','সে কি অফসাইড অবস্থানে ছিল?'],['Freeze the moment a team-mate plays the ball. They must be in the opponents’ half, and closer to the goal line than both the ball and the second-last opponent.','সতীর্থ বল খেলার মুহূর্তটি ধরুন। তাকে প্রতিপক্ষের অর্ধে এবং বল ও শেষ থেকে দ্বিতীয় প্রতিপক্ষ, দুটির চেয়েই গোললাইনের কাছে থাকতে হবে।']],
  [['Did they get involved?','সে কি খেলায় জড়িয়েছে?'],['Just being there is not an offence. They must play the ball, affect an opponent, or gain an advantage.','শুধু সেখানে থাকা অপরাধ নয়। তাকে বল খেলতে হবে, প্রতিপক্ষকে প্রভাবিত করতে হবে, বা সুবিধা নিতে হবে।']],
@@ -298,7 +309,7 @@ function offside(){
  ['Defending: move up together. One defender left behind can keep everyone onside.','রক্ষণে: একসঙ্গে এগোন। একজন পেছনে থাকলে সবাই অনসাইড হয়ে যেতে পারে।'],
  ['Everyone: play until you hear the whistle.','সবার জন্য: বাঁশি না বাজা পর্যন্ত খেলুন।']])}</div></section>
  <section class="band"><h2>${t(['Details people argue about','যেসব নিয়ে তর্ক হয়'])}</h2><div class="list dt">${DET.map(d=>`<details><summary>${t(d[0])}</summary><p>${t(d[1])}</p></details>`).join('')}</div><p class="src"><a href="${IF}offside/">${t(['Read the official wording of Law 11','আইন ১১-এর অফিসিয়াল ভাষা পড়ুন (ইংরেজি)'])}</a></p></section>`;
- start();bindSim();live($('#app'));$('#play').onclick=play;drawSim()}
+ mineKey=JSON.stringify([S,src,go]);start();bindSim();live($('#app'));$('#play').onclick=play;drawSim()}
 /* ---------- Supabase ---------- */
 const DB=(()=>{
  if(!SUPABASE_URL||!SUPABASE_KEY)return null;

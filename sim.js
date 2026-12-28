@@ -4,7 +4,8 @@
 const Sim=(()=>{
 const {clamp,mix,ease,out,calm}=Art,PI=Math.PI,rad=d=>d*PI/180;
 const SIZE=1.04,BALL=.13,LIFT=.4;
-const ANGLES=[['tv',['TV view','টিভি ভিউ']],['top',['From above','ওপর থেকে']],['ref',['Referee','রেফারি']],['line',['On the line','লাইন বরাবর']],['goal',['Behind the goal','গোলের পেছন']],['eyes',['Player’s eyes','খেলোয়াড়ের চোখে']]];
+/* the first three are the ones every moving picture has */
+const ANGLES=[['top',['From above','ওপর থেকে']],['line',['On the line','লাইন বরাবর']],['ref',['Referee','রেফারি']],['tv',['TV view','টিভি ভিউ']],['goal',['Behind the goal','গোলের পেছন']],['eyes',['Player’s eyes','খেলোয়াড়ের চোখে']]];
 /* ---------- loading three.js once ---------- */
 let lib=null;
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>no(Error(src));document.head.append(s)});
@@ -124,7 +125,7 @@ function build(cv){
  /* puts one person in the world and returns where the head and hands are */
  function person(kit,pose,x,y,z,turn,roll,who,hide,grow=1,num=0){
   root.makeRotationZ(turn);if(roll)root.multiply(rq.makeRotationY(roll));{const k=SIZE*grow*[1,.985,1.02,.97,1.01][who%5];root.scale(va.set(k,k,k))}root.setPosition(x,y,z);
-  const q=men.put(who,pose,root,KIT[kit==='as'?'ref':kit],{hide,num,tone:[1,.94,1.04,.88][who%4],hair:[1,.6,1.25,.45][(who*7+3)%4]}),v=p=>new T.Vector3(...p);return{head:v(q.head),L:v(q.L),R:v(q.R),turn}}
+  const q=men.put(who,pose,root,KIT[kit==='as'?'ref':kit],{hide,num,parts:kit==='us',tone:[1,.94,1.04,.88][who%4],hair:[1,.6,1.25,.45][(who*7+3)%4]}),v=p=>new T.Vector3(...p);return{head:v(q.head),L:v(q.L),R:v(q.R),turn,shin:q.shinL&&{L:q.shinL,R:q.shinR},neck:q.neck}}
  /* ---------- ball ---------- */
  /* a white ball with 12 dark patches and seams, worked out from the 32 faces of a real one */
  const face=[];{const ico=new T.IcosahedronGeometry(1,0).attributes.position,v=new T.Vector3;for(let i=0;i<ico.count;i++){v.fromBufferAttribute(ico,i).normalize();if(!face.some(f=>f[0].distanceTo(v)<.1))face.push([v.clone(),1/2.327,1])}for(let i=0;i<ico.count;i+=3){const c=new T.Vector3;for(let j=0;j<3;j++)c.add(v.fromBufferAttribute(ico,i+j).clone());face.push([c.normalize(),1/2.267,0])}}
@@ -186,7 +187,7 @@ function cast(s,u){
   const shown=(o.from===undefined||u>=o.from)&&(o.to===undefined||u<=o.to);
   const w=Film.where(keys,u);let p=null,prev=null;for(const q of o.p||[])if(q[0]<=u){prev=p;p=q}
   let x=w.x+mv[0],y=w.y+mv[1],z=0,roll=0;const forced=p?.[1].startsWith('!');
-  const stand={clip:i%3===1?'wait':'idle',t:u*(i%2?.9:1)+i*1.37},idle=kit==='gk'?P.ready:stand,kind=n=>{const k=n?(P[KIND(n)]||(/ready/.test(n)?P.ready:stand)):idle;return k===STAND?stand:k};
+  const stand={clip:i%3===1?'wait':'idle',t:o.calm?.2:u*(i%2?.9:1)+i*1.37},idle=kit==='gk'?P.ready:stand,kind=n=>{const k=n?(P[KIND(n)]||(/ready/.test(n)?P.ready:stand)):idle;return k===STAND?stand:k};
   let pose=kind(p?.[1]),K=mv.kick,kq=0;const run=w.go&&(!forced)&&!(kit==='gk'&&p);if(K&&K.stay&&!/kick|back/.test(o.p.map(q=>q[1]).join()))K=null;
   if(run)pose=gait(w.far,w.v);
   /* a kick is one whole recorded movement: the run-up, the ball at the right moment, and the step after it */
@@ -224,8 +225,11 @@ function room(s){
 function view(name,s,u,people,B,shape){
  const [cx,cy,rx,ry]=room(s),fat=clamp(1.42/shape,1,1.5);
  const wide=s.v==='wide',f=s.z||(wide?[34,52.5,1]:[34,18,1]);
- const tele=(s.m||[]).find(m=>m[0]==='screen'),near=B||(tele?{x:tele[1],y:tele[2],z:1}:{x:f[0],y:f[1],z:0}),aim=[mix(cx,near.x,.12),mix(cy,near.y,.12)],line=(s.m||[]).find(m=>m[0]==='line');
+ const tele=(s.m||[]).find(m=>m[0]==='screen');let near=B||(tele?{x:tele[1],y:tele[2],z:1}:{x:f[0],y:f[1],z:0}),aim=[mix(cx,near.x,.12),mix(cy,near.y,.12)],line=(s.m||[]).find(m=>m[0]==='line');
+ if(s.focus&&name!=='top'){const[x,y]=s.focus;near={x,y,z:0};aim=[x,y];if(B&&Math.hypot(B.x-x,B.y-y)>22)B=null}
  const ref=people.find(p=>p.kit==='ref'&&p.shown),eye=people.find(p=>p.kit==='us'&&p.o.ring)||people.find(p=>p.kit==='us')||people.find(p=>p.kit!=='ref'&&p.kit!=='as');
+ if(s.ball)switch(name){case'top':return{at:W(cx,cy+.03,1.5),to:W(cx,cy,BALL),fov:34};case'ref':return{at:W(cx+.75,cy+.95,.75),to:W(cx,cy,BALL),fov:36};case'line':return{at:W(cx-1.35,cy,.2),to:W(cx,cy,BALL),fov:34};case'goal':return{at:W(cx,cy-1.35,.3),to:W(cx,cy,BALL),fov:34};case'eyes':return{at:W(cx+.1,cy+.9,1),to:W(cx,cy,BALL),fov:40};default:return{at:W(cx-.7,cy+1.1,.5),to:W(cx,cy,BALL),fov:34}}
+ if(s.low){const to=W(cx,cy,s.low);switch(name){case'top':return{at:W(cx,cy+1.5,2.1),to,fov:34};case'ref':return{at:W(cx+1.1,cy+1.5,s.low+.35),to,fov:34};case'line':return{at:W(cx-1.9,cy+.25,s.low+.05),to,fov:34};case'goal':return{at:W(cx+.4,cy-1.9,s.low+.25),to,fov:34};case'eyes':return{at:W(cx+.2,cy+1.3,s.low+.5),to,fov:40};default:return{at:W(cx-.7,cy+1.8,s.low+.25),to,fov:34}}}
  if(s.close)switch(name){case'top':return{at:W(cx,cy+1.2,9),to:W(cx,cy,.6),fov:40};case'ref':return{at:W(cx+3.4,cy+4,1.95),to:W(cx,cy,1),fov:40};case'line':return{at:W(cx-5.4,cy,1.3),to:W(cx,cy,1),fov:32};case'goal':return{at:W(cx,cy-5.6,1.5),to:W(cx,cy,1),fov:32};case'eyes':return{at:W(cx+.7,cy+2.7,1.7),to:W(cx,cy,.95),fov:44}}
  if(name==='top'){const h=Math.max(ry+2.2,(rx+2.4)*fat/1.42)*2.72+2;return{at:W(aim[0],aim[1]+.02,h),to:W(aim[0],aim[1],0),fov:40}}
  if(s.o2)switch(name){case'ref':return{at:W(56,70,2.3),to:W(30,47,.6),fov:50};case'line':return{at:W(-4.6,52.5,3.2),to:W(34,52.5,.4),fov:40};case'goal':return{at:W(34,-6,5),to:W(34,40,0),fov:40};case'eyes':return{at:W(24,72,1.8),to:W(36,40,.9),fov:54}}
@@ -293,14 +297,14 @@ function open(cv){
   let at=now.at,to=now.to;if(look.yaw||look.pitch){const own=/ref|eyes|line/.test(angle),o=own?at:to,q=own?to:at,r=[q[0]-o[0],q[1]-o[1],q[2]-o[2]],L=Math.hypot(...r),yaw=Math.atan2(r[1],r[0])+look.yaw,pit=clamp(Math.asin(r[2]/L)+look.pitch*(own?-1:1),own?-1.2:.04,1.5),n=[o[0]+Math.cos(yaw)*Math.cos(pit)*L,o[1]+Math.sin(yaw)*Math.cos(pit)*L,o[2]+Math.sin(pit)*L];if(own)to=n;else at=n}
   cam.position.set(...at);cam.up.set(0,angle==='top'?1:0,angle==='top'?0:1);cam.lookAt(...to);const fv=now.fov;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
   /* people and ball are drawn larger when the camera is far away, so they stay easy to see */
-  grow=mix(grow,s.close?1:/tv|top/.test(angle)?clamp(Math.hypot(V.at[0]-V.to[0],V.at[1]-V.to[1],V.at[2]-V.to[2])/(angle==='top'?20:21),1,s.v==='wide'?2.6:1.6):1,c);const big=grow;
+  grow=mix(grow,s.close?1:/tv|top/.test(angle)?clamp(Math.hypot(V.at[0]-V.to[0],V.at[1]-V.to[1],V.at[2]-V.to[2])/(angle==='top'?s.short?13:20:21),1,s.v==='wide'?s.short?4:2.6:s.short?2.2:1.6):1,c);const big=grow;
   const heads=[];let hold=null,fl=0;
   if(s.o2)Film.squad(s.o2,u).forEach((p,i)=>{const face=[34-p.x,52.5-p.y];if(p.a>0)E.person(p.kit,Men.pose(p.go?{clip:'jog',t:u+i*.37}:{clip:i%3?'idle':'wait',t:u+i*.77}),p.x-34,-p.y,0,p.go?Math.atan2(-p.go[0],-p.go[1]):Math.atan2(-face[0],-face[1]),0,i+(p.kit==='them'?3:0),false,big,/us|them/.test(p.kit)?i%11+2:1)});
   for(const p of people){
    if(!p.shown)continue;const hide=V.hide===p.i&&inside;
    if(p.o.ring&&!hide){const t=calm()?0:u*.9%1;D.ring(p.x,p.y,.62,.09,'#ffffff');if(!calm())D.ring(p.x,p.y,.62+t*.5,.06,'#ffffff',1-t)}
    const body=move(s,p,u,dt),ex=p.kick?(big-1)*p.kick.off[0]:0,ey=p.kick?(big-1)*p.kick.off[1]:0,num=p.kit==='gk'?1:p.kit==='us'||p.kit==='them'?[9,4,7,10,5,11,8,3,6,2][(p.i*3+(p.kit==='us'?0:1))%10]:0;
-   const q=E.person(p.kit,body.pose,p.x-34+ex,-p.y-ey,p.z,body.turn,p.roll,p.i*2+(p.kit==='them'?1:0),hide,big,num);p.head=q.head;heads.push(p);
+   const q=E.person(p.kit,body.pose,p.x-34+ex,-p.y-ey,p.z,body.turn,p.roll,p.i*2+(p.kit==='them'?1:0),hide,big,num);p.head=q.head;p.shin=q.shin;p.neck=q.neck;p.faces=body.turn;heads.push(p);
    const n=p.name;
    if(!hide&&/yellow|red$/.test(n)){E.card.visible=true;E.card.position.copy(q.R).add(v.set(0,0,.17));E.card.rotation.set(0,0,p.turn);const c1=/yellow/.test(n)?'#ffd21f':'#e8142c';E.card.material.color.set(c1);E.card.material.emissive.set(c1)}
    if(!hide&&/board/.test(n)){E.sign.visible=true;E.sign.position.copy(q.L).add(q.R).multiplyScalar(.5);E.sign.position.z+=.26;E.sign.rotation.set(0,0,p.turn)}
@@ -321,6 +325,9 @@ function open(cv){
    if(k==='path'){const q=clamp((u-a[1])/a[2]);if(!q)continue;const Q=a[0],L=Q.slice(1).map((p,i)=>Math.hypot(p[0]-Q[i][0],p[1]-Q[i][1]));let left=L.reduce((x,n)=>x+n,0)*q;for(let i=0;i<L.length&&left>0;i++){const t=Math.min(1,left/L[i]);D.strip(W(...Q[i],.03),W(mix(Q[i][0],Q[i+1][0],t),mix(Q[i][1],Q[i+1][1],t),.03),.16*thick,'#f9c83a');left-=L[i]}}
    if(k==='circle'){const q=out(clamp((u-a[3])/.7));if(q){D.ring(a[0],a[1],a[2],.12*thick,'#f9c83a',1,64,q);if(q===1)D.disc(a[0],a[1],a[2],'#f9c83a',.2)}}
    if(k==='dist'){const q=out(clamp((u-a[3])/.6)),p=[...a[0]],r=[...a[1]];if(p[2]!==undefined||r[2]!==undefined){p[2]=(p[2]||0)*.46;r[2]=(r[2]||0)*.46}if(q)D.strip(W(p[0],p[1],(p[2]||0)+.04),W(mix(p[0],r[0],q),mix(p[1],r[1],q),mix(p[2]||0,r[2]||0,q)+.04),.1*thick,'#ffffff')}
+   /* a measuring tape around the ball, a chain around a neck, and the guards under the socks */
+   if(k==='loop'&&!(u>a[7])){const q=ease(clamp((u-a[5])/a[6])),n=40,e=a[9]&&people[0]?.neck,X=e?e[0]+34:a[0],Y=e?-e[1]+.045:a[1],Z=e?e[2]:a[2];for(let i=0;i<n*q;i++){const f=(t,z)=>W(X+a[3]*Math.cos(t),Y+a[3]*Math.sin(t),Z+(a[4]||0)*-Math.sin(t)+z),t0=PI/2+i/n*2*PI,t1=PI/2+(i+1)/n*2*PI,g=a[8]||.02;D.quad(f(t0,-g),f(t1,-g),f(t1,g),f(t0,g),i%4||g<.012?'#f9c83a':'#2b0811')}}
+   if(k==='guard'&&u>a[0]){const q=clamp((u-a[0])/.5);for(const p of people)for(const j of['L','R']){const b=p.shin?.[j];if(!b)continue;const c=Math.cos(p.faces),n=Math.sin(p.faces),f=(k,x,o)=>[mix(b[0][0],b[1][0],k)+c*x-n*o,mix(b[0][1],b[1][1],k)+n*x+c*o,mix(b[0][2],b[1][2],k)];for(const[x,y]of[[-.045,-.015],[-.015,.015],[.015,.045]]){const d=v=>.062-Math.abs(v)*.5;D.quad(f(.22,x,d(x)),f(.22,y,d(y)),f(.72,y,d(y)-.02),f(.72,x,d(x)-.02),'#ffffff',.72*q)}}}
    if(k==='screen'){E.tele.visible=true;E.tele.position.set(a[0]-34,-a[1],1.7);E.tele.rotation.set(0,0,PI/2)}
    if(k==='coin'&&u>a[2]){const q=clamp((u-a[2])/1.8);E.coin.visible=true;E.coin.scale.setScalar(big*1.6);E.coin.position.set(a[0]-34,-a[1]-.55,1.15+7*q*(1-q));E.coin.rotation.set(PI/2+(q<1?q*40:0),0,0)}}
   const j=joyful(s),joy=j===undefined?0:clamp((u-j)/.5);if(!calm()&&(joy||(lastT+=1)%2===0))E.crowd(u,joy);
@@ -336,6 +343,8 @@ function open(cv){
    if(k==='dist'&&u>a[3]+.3){const z=((a[0][2]||0)+(a[1][2]||0))/2*.46,p=at2(W((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,z+.05),0);if(p)boxes.push([N(a[2]).replace(/ m$/,Tx([' m',' মি.'])),p[0],p[1],'plain',clamp((u-a[3]-.3)/.3)])}
    if(k==='part'&&u>a[4]){const q=clamp((u-a[4])/.35),A=at2(W(a[1],a[2],a[3]*big*1.1));if(A){const side=a[5]||1,B2=[clamp(A[0]+side*w*.24,w*.16,w*.84),A[1]-h*.02];const b=[Tx(a[0]),...B2,'plain',q];b.pin=A;boxes.push(b)}}
    if(k==='mins'){const q=clamp((u-a[2])/(a[3]-a[2]));Film.dial(g,w-clamp(w/10,40,64),clamp(w/10,40,64),clamp(w/12,30,52),mix(a[0],a[1],q)/a[4],N(Math.floor(mix(a[0],a[1],q)))+(q===1&&a[5]?Tx(a[5]):''),'#f9c83a')}
+   if(k==='grams'){const q=out(clamp((u-a[0])/1.2));if(q)Film.dial(g,w-clamp(w/10,40,64),clamp(w/10,40,64),clamp(w/12,30,52),q*.86,N(Math.round(430*q)),'#f9c83a')}
+   if(k==='stamp')Film.label(g,w,h,Tx(a[0]),w*.14,h*.07,'bad',1);
    if(k==='pips')Film.pips(g,w,h,a[0],u,N);
    if(k==='count'||k==='clock'){const cnt=k==='count',[t0,t1]=cnt?[a[1],a[2]]:[a[2],a[3]];if(u>=t0)Film.dial(g,w-clamp(w/12,34,56),clamp(w/12,34,56),clamp(w/16,24,44),clamp((u-t0)/(t1-t0)),cnt?N(Math.min(a[0],Math.floor(clamp((u-t0)/(t1-t0))*a[0])+1)):N(u>=t1?'1:00':'0:'+String(Math.floor((u-t0)/(t1-t0)*60)).padStart(2,'0')),cnt&&u>=t1?'#e0241c':'#f9c83a')}
    if(k==='puff'){const q=(u-a[2])/.5;if(q>0&&q<1){const p=at2(W(a[0],a[1],(a[3]||1)*LIFT));if(p){g.save();g.globalAlpha=1-q;g.strokeStyle='#fff';g.lineWidth=3;for(let i=0;i<9;i++){const t=i*.698,r=w*.02+q*w*.05;g.beginPath();g.moveTo(p[0]+Math.cos(t)*r*.55,p[1]+Math.sin(t)*r*.55);g.lineTo(p[0]+Math.cos(t)*r,p[1]+Math.sin(t)*r);g.stroke()}g.restore()}}}}

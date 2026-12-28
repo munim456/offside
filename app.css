@@ -129,7 +129,6 @@ dialog::backdrop{background:#1c0208b8;opacity:0;transition:opacity .3s,overlay .
 .angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .angles button{min-height:46px;padding:4px 8px;border-radius:14px;background:var(--raise);font-size:15.5px;font-weight:700;line-height:1.15;text-align:center;transition:background .18s,color .18s,scale .35s var(--spring)}
 .angles button:active{scale:.95}.angles [aria-pressed=true]{background:var(--card);color:var(--on)}.angles button:disabled{opacity:.45;cursor:default}
-.closeup{display:none}.near .angles{position:relative}.near .angles button{visibility:hidden}.near .closeup{position:absolute;inset:0;display:grid;place-items:center;padding:10px 20px;border-radius:14px;background:var(--raise);color:var(--soft);text-align:center;font-size:16px;line-height:1.35}
 .told{display:grid;gap:4px;counter-reset:n}.told button{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;width:100%;padding:11px 14px 11px 10px;border-radius:14px;overflow:hidden;color:var(--soft);line-height:1.42;transition:background .25s,color .25s}
 .told button::before{counter-increment:n;content:counter(n);display:grid;place-items:center;width:30px;height:30px;border-radius:15px;background:var(--press);font-weight:800;color:var(--ink)}:lang(bn) .told button::before{content:counter(n,bengali)}
 .told [aria-current=step]{background:var(--raise);color:var(--ink)}.told [aria-current=step]::before{background:var(--card);color:var(--on)}
@@ -159,7 +158,10 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0;margin-bot
 .steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
 .steps b{font-size:44px;line-height:.9;font-weight:800;font-stretch:78%;color:var(--card)}
 .steps p{margin-top:4px}
-.ex{grid-auto-columns:min(86%,330px)}@media(min-width:900px){.ex{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}}
+/* the examples, the quiz and the board: a picture, three cameras, and the words */
+.shorts,.mine{margin-top:16px}.solo .told,.solo .cap,.mine .told{display:none}.cap b,.told b{color:var(--ink)}
+.solo .screen,.shorts .screen,.mine .screen{aspect-ratio:1.42}.mine .cap,:lang(bn) .mine .cap{min-height:0}.shorts .cap,:lang(bn) .shorts .cap{min-height:5.8em}.quiz .film,.shorts,.mine{position:static}
+@media(min-width:900px){.film.shorts{grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:36px}.shorts .screen{grid-column:1}.shorts .angles{grid-column:1}.shorts .told{grid-column:2;grid-row:1/3;align-content:start}.shorts .angles,.solo .angles,.mine .angles{grid-template-columns:repeat(3,minmax(0,1fr))}.shorts .screen,.solo .screen,.mine .screen{max-height:none}.mine{max-width:720px}}
 .score{display:grid;place-items:center}.score img{width:min(230px,60%);height:auto;filter:drop-shadow(0 14px 14px #1c020890)}.ex h3{margin-top:12px}.ex p{margin-top:4px;color:var(--soft)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:15px}
 .key span{display:flex;align-items:center;gap:7px}.key i{width:15px;height:15px;border-radius:50%;border:2px solid #fff}
