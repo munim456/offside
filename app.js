@@ -96,6 +96,7 @@ function home(){
  <div class="bowl"><div class="map">${mapSVG}${SPOTS.map(s=>`<button style="--l:${s[1]/1.05};--a:${s[2]/.68}" data-law="${s[0]}"${s[4]?' class="hot"':''}><span>${t(s[3])}</span></button>`).join('')}</div></div></section>
  <section class="band"><h2>${t(['What just happened?','এইমাত্র কী হলো?'])}</h2><p class="lead">${t(['Watching a match? Pick what you saw.','ম্যাচ দেখছেন? যা দেখলেন তা বেছে নিন।'])}</p><div class="swipe qs">${Q.map((q,i)=>`<button data-q="${i}"${/sent off/.test(q.k)?' class="sent"':''}>${t(q.t)}</button>`).join('')}</div></section>
  <section class="band"><a class="sevenlink" href="#game"><b>${num(7)}–${num(0)}</b><div><h2>${t(['Win all seven','সাতে সাত'])}</h2><p>${t(['Build a team from past World Cup squads and try to win every match.','পুরোনো বিশ্বকাপের দল থেকে একাদশ গড়ুন, সব ম্যাচ জেতার চেষ্টা করুন।'])}</p></div></a></section>
+ ${Account.invite()}
  <section class="band" id="install" hidden></section>`;
  $('#find').addEventListener('input',search);installCard();
 }
@@ -287,7 +288,35 @@ const DB=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')flush()});
  setTimeout(flush,1500);
  let attempt=null;
- return{content,
+ /* Runs a change of account while no saving is under way, then saves whatever is waiting to the new one. */
+ const idle=async()=>{while(busy)await new Promise(r=>setTimeout(r,60))};
+ async function hold(run){
+  await idle();
+  busy=true;clearTimeout(timer);
+  try{return await run(await ready)}finally{busy=false;flush()}}
+ return{content,client:()=>ready,
+  /* Without an account, a visitor may already have answers. A new account keeps them, because it is the same visitor. */
+  signup:(email,password,data,emailRedirectTo)=>hold(async c=>{
+   const{session}=must(await c.auth.getSession());
+   if(session?.user.is_anonymous){
+    const{user}=must(await c.auth.updateUser({email,password,data},{emailRedirectTo}));
+    if(user.is_anonymous)return{done:false};
+    const r=must(await c.auth.refreshSession());who=null;return{done:true,user:r.user}}
+   const r=must(await c.auth.signUp({email,password,options:{data,emailRedirectTo}}));who=null;return{done:!!r.session,user:r.user}}),
+  /* Logging in to an existing account copies those answers over, then deletes the visitor they came from. */
+  login:(email,password)=>hold(async c=>{
+   const{session:old}=must(await c.auth.getSession()),guest=old?.user.is_anonymous;
+   const had=guest?must(await c.from('quiz_answers').select('attempt_id,question_slug,called_offside').order('answered_at')):[];
+   const{user}=must(await c.auth.signInWithPassword({email,password}));
+   const ids={},fresh=a=>ids[a]??=crypto.randomUUID();
+   box=[...had.map(r=>({k:'answer',a:fresh(r.attempt_id),q:r.question_slug,off:r.called_offside})),...box.map(j=>j.a?{...j,a:fresh(j.a)}:j)];keep();
+   if(attempt)attempt=fresh(attempt);who=null;made.clear();
+   if(guest)supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'offside-old'},global:{headers:{Authorization:'Bearer '+old.access_token}}}).rpc('delete_my_data').then(({error})=>error&&console.warn('Old visitor not deleted:',error.message));
+   return user}),
+  async logout(){flush();return hold(async c=>{await c.auth.signOut({scope:'local'});who=null;attempt=null;made.clear()})},
+  async score(){
+   flush();await idle();const r=must(await(await ready).from('quiz_scores').select('answered,correct'));
+   return{answered:r.reduce((n,x)=>n+x.answered,0),correct:r.reduce((n,x)=>n+x.correct,0)}},
   language:v=>save({k:'language',v}),
   newAttempt(){attempt=null},
   answer(q,off){save({k:'answer',a:attempt??=crypto.randomUUID(),q,off})},
@@ -300,12 +329,15 @@ let fresh=null;
 function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=fresh);fresh=null;IDX=buildIndex()}
 /* ---------- shell ---------- */
 const Seven=SevenWins({$,t,num,panel,toast,pitch:stripes(68,105,10)+full});
+const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),forget:()=>DO.forget()});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
 referee:[referee,['Quiz','কুইজ'],'<circle cx="9" cy="14" r="5.5"/><circle cx="9" cy="14" r="1.5"/><path d="M9 8.5h12v4h-6.7M12 5.5V3M8 5.5L7 3.5"/>'],
 game:[Seven.page,['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
-news:[news,['New','নতুন'],'<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>']};
+news:[news,['New','নতুন'],'<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>'],
+/* no icon: these open from the account button, not the menu */
+login:[Account.login],signup:[Account.signup],password:[Account.password],account:[Account.account]};
 const page=()=>{const p=location.hash.slice(1);return Object.hasOwn(PAGES,p)?p:'home'};
 function render(top){
  reset();useFresh();document.documentElement.lang=L?'bn':'en';
@@ -313,8 +345,8 @@ function render(top){
  $('#lang-en').setAttribute('aria-pressed',!L);$('#lang-bn').setAttribute('aria-pressed',!!L);
  $('#foot').innerHTML=`<p>${t(['A plain-language guide with original drawings, based on the Laws of the Game 2026/27. It is not an official publication. In a match, the official text and the referee decide.','ফুটবলের আইন ২০২৬/২৭ অবলম্বনে সহজ ভাষার গাইড, ছবিগুলো নিজস্ব। এটি অফিসিয়াল প্রকাশনা নয়। ম্যাচে অফিসিয়াল নিয়ম ও রেফারির সিদ্ধান্তই চলবে।'])}</p><p><a href="https://www.theifab.com/documents">${t(['Official rule books, this season and past years (IFAB)','অফিসিয়াল নিয়মের বই, এই মৌসুম ও আগের বছরগুলো (IFAB)'])}</a></p><div class="links"><a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a><button data-do="forget">${t(['Delete my saved data','আমার সংরক্ষিত তথ্য মুছুন'])}</button></div>`;
  $('#nav').setAttribute('aria-label',t(['Main menu','মূল মেনু']));
- $('#nav').innerHTML=Object.entries(PAGES).map(([k,p])=>`<a href="#${k}"${k===page()?' aria-current="page"':''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></i>${t(p[1])}</a>`).join('');
- $('#foot').hidden=page()!=='home';
+ $('#nav').innerHTML=Object.entries(PAGES).filter(([,p])=>p[2]).map(([k,p])=>`<a href="#${k}"${k===page()?' aria-current="page"':''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></i>${t(p[1])}</a>`).join('');
+ Account.button();$('#foot').hidden=page()!=='home';
  PAGES[page()][0]();{const h=$('#app h1');h.tabIndex=-1;$('#where').textContent=h.textContent;document.title=page()==='home'?t(['Offside: football rules made simple','অফসাইড: সহজ ভাষায় ফুটবলের নিয়ম']):h.textContent+' | '+t(['Offside','অফসাইড']);if(top)h.focus({preventScroll:true})}past();
  if(top){scrollTo(0,0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#app').animate({opacity:[0,1]},160)}}
 /* once the page title scrolls away, the app bar shows it */
@@ -339,7 +371,7 @@ document.addEventListener('click',e=>{
  else if(d.src){reset();src=d.src;drawSim()}
  else if(d.go){reset();go=+d.go;drawSim()}
  else if(d.do)DO[d.do]();
- else if(d.quiz){if(d.quiz==='next')qi++;else if(d.quiz==='again'){qi=0;ans=[];DB?.newAttempt();useFresh()}else{ans[qi]=+d.quiz;DB?.answer(QUIZ[qi].id,!!ans[qi])}quiz();$('#quiz button')?.focus({preventScroll:true});if(ans[qi]===undefined)scrollTo(0,0);else $('#quiz .btn').scrollIntoView({block:'nearest'})}});
+ else if(d.quiz){if(d.quiz==='next')qi++;else if(d.quiz==='again'){qi=0;ans=[];DB?.newAttempt();useFresh()}else{ans[qi]=+d.quiz;Account.fresh();DB?.answer(QUIZ[qi].id,!!ans[qi])}quiz();$('#quiz button')?.focus({preventScroll:true});if(ans[qi]===undefined)scrollTo(0,0);else $('#quiz .btn').scrollIntoView({block:'nearest'})}});
 /* ---------- install, offline and updates ---------- */
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -358,9 +390,9 @@ const DO={
    ['Open this page in Safari.','এই পাতা Safari-তে খুলুন।'],
    ['Tap the Share button. If you do not see it, tap the three dots first.','Share বোতামে ট্যাপ করুন। না দেখলে আগে তিন ডটে ট্যাপ করুন।'],
    ['Choose Add to Home Screen, then tap Add.','Add to Home Screen বেছে নিন, তারপর Add-এ ট্যাপ করুন।']].map(s=>`<li><span>${t(s)}</span></li>`).join('')}</ol>`)},
- forget(){panel(t(['Privacy','গোপনীয়তা']),t(['Delete your saved data?','আপনার সংরক্ষিত তথ্য মুছবেন?']),`<p>${t(['This permanently deletes your quiz answers, scores and saved language from our database, and your game from this device. It cannot be undone.','এতে আমাদের ডেটাবেস থেকে আপনার কুইজের উত্তর, স্কোর ও সংরক্ষিত ভাষা, আর এই ডিভাইস থেকে আপনার খেলা চিরতরে মুছে যাবে। এটি আর ফেরানো যাবে না।'])}</p><button class="btn" data-do="forgetNow">${t(['Delete my data','আমার তথ্য মুছুন'])}</button>`)},
+ forget(){panel(t(['Privacy','গোপনীয়তা']),t(Account.in()?['Delete your account?','আপনার অ্যাকাউন্ট মুছবেন?']:['Delete your saved data?','আপনার সংরক্ষিত তথ্য মুছবেন?']),`<p>${t(Account.in()?['This permanently deletes your account, email, shirt, quiz answers and scores from our database, and your game from this device. It cannot be undone.','এতে আমাদের ডেটাবেস থেকে আপনার অ্যাকাউন্ট, ইমেইল, জার্সি, কুইজের উত্তর ও স্কোর, আর এই ডিভাইস থেকে আপনার খেলা চিরতরে মুছে যাবে। এটি আর ফেরানো যাবে না।']:['This permanently deletes your quiz answers, scores and saved language from our database, and your game from this device. It cannot be undone.','এতে আমাদের ডেটাবেস থেকে আপনার কুইজের উত্তর, স্কোর ও সংরক্ষিত ভাষা, আর এই ডিভাইস থেকে আপনার খেলা চিরতরে মুছে যাবে। এটি আর ফেরানো যাবে না।'])}</p><button class="btn" data-do="forgetNow">${t(Account.in()?['Delete my account','আমার অ্যাকাউন্ট মুছুন']:['Delete my data','আমার তথ্য মুছুন'])}</button>`)},
  async forgetNow(){
-  try{if(!DB)throw Error('No database');await DB.forget();Seven.forget();qi=0;ans=[];$('#dlg').close();toast(['Your saved data is deleted.','আপনার সংরক্ষিত তথ্য মুছে গেছে।'])}
+  try{if(!DB)throw Error('No database');await DB.forget();Seven.forget();qi=0;ans=[];$('#dlg').close();Account.forget();toast(['Your saved data is deleted.','আপনার সংরক্ষিত তথ্য মুছে গেছে।'])}
   catch(e){console.warn(e.message);$('#dlg').close();toast(['Could not delete it. Check your internet and try again.','মোছা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'])}}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;installCard()});
 addEventListener('appinstalled',()=>{ask=null;installCard()});

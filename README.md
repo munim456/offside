@@ -8,6 +8,7 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 
 - `index.html`, `app.css`, `app.js`: the app. There is no build step.
 - `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty.
+- `account.js`, `account.css`: optional accounts (log in, sign up, password, account page). Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
 - `sw.js`: keeps the app on the device for offline use.
 - `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed.
 - `privacy.html`: the privacy page.
@@ -28,6 +29,6 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing.
 
 ## Data
 
-The app reads its content from Supabase, and saves each visitor's quiz answers and language there. Visitors need no account and can only see their own data. Answers given offline wait on the device and are sent later.
+The app reads its content from Supabase, and saves each visitor's quiz answers and language there. Visitors need no account and can only see their own data. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later.
 
 The key in `app.js` is Supabase's publishable key, which is meant to be public. Never add a secret or `service_role` key to this repository.
