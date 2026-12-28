@@ -102,8 +102,13 @@ const APK='';
 const finder=()=>`<div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><label for="find">${t(['Search the rules','নিয়ম খুঁজুন'])}</label><input id="find" type="search" autocomplete="off" placeholder="${t(['Handball, red card, throw-in','হ্যান্ডবল, লাল কার্ড, থ্রো-ইন'])}"><div class="hits" id="hits" aria-live="polite" hidden></div></div>`;
 function home(){
  const WIDE={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&WIDE[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
- $('#app').innerHTML=`<section class="band hero"><div><h1>${t(['Tap the pitch to find a rule','মাঠে ট্যাপ করে নিয়ম খুঁজুন'])}</h1><p class="lead">${t(['Every football rule in short, plain words, for new fans and players. Updated for the 2026/27 season.','ফুটবলের সব নিয়ম ছোট ও সহজ ভাষায়, নতুন দর্শক ও খেলোয়াড়দের জন্য। ২০২৬/২৭ মৌসুম অনুযায়ী।'])}</p>
- ${finder()}</div>
+ const wide=matchMedia('(min-width:900px)').matches,film='art/hero-'+(wide?'wide':'tall');
+ $('#app').innerHTML=`<section class="open"><video muted playsinline loop${Art.calm()?'':' autoplay'} preload="auto" poster="${film}.webp" src="${film}.mp4" aria-hidden="true" tabindex="-1"></video><button class="again hold" aria-label="${t(['Pause the film','ভিডিও থামান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.5v13l11-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button>
+ <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
+ <div class="do"><a class="btn" href="#offside">${t(['Watch offside in 3D','৩ডি-তে অফসাইড দেখুন'])}</a><a class="btn line" href="#quiz">${t(['Test yourself','নিজেকে যাচাই করুন'])}</a></div></section>
+ <section class="band ask">${finder()}</section>
+ <section class="band"><h2>${t(['See every rule happen','প্রতিটি নিয়ম চোখে দেখুন'])}</h2><div class="swipe shots">${[...new Set(['offside','penalty','fouls','freekick','goal','var',...ORDER()])].map(k=>`<a href="${to(k)}"><img src="art/see-${k}.webp" width="520" height="400" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>${t(LAW[k].t)}</span></a>`).join('')}</div></section>
+ <section class="band pitchy"><div><h2>${t(['Tap the pitch to find a rule','মাঠে ট্যাপ করে নিয়ম খুঁজুন'])}</h2><p class="lead">${t(['Each name sits where that rule usually matters.','যে নিয়ম যেখানে বেশি লাগে, নামটি সেখানেই আছে।'])}</p></div>
  <div class="map"><canvas aria-hidden="true"></canvas>${SPOTS.map((s,i)=>{const a=pin(s,'full'),b=pin(s,'wide');return`<button style="--x:${a[0]};--y:${a[1]};--u:${b[0]};--v:${b[1]};--i:${i}" data-law="${s[0]}"${s[4]?' class="hot"':''}><span>${t(s[3])}</span></button>`}).join('')}</div></section>
  <section class="band"><h2>${t(['What just happened?','এইমাত্র কী হলো?'])}</h2><p class="lead">${t(['Watching a match? Pick what you saw.','ম্যাচ দেখছেন? যা দেখলেন তা বেছে নিন।'])}</p><div class="swipe qs">${Q.map((q,i)=>`<button data-q="${i}">${img(moment(q))}<span>${t(q.t)}</span></button>`).join('')}</div></section>
  <section class="band"><a class="sevenlink" href="#game"><div><h2>${t(['Win all seven','সাতে সাত'])}</h2><p>${t(['Build a team from past World Cup squads and try to win every match.','পুরোনো বিশ্বকাপের দল থেকে একাদশ গড়ুন, সব ম্যাচ জেতার চেষ্টা করুন।'])}</p><span class="btn">${t(['Play the game','খেলা শুরু করুন'])}</span></div>${img('trophy')}</a></section>
@@ -111,7 +116,11 @@ function home(){
  ${APK&&/Android/.test(navigator.userAgent)&&!/OffsideAndroid\//.test(navigator.userAgent)?`<section class="band"><div class="get"><img src="icon-192.png" width="56" height="56" alt=""><div><h2>${t(['Offside for Android','অ্যান্ড্রয়েডের জন্য অফসাইড'])}</h2><p>${t(['The full app as an APK file.','পুরো অ্যাপ, APK ফাইল হিসেবে।'])}</p></div><a class="btn" href="${APK}">${t(['Download for Android','অ্যান্ড্রয়েড অ্যাপ ডাউনলোড করুন'])}</a></div></section>`:''}
  ${Account.invite()}
  <section class="band" id="install" hidden></section>`;
- $('#find').addEventListener('input',search);installCard();passing()}
+ $('#find').addEventListener('input',search);installCard();passing();
+ const v=$('.open video'),b=$('.open .again'),show=()=>{b.dataset.on=v.paused?'':'1';b.setAttribute('aria-label',v.paused?t(['Play the film','ভিডিও চালান']):t(['Pause the film','ভিডিও থামান']))};
+ v.muted=true;v.onplay=v.onpause=show;b.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();show();
+ /* the film rests while it is off the screen */
+ let own=false;new IntersectionObserver(([e],io)=>{if(!v.isConnected)return io.disconnect();if(!e.isIntersecting&&!v.paused){own=true;v.pause()}else if(e.isIntersecting&&own){own=false;v.play().catch(()=>{})}},{threshold:.1}).observe(v)}
 /* the ball is passed around the home pitch from one rule to the next */
 function passing(){
  const cv=$('.map canvas'),pins=$$('.map button'),wide=matchMedia('(min-width:900px)').matches,to=[7,4,3,5,2,6,8,10,11,9];let hit=-1;
@@ -123,8 +132,21 @@ function passing(){
   F.ball(x,y,4*Math.min(9,d*.16)*k*(1-k),d*e,b[0]-a[0],b[1]-a[1]);
   if(k===1&&hit!==n){hit=n;pins[to[(n+1)%to.length]]?.firstChild.animate({scale:[1,1.13,1]},{duration:420,easing:'ease-out'})}
   return n<24})}
+/* ---------- one rule: the film, its steps and the words ---------- */
+const film=k=>`<div class="film" data-film="${k}"><div class="screen"><canvas class="note" role="img" aria-label="${t(LAW[k].t)}"></canvas><button class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="wait" d="M8 5v14M16 5v14"/></svg></button></div>
+ <ol class="told">${Film.FILMS[k].map(s=>`<li><button data-step><span>${t(s.c)}</span></button></li>`).join('')}</ol><p class="cap" aria-hidden="true"></p>
+ <div class="angles" role="group" aria-label="${t(['Camera','ক্যামেরা'])}">${Sim.ANGLES.map(([a,n])=>`<button data-angle="${a}" aria-pressed="false">${t(n)}</button>`).join('')}<p class="closeup">${t(['This part is a close-up. The cameras come back in the next part.','এই অংশটি কাছ থেকে দেখানো। পরের অংশে ক্যামেরাগুলো ফিরে আসবে।'])}</p></div></div>`;
+const words=k=>(EXPLAIN[k]||[]).map(([h,p])=>`<h3>${t(h)}</h3><p>${t(p)}</p>`).join('');
+const start=()=>$$('[data-film]').forEach(e=>Film.open(e,e.dataset.film,t,num));
+const ORDER=()=>GROUPS.flatMap(g=>g[1].split(' ')),to=k=>k==='offside'?'#offside':'#law-'+k;
+const lawName=k=>LAW[k].n==='VAR'?t(['VAR protocol','VAR প্রটোকল']):t(['Law ','আইন '])+num(LAW[k].n);
+const beside=k=>{const o=ORDER(),i=o.indexOf(k),a=(j,c,n)=>o[j]?`<a class="${c}" href="${to(o[j])}"><small>${t(n)}</small>${t(LAW[o[j]].t)}</a>`:'<span></span>';return`<nav class="beside" aria-label="${t(['Other rules','অন্য নিয়ম'])}">${a(i-1,'back',['Previous rule','আগের নিয়ম'])}${a(i+1,'next',['Next rule','পরের নিয়ম'])}</nav>`};
+function law(){
+ const k=location.hash.slice(5),l=LAW[k];
+ $('#app').innerHTML=`<section class="band rule"><div class="head"><a href="#rules">${t(['All the rules','সব নিয়ম'])}</a><h1>${t(l.t)}</h1><p class="lead">${lawName(k)}. ${t(['Six cameras. Drag the picture to look around.','ছয়টি ক্যামেরা। ছবি টেনে চারপাশ দেখুন।'])}</p></div>${film(k)}
+ <div class="read"><h2>${t(['In short','সংক্ষেপে'])}</h2>${li(l.f)}${words(k)&&`<h2>${t(['In more detail','বিস্তারিত'])}</h2><div class="words">${words(k)}</div>`}<p><a href="${IF}${l.u}/">${t(['Read the official wording','অফিসিয়াল নিয়ম পড়ুন (ইংরেজি)'])}</a></p>${beside(k)}</div></section>`;start()}
 function rules(){
- $('#app').innerHTML=`<section class="band"><h1>${t(['All the rules','সব নিয়ম'])}</h1><p class="lead">${t(['Tap a rule to read it in a few short lines.','যেকোনো নিয়মে ট্যাপ করে কয়েক লাইনে পড়ে নিন।'])}</p>${finder()}<div class="groups">${GROUPS.map(g=>`<div><h2>${t(g[0])}</h2><div class="list">${g[1].split(' ').map(k=>`<button data-law="${k}">${img(PIC[k]||'referee')}<span>${t(LAW[k].t)}<small>${LAW[k].n==='VAR'?t(['Protocol','প্রটোকল']):t(['Law ','আইন '])+num(LAW[k].n)}</small></span></button>`).join('')}</div></div>`).join('')}</div></section>`;
+ $('#app').innerHTML=`<section class="band"><h1>${t(['All the rules','সব নিয়ম'])}</h1><p class="lead">${t(['Tap a rule to watch it in 3D and read it in easy words.','যেকোনো নিয়মে ট্যাপ করুন, ৩ডি-তে দেখুন, সহজ ভাষায় পড়ুন।'])}</p>${finder()}<div class="groups">${GROUPS.map(g=>`<div><h2>${t(g[0])}</h2><div class="list">${g[1].split(' ').map(k=>`<button data-law="${k}">${img(PIC[k]||'referee')}<span>${t(LAW[k].t)}<small>${LAW[k].n==='VAR'?t(['Protocol','প্রটোকল']):t(['Law ','আইন '])+num(LAW[k].n)}</small></span></button>`).join('')}</div></div>`).join('')}</div></section>`;
  $('#find').addEventListener('input',search);
 }
 function news(){$('#app').innerHTML=`<section class="band"><h1>${t(['New this season','এই মৌসুমে নতুন'])}</h1><p class="lead">${t(['What changed in the 2026/27 rules.','২০২৬/২৭ সালের নিয়মে যা বদলেছে।'])}</p><ul class="list new">${NEW.map(n=>`<li><b>${num(n[0])}<small>${t(n[1])}</small></b><p>${t(n[2])}</p></li>`).join('')}</ul></section>
@@ -248,7 +270,9 @@ const ex=(a,p,l)=>`<div class="swipe ex" tabindex="0" role="group" aria-label="$
 const li=a=>`<ul class="facts">${a.map(x=>`<li>${t(x)}</li>`).join('')}</ul>`;
 function offside(){
  const seg=(o,d)=>Object.entries(o).map(([k,v])=>`<button data-${d}="${k}">${t(v)}</button>`).join('');
- $('#app').innerHTML=`<section class="band"><h1>${t(['The offside rule','অফসাইডের নিয়ম'])}</h1><p class="lead">${t(['Drag the players or the ball. The red area is where the marked attacker would be in an offside position.','খেলোয়াড় বা বল টেনে সরান। লাল অংশে থাকলে চিহ্নিত আক্রমণকারী অফসাইড অবস্থানে।'])}</p>
+ $('#app').innerHTML=`<section class="band rule"><div class="head"><h1>${t(['The offside rule','অফসাইডের নিয়ম'])}</h1><p class="lead">${t(['Six cameras. Drag the picture to look around.','ছয়টি ক্যামেরা। ছবি টেনে চারপাশ দেখুন।'])}</p></div>${film('offside')}
+ <div class="read"><div class="words">${words('offside')}</div></div></section>
+ <section class="band"><h2>${t(['Move the players yourself','নিজে খেলোয়াড় সরিয়ে দেখুন'])}</h2><p class="lead">${t(['Drag the players or the ball. The red area is where the marked attacker would be in an offside position.','খেলোয়াড় বা বল টেনে সরান। লাল অংশে থাকলে চিহ্নিত আক্রমণকারী অফসাইড অবস্থানে।'])}</p>
  <div class="sim"><div><div id="field" class="field" role="group" aria-label="${t(['Offside pitch','অফসাইডের মাঠ'])}"><canvas aria-hidden="true"></canvas><span id="linelab"></span>${['t0','t1','t2','t3','a','b'].map(d=>`<button class="drag${d==='b'?' small':''}" data-d="${d}" aria-label="${d==='a'?t(['Attacker','আক্রমণকারী']):d==='b'?t(['Ball','বল']):d==='t0'?t(['Goalkeeper','গোলরক্ষক']):t(['Defender','ডিফেন্ডার'])+' '+num(d[1])}. ${t(['Drag, or use the arrow keys','টানুন, বা তীরচিহ্নের বোতাম চাপুন'])}"></button>`).join('')}</div><div class="key"><span><i style="background:var(--card)"></i>${t(['Attackers','আক্রমণকারী'])}</span><span><i style="background:#2246c4"></i>${t(['Defenders','ডিফেন্ডার'])}</span><span><i style="background:#f2549b"></i>${t(['Goalkeeper','গোলরক্ষক'])}</span></div></div>
  <div class="ctl"><div class="call" id="call" aria-live="polite"></div>
  <button class="btn" id="play"></button>
@@ -272,7 +296,7 @@ function offside(){
  ['Defending: move up together. One defender left behind can keep everyone onside.','রক্ষণে: একসঙ্গে এগোন। একজন পেছনে থাকলে সবাই অনসাইড হয়ে যেতে পারে।'],
  ['Everyone: play until you hear the whistle.','সবার জন্য: বাঁশি না বাজা পর্যন্ত খেলুন।']])}</div></section>
  <section class="band"><h2>${t(['Details people argue about','যেসব নিয়ে তর্ক হয়'])}</h2><div class="list dt">${DET.map(d=>`<details><summary>${t(d[0])}</summary><p>${t(d[1])}</p></details>`).join('')}</div><p class="src"><a href="${IF}offside/">${t(['Read the official wording of Law 11','আইন ১১-এর অফিসিয়াল ভাষা পড়ুন (ইংরেজি)'])}</a></p></section>`;
- bindSim();live($('#app'));$('#play').onclick=play;drawSim()}
+ start();bindSim();live($('#app'));$('#play').onclick=play;drawSim()}
 /* ---------- Supabase ---------- */
 const DB=(()=>{
  if(!SUPABASE_URL||!SUPABASE_KEY)return null;
@@ -377,9 +401,11 @@ offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 
 referee:[referee,['Quiz','কুইজ'],'<circle cx="9" cy="14" r="5.5"/><circle cx="9" cy="14" r="1.5"/><path d="M9 8.5h12v4h-6.7M12 5.5V3M8 5.5L7 3.5"/>'],
 game:[Seven.page,['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
 news:[news,['New','নতুন']],
+/* every rule has its own address, such as #law-corner */
+law:[law],
 /* no icon: these open from the account button, not the menu */
 login:[Account.login],signup:[Account.signup],password:[Account.password],account:[Account.account]};
-const page=()=>{const p=location.hash.slice(1);return Object.hasOwn(PAGES,p)?p:'home'};
+const page=()=>{const p=location.hash.slice(1);if(p.startsWith('law-')&&Object.hasOwn(LAW,p.slice(4)))return'law';return p!=='law'&& Object.hasOwn(PAGES,p)?p:'home'};
 let was='home';
 function render(top){
  reset();useFresh();document.documentElement.lang=L?'bn':'en';
@@ -394,7 +420,7 @@ function render(top){
  if(top){scrollTo(0,0);if(!Art.calm()){const o=Object.keys(PAGES),d=Math.sign(o.indexOf(page())-o.indexOf(was));$('#app').animate({opacity:[0,1],translate:[`${d*26}px 0`,'0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}}
  was=page()}
 /* marks the open page in the menu and slides the gold marker to it */
-const TAB={news:'home'};
+const TAB={news:'home',law:'rules'};
 function tabs(){
  const k=TAB[page()]||page();$$('#nav a').forEach(a=>{if(a.dataset.tab===k)a.setAttribute('aria-current',k===page()?'page':'true');else a.removeAttribute('aria-current')});
  const i=$('#nav [aria-current] i'),b=$('#nav b');b.hidden=!i;if(!i)return;
@@ -419,7 +445,7 @@ $('#nav').addEventListener('click',e=>{if(e.target.closest('[aria-current=page]'
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.again){SCENES.has(d.again)&&b.previousElementSibling._stage?.restart();return}
- if(d.law==='offside')location.hash='offside';else if(d.law)sheet(LAW[d.law],1);
+ if(d.law)location.hash=to(d.law).slice(1);
  else if(d.q)sheet(Q[d.q]);
  else if(d.pre){reset();load(d.pre);src='pass';drawSim()}
  else if(d.src){reset();src=d.src;if(shown)shown.b=[...ballPos()];drawSim()}

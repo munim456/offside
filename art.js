@@ -15,8 +15,9 @@ function ground(view,u,v){
  return[(c*e-b*f)/q,(a*f-c*d)/q]}
 /* ---------- pictures of players and balls ---------- */
 const range=(n,k)=>Array.from({length:k},(_,i)=>`${n}_${i}`);
-const NAMES=[...[0,45,90,135,180].flatMap(h=>range('us_run'+h,8)),'us_stand0','us_stand180','us_back0','us_kick0','us_back45','us_kick45','us_back90','us_kick90','us_throw90','us_cheer','us_thrown90','them_stand180','them_ready','them_wall',...range('them_run0',8),'them_back180','them_kick180','gk_ready','gk_stand','gk_dive','gk_kick0','gk_back0','gk_hold','ref_card','ref_point'];
-const CELL=Object.fromEntries(NAMES.map((n,i)=>[n,[i%12*150,Math.floor(i/12)*176]]));
+const NAMES=[...range('us_run0',8),...range('us_run45',8),...range('us_run90',8),...range('us_run135',8),...range('us_run180',8),'us_stand0','us_stand180','us_back0','us_kick0','us_back45','us_kick45','us_back90','us_kick90','us_throw90','us_cheer','us_thrown90','them_stand180','them_ready','them_wall',...range('them_run0',8),'them_back180','them_kick180','gk_ready','gk_stand','gk_dive','gk_kick0','gk_back0','gk_hold','ref_card','ref_point',...range('them_run45',8),...range('them_run90',8),...range('them_run135',8),...range('them_run180',8),...range('ref_run90',8),'them_stand0','them_back0','them_kick0','them_kick90','them_slide90','us_fall90','us_down90','us_hand180','them_hand180','us_head90','us_lift90','us_walk90','ref_stand','ref_yellow','ref_red','ref_adv','ref_side','ref_whistle','ref_ear','ref_tv','ref_watch','ref_board','as_down','as_up','as_side','gk_kick90','gk_back90','gk_down'];
+const CW=210,CH=246;/* one drawing in men.webp */
+const CELL=Object.fromEntries(NAMES.map((n,i)=>[n,[i%12*CW,Math.floor(i/12)*CH]]));
 const pic=src=>{const i=new Image;i.src='art/'+src;return i};
 const men=pic('men.webp'),balls=pic('balls.webp');
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -41,25 +42,24 @@ function frame(c,view,w,h){
    list.push([y,()=>{
     const cell=CELL[name],[u,v]=px(x,y,o.z),s=unit(x,y)*V.k*2.25/176*(o.s||1),g=px(x,y),r=unit(x,y)*V.k*.3;
     c.globalAlpha=(o.a??1)*.34;c.fillStyle='#04210f';c.beginPath();c.ellipse(g[0]+r*.35,g[1]+r*.04,r*1.25,r*.55,0,0,7);c.fill();c.globalAlpha=o.a??1;
-    if(cell&&men.complete&&men.naturalWidth){c.save();c.translate(u,v);if(o.flip)c.scale(-1,1);c.drawImage(men,...cell,150,176,-75*s,-128*s,150*s,176*s);c.restore()}
+    if(cell&&men.complete&&men.naturalWidth){c.save();c.translate(u,v);if(o.flip)c.scale(-1,1);c.drawImage(men,...cell,CW,CH,-75*s,-128*s,150*s,176*s);c.restore()}
     c.globalAlpha=1}])},
   /* someone moving: picks the drawing for the direction they run in */
   run(kit,x,y,dx,dy,far,o={}){
    const i=((Math.floor(far/.82)%8)+8)%8;
-   if(kit==='them')return F.man('them_run0_'+i,x,y,o);
-   const a=Math.round(Math.atan2(Math.abs(dx),-dy)*180/Math.PI/45)*45;F.man(`us_run${a}_${i}`,x,y,{...o,flip:dx<0&&a>0&&a<180})},
+   const a=Math.round(Math.atan2(Math.abs(dx),-dy)*180/Math.PI/45)*45;F.man(`${kit}_run${a}_${i}`,x,y,{...o,flip:dx<0&&a>0&&a<180})},
   ball(x,y,z=0,roll=0,dx=0,dy=-1){
    list.push([y+.4,()=>{
     const g=px(x,y),r=unit(x,y)*1.12,p=px(x,y,z),hi=clamp(z/14);
     c.globalAlpha=.42*(1-hi*.6);c.fillStyle='#04210f';c.beginPath();c.ellipse(g[0]+r*.3+z*.5,g[1],r*(1+hi),r*.5*(1+hi),0,0,7);c.fill();c.globalAlpha=1;
     if(!balls.complete||!balls.naturalWidth)return;
     const i=((Math.floor(roll/(2*Math.PI*1.12)*16)%16)+16)%16,s=r*(1+hi*.35)*1.05;
-    c.save();c.translate(p[0],p[1]-r*.85);c.rotate(Math.atan2(dx,-dy));c.drawImage(balls,i*72,0,72,72,-s,-s,2*s,2*s);c.restore()}])},
+    c.save();c.translate(p[0],p[1]-r*.85);c.rotate(Math.atan2(dx,-dy));c.drawImage(balls,i*108,0,108,108,-s,-s,2*s,2*s);c.restore()}])},
   tag(text,x,y,color,ink,k){
    if(k<=0)return;list.push([999,()=>{
     const fs=Math.max(13,w/25);c.font=`800 ${fs}px "Anek Bangla",sans-serif`;const tw=c.measureText(text).width+fs*1.3,th=fs*1.75,[u,v]=px(x,y);
     c.save();c.translate(clamp(u,tw/2+6,w-tw/2-6),clamp(v,th+4,h-6));c.scale(pop(k),pop(k));c.beginPath();c.roundRect(-tw/2,-th,tw,th,th/2.6);c.fillStyle=color;c.shadowColor='#0008';c.shadowBlur=10;c.shadowOffsetY=3;c.fill();c.shadowColor='transparent';c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';c.fillText(text,0,-th/2+fs*.08);c.restore()}])},
-  end(){list.sort((a,b)=>a[0]-b[0]);for(const x of list)x[1]()}};
+  end(){list.sort((a,b)=>a[0]-b[0]);for(const x of list.splice(0))x[1]()}};
  return F}
 /* ---------- running stages ---------- */
 /* paint(F,t) draws second t and returns false when nothing more will move. */
@@ -150,4 +150,4 @@ function confetti(){
   for(const p of P){p.vy+=900*d;p.vx*=1-1.4*d;p.vy*=1-.9*d;p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.s*d;c.save();c.translate(p.x,p.y);c.rotate(p.r*.6);c.scale(1,Math.cos(p.r));c.globalAlpha=clamp((3.6-age)/.7);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.w/3,p.w,p.w*.66);c.restore()}
   requestAnimationFrame(go)};requestAnimationFrame(go)}
 const pct=(view,x,y)=>at(view,x,y).map(n=>+(n*100).toFixed(2));
-return{at,pct,ground,stage,scene,plan,play,flight,confetti,calm,clamp,mix,ease,out,again}})();
+return{VIEW,frame,at,pct,ground,stage,scene,plan,play,flight,confetti,calm,clamp,mix,ease,out,again}})();

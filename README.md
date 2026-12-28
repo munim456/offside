@@ -9,13 +9,15 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 - `index.html`, `app.css`, `app.js`: the app. There is no build step.
 - `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty.
 - `art.js`, `art/`: the moving pictures. The stadium, players, ball and rule pictures are our own 3D renders. `art.js` draws players and the ball over them, and holds the camera numbers each stadium picture was rendered with.
+- `films.js`: every rule as a short film: who stands where, who moves and what the captions say. `sim.js` plays the films as a 3D stadium with six cameras (three.js), and `films.js` draws them flat on phones without 3D.
+- `explain.js`: the longer explanations under each film.
 - `tools/art/`: the Blender (bpy) scripts that made the pictures.
 - `account.js`, `account.css`: optional accounts (log in, sign up, password, account page). Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
 - `sw.js`: keeps the app on the device for offline use.
 - `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed.
 - `privacy.html`: the privacy page.
 - `supabase/`: run the files in number order to create the tables, security rules and content.
-- `vendor/`, `fonts/`: supabase-js (MIT) and Anek Bangla (SIL Open Font License), served from here so nothing depends on another site.
+- `vendor/`, `fonts/`: supabase-js (MIT), three.js (MIT) and Anek Bangla (SIL Open Font License), served from here so nothing depends on another site.
 
 ## Publishing a change
 
