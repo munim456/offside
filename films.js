@@ -171,7 +171,7 @@ function where(k,u){
  let i=0;while(i<k.length-1&&k[i+1][0]<=u)i++;
  const a=k[i],b=k[i+1],o=k[i-1];if(!b){const d=o?Math.hypot(a[1]-o[1],a[2]-o[2]):0;return{x:a[1],y:a[2],z:a[3]||0,far:d,start:d>.6?a[0]:undefined}}
  const q=clamp((u-a[0])/(b[0]-a[0])),d=Math.hypot(b[1]-a[1],b[2]-a[2]);
- return{x:mix(a[1],b[1],q),y:mix(a[2],b[2],q),z:mix(a[3]||0,b[3]||0,q)+4*(b[4]||0)*q*(1-q),far:d*q,dx:b[1]-a[1],dy:b[2]-a[2],go:d>.6,start:o&&Math.hypot(a[1]-o[1],a[2]-o[2])>.6?a[0]:undefined}}
+ return{x:mix(a[1],b[1],q),y:mix(a[2],b[2],q),z:mix(a[3]||0,b[3]||0,q)+4*(b[4]||0)*q*(1-q),far:d*q,v:d/(b[0]-a[0]),dx:b[1]-a[1],dy:b[2]-a[2],go:d>.6,start:o&&Math.hypot(a[1]-o[1],a[2]-o[2])>.6?a[0]:undefined}}
 function person(F,[kit,keys,o={}],u){
  const fade=o.from===undefined?1:clamp((u-o.from)/.35),off=o.to===undefined?1:1-clamp((u-o.to)/.5),a=fade*off;if(a<=0)return;
  const w=where(keys,u);let p=null;for(const q of o.p||[])if(q[0]<=u)p=q;
