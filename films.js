@@ -170,6 +170,8 @@ corner:[
  a:[['us',[[0,-1.4,1]],{p:[[.8,'us_kick90'],[1.5,'us_stand0']]}],['us',[[0,24,16],[2.3,31.6,6.4]],{p:[[2.2,'!us_head90'],[3,'us_cheer']]}],['them',[[0,30,9]]],['them',[[0,42,8]]],['gk',[[0,36,1.4]]]],b:[[0,.7,.9],[.9,.7,.9],[2.4,32.6,5.4,5.6,6],[2.9,33.4,-1.8,1]],m:[['tag',['Goal','গোল'],36,8,'gold',3]]},
 {z:[22,9,1.45],c:['A corner that curls straight in counts too. And you cannot be offside directly from a corner.','বাঁক খেয়ে কর্নার সরাসরি জালে ঢুকলেও গোল। আর কর্নার থেকে সরাসরি অফসাইড হয় না।'],
  a:[['us',[[0,-1.4,1]],{p:[[.8,'us_kick90'],[1.5,'us_stand0'],[3,'us_cheer']]}],['us',[[0,28,8]]],['them',[[0,31,9]]],['gk',[[0,35,2]],{p:[[2.2,'!gk_dive',1]]}]],b:[[0,.7,.9],[.9,.7,.9],[1.9,20,4.6,6],[2.7,33,-1.6,1.6]],m:[['tag',['Goal','গোল'],36,8,'gold',2.8]]}]};
+/* the offside rule is played at night, under the floodlights, like the film on the Home page */
+for(const s of FILMS.offside)s.night=1;
 const LEN=6;
 /* ---------- where someone is at a moment ---------- */
 function where(k,u){
@@ -281,6 +283,8 @@ function pitch(c,w,h,s,u,prev){
  const k=a[2],ox=clamp(w/2-a[0]*k,w-W*k,0),oy=clamp(h/2-a[1]*k,h-H*k,0);
  c.save();c.translate(ox,oy);c.scale(k,k);
  if(ready(img))c.drawImage(img,0,0,W,H);else{c.fillStyle='#15713a';c.fillRect(0,0,W,H)}
+ /* the flat drawing gets darker at night: a little on the pitch, a lot in the stands */
+ if(s.night){c.save();c.globalCompositeOperation='multiply';c.fillStyle='#8d9a9c';c.fillRect(0,0,W,H);if(v!=='wide'){const g=c.createLinearGradient(0,0,0,H*.15);g.addColorStop(0,'#3b3f5c');g.addColorStop(.7,'#4a4c66');g.addColorStop(1,'#fff');c.fillStyle=g;c.fillRect(0,0,W,H*.15)}c.restore()}
  const F=Art.frame(c,v,W,H);
  for(const m of s.m||[])under(F,m,u,W/k**.6);
  if(s.o2)teams(F,u,s.o2);
@@ -303,7 +307,7 @@ function fromPlay(s,o={}){
  them=s.them.map(([x,y],i)=>i?p.by?.[0]==='them'&&p.by[1]===i?kick('them',x,y):['them',[[0,x,y],[T0+.2,x,y],[at+.4,x,Math.max(y-2.6,Math.min(y,1))]]]:['gk',[[0,x,y]]]);
  if(long)us.push(kick('us',29,100.2));
  const m=[];if(o.line!=null)m.push(['zone',o.line,T0],['line',o.line,T0-.1]);if(o.tag)m.push(['tag',o.tag[0],...end,o.tag[1],at+.25]);
- return{short:1,d:at+2.6,v:far?'wide':undefined,z:far?undefined:[34,18,1.2],focus:far?end:undefined,c:o.c||s.t,a:[...us,...them],b,m}}
+ return{short:1,night:1,d:at+2.6,v:far?'wide':undefined,z:far?undefined:[34,18,1.2],focus:far?end:undefined,c:o.c||s.t,a:[...us,...them],b,m}}
 /* ---------- the player ---------- */
 /* The flat film starts at once. When the 3D stadium is ready it takes over, and the camera buttons wake up. */
 /* There is one 3D stadium. The film that is on the screen has it, the others stay flat until they are looked at.
