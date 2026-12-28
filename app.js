@@ -98,7 +98,7 @@ const scene=(s,line,id,tags=[],view='scene')=>{SCENES.set(id,[s,{line,tags,view}
 const live=root=>root.querySelectorAll('canvas[data-scene]').forEach(c=>{const x=SCENES.get(c.dataset.scene);if(x&&!c._stage)Art.scene(c,...x)});
 /* ---------- home ---------- */
 /* the Android file on GitHub. Leave it empty to hide the download button. */
-const APK='';
+const APK='https://github.com/munim456/offside/releases/latest/download/Offside.apk';
 const finder=()=>`<div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><label for="find">${t(['Search the rules','নিয়ম খুঁজুন'])}</label><input id="find" type="search" autocomplete="off" placeholder="${t(['Handball, red card, throw-in','হ্যান্ডবল, লাল কার্ড, থ্রো-ইন'])}"><div class="hits" id="hits" aria-live="polite" hidden></div></div>`;
 function home(){
  const WIDE={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&WIDE[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
