@@ -1,0 +1,12 @@
+// draws the people in the stands once, with the same bodies, into art/crowd.webp : 14 people, calm in the top row and cheering below
+import{open,U}from'./lib.mjs';import fs from'fs';const{b,p,err}=await open({w:900,h:500,desk:1,d:1});await p.goto(U);await p.waitForTimeout(300);
+const s=await p.evaluate(async()=>{for(const u of['vendor/three-0.188.0.js','art/men-data.js'])await new Promise(r=>{const e=document.createElement('script');e.src=u;e.onload=r;document.head.append(e)});
+const T=THREE,W=1792,H=192,R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(W,H,false);R.toneMapping=T.NoToneMapping;const S=new T.Scene,m=Men.make(T,S,{power:0});S.add(new T.HemisphereLight('#fff','#776b66',2.0));const d=new T.DirectionalLight('#fff',2.2);d.position.set(-3,8,8);S.add(d);
+const c=new T.OrthographicCamera?new T.OrthographicCamera(-7,7,.75,-.75,.1,50):null;
+await new Promise(r=>setTimeout(r,1500));
+const col=['#7a1230','#e9e4dc','#2a2d38','#f0b41c','#7a1230','#5b6470','#c9ced6','#8f1230','#1f3a6b','#f0b41c','#3b3b3f','#a8b4a0','#7a1230','#d9d2c6'];
+const calm=i=>[{clip:'idle',t:i},{clip:'wait',t:i*.3},{lean:2,twist:0,L:[2,2,6],R:[2,2,6],AL:[30,95,6,-50],AR:[30,95,6,-50]},{lean:4,twist:6,L:[2,2,6],R:[2,2,6],AL:[52,80,10,-30],AR:[10,20,12,4]},{lean:0,twist:-8,L:[2,2,6],R:[2,2,6],AL:[10,15,14,6],AR:[60,95,20,-10]}][i%5];
+const joy=i=>[{lean:-4,twist:0,L:[2,2,6],R:[2,2,6],AL:[168,14,34,20],AR:[168,14,34,20]},{lean:0,twist:8,L:[2,2,6],R:[2,2,6],AL:[20,60,20,10],AR:[172,6,16,8]},{lean:2,twist:-4,L:[2,2,6],R:[2,2,6],AL:[150,40,30,-10],AR:[150,40,30,-10]},{lean:4,twist:0,L:[2,2,6],R:[2,2,6],AL:[70,70,16,-34],AR:[70,70,16,-34]}][i%4];
+m.start();const M=new T.Matrix4;for(let j=0;j<2;j++)for(let i=0;i<14;i++){M.makeRotationZ((i*37%5-2)*.14);M.setPosition(-6.5+i,0,j?-20:0);m.put(i*5+j,Men.pose(j?joy(i):calm(i),i),M,{shirt:col[i],shorts:'#22242c',socks:'#222222',trim:col[i],ink:'#ffffff',boots:'#222222',sleeves:i%4===2},{hair:[1,.5,1.3,.4][i%4],tone:[1,.9,1.05][i%3]})}m.finish();
+const cam=c;cam.up.set(0,0,1);const o=document.createElement('canvas');o.width=W;o.height=H*2;const x=o.getContext('2d');for(let n=0;n<2;n++)for(let j=0;j<2;j++){const z=1.45-20*j;cam.position.set(0,20,z);cam.lookAt(0,0,z);R.render(S,cam);if(n)x.drawImage(R.domElement,0,H*j);await new Promise(r=>setTimeout(r,300))}return o.toDataURL('image/png')});
+fs.writeFileSync('/tmp/crowd.png',Buffer.from(s.split(',')[1],'base64'));console.log(err);await b.close()

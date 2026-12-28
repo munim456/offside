@@ -12,6 +12,7 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 - `films.js`: every rule as a short film: who stands where, who moves and what the captions say. `sim.js` plays the films as a 3D stadium with six cameras (three.js), and `films.js` draws them flat on phones without 3D.
 - `explain.js`: the longer explanations under each film.
 - `tools/art/`: the Blender (bpy) scripts that made the pictures.
+- `men.js`, `art/men-data.js`, `art/man-*.webp`, `art/cloth.webp`, `art/crowd.webp`: the footballers in the 3D rules: three bodies with bones, and short recorded movements. `tools/art/men/` makes them.
 - `account.js`, `account.css`: optional accounts (log in, sign up, password, account page). Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
 - `sw.js`: keeps the app on the device for offline use.
 - `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed.
@@ -26,6 +27,12 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 3. Push to `main`. GitHub Pages publishes it, and open apps offer an Update button.
 
 Rules and quiz text can be edited in Supabase at any time, with no publishing.
+
+## Human models and movement
+
+The bodies, skins, hair and clothes in `art/men-data.js`, `art/man-*.webp`, `art/cloth.webp` and `art/crowd.webp`, and in the Home film, are made from the [MakeHuman](http://www.makehumancommunity.org) base mesh and assets, which their owners released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). We changed the clothes into a football kit. They are not modelled on any real player.
+
+The running, kicking, walking and standing movements come from the Carnegie Mellon University motion capture database, which is free to use, also in commercial products. The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217. We used the BVH conversion by Bruce Hahne, and we changed the movements to fit our models.
 
 ## Squad data license
 

@@ -17,6 +17,7 @@ function read(){D=MEN;const s=atob(D.raw);raw=new Uint8Array(s.length);for(let i
 function clip(name,t){
  const m=D.moves[name];let f=t*30;if(m.step!==undefined&&!m.hit){f=(f%m.n+m.n)%m.n}else f=clamp(f,0,m.n-1.001);
  const i=Math.floor(f),j=m.hit?Math.min(i+1,m.n-1):(i+1)%m.n,k=f-i,q=[];for(let b=0;b<19;b++){const a=i*76+b*4,c=j*76+b*4;q.push(lerpQ([m.q[a]/32767,m.q[a+1]/32767,m.q[a+2]/32767,m.q[a+3]/32767],[m.q[c]/32767,m.q[c+1]/32767,m.q[c+2]/32767,m.q[c+3]/32767],k))}
+ if(name==='idle'||name==='wait')for(const [b,a,z] of[['L',.055,.1],['R',-.055,-.1]]){q[I['thigh'+b]]=mul(spin(0,1,0,a),q[I['thigh'+b]]);q[I['foot'+b]]=mul(spin(0,0,1,z),mul(spin(0,1,0,-a),q[I['foot'+b]]))}
  return{q,h:[0,1,2].map(a=>mix(m.h[i*3+a],m.h[j*3+a],k)/8192)}}
 /* where every joint is, and how it is turned, for one set of local turns */
 function chain(q,joints=J){const w=[],p=[];for(let i=0;i<19;i++){const a=P[i];if(a<0){w.push(q[i]);p.push([0,0,0])}else{w.push(mul(w[a],q[i]));p.push(add(p[a],turn(w[a],sub(joints[i],joints[a]))))}}return{w,p}}
@@ -37,7 +38,7 @@ function lowest(q){const {w,p}=chain(q);let z=9;const at=(n,v,r=0)=>{z=Math.min(
 function pose(o,time){if(o.clip)return clip(o.clip,o.t);if(o.mix){const [a,b,k]=o.mix;if(k<=0)return pose(a,time);if(k>=1)return pose(b,time);return blend(pose(a,time),pose(b,time),k)}return angles(o,time)}
 const blend=(a,b,k)=>({q:a.q.map((q,i)=>lerpQ(q,b.q[i],k)),h:a.h.map((v,i)=>mix(v,b.h[i],k))});
 /* turns the head and a little of the neck and chest towards something, without breaking anybody's neck */
-function lookAt(p,yaw,pitch=0){if(!yaw&&!pitch)return p;yaw=clamp(yaw,-1.15,1.15);const q=p.q.slice(),part=(n,k)=>{q[I[n]]=mul(spin(0,0,1,yaw*k),q[I[n]])};part('chest',.18);part('neck',.32);part('head',.42);q[I.head]=mul(q[I.head],spin(1,0,0,-pitch));return{q,h:p.h}}
+function lookAt(p,yaw,pitch=0){if(!yaw&&!pitch)return p;yaw=clamp(yaw,-1.15,1.15);const q=p.q.slice(),part=(n,k)=>{q[I[n]]=mul(spin(0,0,1,yaw*k),q[I[n]])};part('chest',.18);part('neck',.32);part('head',.42);q[I.head]=mul(q[I.head],spin(1,0,0,pitch));return{q,h:p.h}}
 /* ---------- drawing: one shape per look, drawn once for everybody who has it ---------- */
 const MAX=30,WIDE=19*3+7;
 function make(T,S,env){
