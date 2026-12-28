@@ -169,7 +169,9 @@ for r in rows('player_appearances'):
     career[r['player_id']] += 1
     spots[r['player_id']][POS[r['position_code']]] += 1
 tournaments = collections.Counter(r['player_id'] for r in rows('squads'))
+to_2022 = career.copy(), tournaments.copy(), career_goals.copy()
 add_2026()
+to_2026 = career, tournaments, career_goals
 
 
 def team_rating(key):
@@ -193,7 +195,9 @@ def places(pid, own):
     return p
 
 
-def rate(key, pid, mine, p):
+def rate(key, pid, mine, p, record):
+    """record: World Cup matches, tournaments and goals per player, as (career, tournaments, career_goals)."""
+    career, tournaments, career_goals = record
     team = len(games[key])
     starts = sum(r['starter'] == '1' for r in mine)
     x = team_rating(key) + 8 * (starts / team - .5)              # the team's run, and the part played in it
@@ -207,14 +211,14 @@ def rate(key, pid, mine, p):
     x += min(10, awards[key[0], pid])
     if x > 86:
         x = 86 + 13 * (1 - math.exp((86 - x) / 15))  # great tournaments level off below 99
-    return min(99, round(max(58, x)) + 2)  # everyone gets two extra points, to make the game more fun
+    return round(max(58, x))
 
 
 ids, squads = {}, []
 for key in sorted(games):
     if key[0] < FIRST:
         continue
-    players = []
+    players, final = [], {}
     for (y, team, pid), mine in apps.items():
         if (y, team) != key:
             continue
@@ -223,8 +227,13 @@ for key in sorted(games):
         if given == 'not applicable':
             given = ''
         shirt = int(mine[0]['shirt_number'] or 0)
-        players.append([ids.setdefault(pid, len(ids)), family, given, shirt, ''.join(sorted(p)), rate(key, pid, mine, p)])
-    players.sort(key=lambda a: -a[5])
+        players.append([ids.setdefault(pid, len(ids)), family, given, shirt, ''.join(sorted(p)), rate(key, pid, mine, p, to_2026)])
+        if key[0] < 2026:  # playing in 2026 does not change how good someone was before it
+            final[players[-1][0]] = rate(key, pid, mine, p, to_2022)
+    # Saved teams point into this order, so it must not change: with the 2026 record included, and 97 and up as equal.
+    players.sort(key=lambda a: -min(97, a[5]))
+    for a in players:
+        a[5] = final.get(a[0], a[5])
     squads.append([key[1], key[0], players])
 
 OUT.write_text(json.dumps({'source': 'Adapted from the Fjelstul World Cup Database (1970 to 2022), (c) 2023 Joshua C. Fjelstul, Ph.D., '

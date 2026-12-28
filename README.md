@@ -7,7 +7,7 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 ## Files
 
 - `index.html`, `app.css`, `app.js`: the app. There is no build step.
-- `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty. Two people can also play each other in a room with a code (`supabase/05_rooms.sql`): the server picks one random number per match and both phones work out the same match from it, so raise `DATA` in `game.js` whenever the squads or the game rules change.
+- `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty. Two people can also play each other in a room with a code (`supabase/05_rooms.sql`): the server picks one random number per match and both phones work out the same match from it, so raise `RULES` in `game.js` whenever the squads, ratings or game rules change, and `DATA` too if the squads or player order change.
 - `art.js`, `art/`: the moving pictures. The stadium, players, ball and rule pictures are our own 3D renders. `art.js` draws players and the ball over them, and holds the camera numbers each stadium picture was rendered with.
 - `films.js`: every rule as a short film: who stands where, who moves and what the captions say. `sim.js` plays the films as a 3D stadium with six cameras (three.js), and `films.js` draws them flat on phones without 3D.
 - `explain.js`: the longer explanations under each film.
