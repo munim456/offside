@@ -26,7 +26,7 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 2. Change `VERSION` in `sw.js`. Without this, phones that already have the app keep the old version.
 3. Push to `main`. GitHub Pages publishes it, and open apps offer an Update button.
 
-Rules and quiz text can be edited in Supabase at any time, with no publishing.
+Rules and quiz text can be edited in Supabase at any time, with no publishing. Each quiz question has a `level` (easy, medium or hard), and the app shows as many questions as a level has. `node tools/test_quiz.mjs` checks the copy inside the app: 7, 10 and 15 questions, and that every picture agrees with its answer.
 
 ## Human models and movement
 

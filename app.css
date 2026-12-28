@@ -259,3 +259,10 @@ h1:focus{outline:none}
 .asking>.quiet{margin-top:14px}.goals.two{padding:14px 16px;border-radius:16px;background:var(--raise)}.goals.two h3{font-size:16px}.goals.two ul{margin:4px 0 0;padding:0;list-style:none}
 .both{display:grid;gap:12px}.both h2{font-size:21px}
 .waits img{display:block;width:210px;height:auto;margin:0 auto}
+.quiz.levels{grid-template-columns:1fr;gap:12px}
+.level{display:grid;grid-template-columns:46px 1fr auto;gap:16px;align-items:center;min-height:96px;padding:16px 18px;border:0;border-radius:20px;background:var(--raise);color:var(--ink);font:inherit;text-align:start;cursor:pointer;transition:background .2s,scale .2s var(--spring)}
+.level:active{background:var(--press);scale:.98}@media(hover:hover){.level:hover{background:var(--press)}}
+.level b{display:block;font-size:24px;line-height:1.2}.level small{display:block;margin-top:2px;font-size:15px;color:var(--soft)}.level em{font-style:normal;font-weight:700;color:var(--card);white-space:nowrap}
+.cards{position:relative;width:26px;height:38px;margin-inline-start:6px;border-radius:5px;background:#2fae66;rotate:-6deg}.l1 .cards{background:var(--card)}.l2 .cards{background:var(--red)}
+.quiz .at{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.quiz .at span{color:var(--soft)}
+.change{min-height:44px;padding:0 4px;border:0;background:none;color:var(--link);font:inherit;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.at .change{margin-inline-start:auto}

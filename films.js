@@ -292,18 +292,18 @@ function pitch(c,w,h,s,u,prev){
 /* ---------- a short play (see art.js) told as one step of a film, so that the cameras work there too ----------
    o: {line: the offside line or null, tag: [text, look], c: the words} */
 function fromPlay(s,o={}){
- const T0=1.3,p=Art.plan(s),end=p.end,first=s.path[0],long=!p.by&&first[1]>40,thrown=first[0]<1.5&&first[1]>4;let b=[[0,...first,thrown?6.4:0],[T0-.02,...first,thrown?6.4:0]],at=T0;
+ const T0=1.3,p=Art.plan(s),end=p.end,first=s.path[0],long=!p.by&&first[1]>40,thrown=first[0]<1.5&&first[1]>4,far=long||first[1]>45;let b=[[0,...first,thrown?6.4:0],[T0-.02,...first,thrown?6.4:0]],at=T0;
  /* a goal kick really starts at the far end of the pitch */
  if(long){b=[[0,29,99.5],[T0,29,99.5]];at+=2.6;b.push([at,...end,0,9])}else for(const l of p.legs){at+=l.t*1.25;b.push([at,...l.b,l.b[1]<=1.6?1.2:0,l.h*1.1])}
  const kick=(k,x,y)=>[k,[[0,x,y]],{p:[[0,k+'_stand'+(k==='us'?0:180)],[T0-.1,k+'_kick'+(k==='us'?0:180)],[T0+.8,k+'_stand'+(k==='us'?0:180)]]}],
  us=s.us.map(([x,y],i)=>{
   if(p.by?.[0]==='us'&&p.by[1]===i)return thrown?['us',[[0,-.6,first[1]+.6]],{p:[[0,'us_throw90'],[T0,'us_thrown90'],[T0+.7,'us_stand0']]}]:kick('us',x,y);
-  if(i||p.shot||o.leave)return['us',[[0,x,y]],i?{}:{ring:1}];
-  const d=Math.hypot(end[0]-x,end[1]-y),go=Math.max(T0,at-d/6.5);return['us',[[0,x,y],[go,x,y],[Math.max(at,go+d/7),end[0]-.5,end[1]+.6]],{ring:1}]}),
- them=s.them.map(([x,y],i)=>i?p.by?.[0]==='them'&&p.by[1]===i?kick('them',x,y):['them',[[0,x,y],[T0+.2,x,y],[at+.4,x,y-2.6]]]:['gk',[[0,x,y]]]);
+  if(i!==(s.run??0)||p.shot||o.leave)return['us',[[0,x,y]],i?{}:{ring:1}];
+  const d=Math.hypot(end[0]-x,end[1]-y),go=Math.max(T0,at-d/6.5);return['us',[[0,x,y],[go,x,y],[Math.max(at,go+d/7),end[0]-.5,end[1]+.6]],i?{}:{ring:1}]}),
+ them=s.them.map(([x,y],i)=>i?p.by?.[0]==='them'&&p.by[1]===i?kick('them',x,y):['them',[[0,x,y],[T0+.2,x,y],[at+.4,x,Math.max(y-2.6,Math.min(y,1))]]]:['gk',[[0,x,y]]]);
  if(long)us.push(kick('us',29,100.2));
  const m=[];if(o.line!=null)m.push(['zone',o.line,T0],['line',o.line,T0-.1]);if(o.tag)m.push(['tag',o.tag[0],...end,o.tag[1],at+.25]);
- return{short:1,d:at+2.6,v:long?'wide':undefined,z:long?undefined:[34,18,1.2],focus:long?end:undefined,c:o.c||s.t,a:[...us,...them],b,m}}
+ return{short:1,d:at+2.6,v:far?'wide':undefined,z:far?undefined:[34,18,1.2],focus:far?end:undefined,c:o.c||s.t,a:[...us,...them],b,m}}
 /* ---------- the player ---------- */
 /* The flat film starts at once. When the 3D stadium is ready it takes over, and the camera buttons wake up. */
 /* There is one 3D stadium. The film that is on the screen has it, the others stay flat until they are looked at.
