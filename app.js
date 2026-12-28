@@ -74,41 +74,64 @@ let {LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}={
 /* The last copy that came from Supabase, so the newest rules show at once and without internet. */
 try{const c=JSON.parse(localStorage.getItem('rules-content'));if(c?.v===1&&c.QUIZ?.length)({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=c)}catch{}
 const SPOTS=[['goal',96,34,['Goal','গোল']],['corner',95,60,['Corner','কর্নার']],['penalty',86,34,['Penalty','পেনাল্টি']],['offside',73,34,['Offside','অফসাইড'],1],['fouls',64,13,['Fouls','ফাউল']],['freekick',64,55,['Free kick','ফ্রি কিক']],['kickoff',50,34,['Kick-off','কিক-অফ']],['throwin',42,10,['Throw-in','থ্রো-ইন']],['players',42,56,['Substitutes','বদলি']],['referee',32,34,['Referee','রেফারি']],['inout',20,11,['Ball out','বল বাইরে']],['var',20,57,['VAR','VAR']],['goalkick',8,34,['Goal kick','গোল কিক']]];
-/* ---------- drawings ---------- */
-const stripes=(w,h,n,v)=>Array.from({length:n},(_,i)=>i%2?'':v?`<rect x="${i*w/n}" width="${w/n}" height="${h}" fill="var(--grass2)"/>`:`<rect y="${i*h/n}" width="${w}" height="${h/n}" fill="var(--grass2)"/>`).join('');
-const box=`<path d="M13.84 0V16.5H54.16V0M24.84 0V5.5H43.16V0M26.7 16.5A9.15 9.15 0 0 0 41.3 16.5M1 0A1 1 0 0 1 0 1M67 0A1 1 0 0 0 68 1"/><circle cx="34" cy="11" r=".25" fill="#fff"/><path d="M30.34 0V-2.4H37.66V0" stroke-width=".6"/>`;
-const full=`<g fill="none" stroke="#fff" stroke-width=".35"><rect width="68" height="105"/><path d="M0 52.5H68"/><circle cx="34" cy="52.5" r="9.15"/>${box}<g transform="translate(68 105) rotate(180)">${box}</g></g>`;
-const mapSVG=`<svg class="tall" viewBox="-1 -3 70 111" preserveAspectRatio="none" aria-hidden="true">${stripes(68,105,10)}${full}</svg><svg class="wide" viewBox="-3 -1 111 70" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(105 0) rotate(90)">${stripes(68,105,10)}${full}</g></svg>`;
-const C={us:'var(--card)',them:'#1a2c78',gk:'#ff9ec4'};
-const man=(c,key)=>`${key?'<circle class="halo" r="3.4" fill="#ffffff33" stroke="#fff" stroke-width=".35"/>':''}<ellipse cx=".5" cy=".7" rx="2.5" ry="1.4" fill="#0003"/><ellipse rx="2.4" ry="1.3" fill="${c}" stroke="#fff" stroke-width=".35"/><circle r=".95" fill="#4a2c1c"/>`;
-const ballS=`<circle cx=".3" cy=".4" r=".95" fill="#0003"/><circle r=".9" fill="#fff" stroke="#2b0811" stroke-width=".3"/><circle r=".35" fill="#2b0811"/>`;
-const at=(p,s)=>`<g transform="translate(${p[0]} ${p[1]})">${s}</g>`;
-function scene(s,line,id){
- const opp=s.them.map(p=>p[1]-1.3).sort((a,b)=>a-b),y=opp[1];
- const pts=s.path;
- return `<svg viewBox="-2 -4 72 48" role="img" aria-label="${t(s.alt||s.t)}"><defs><marker id="m${id}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#fff"/></marker></defs><rect x="-2" y="-4" width="72" height="48" fill="var(--grass)"/>${stripes(68,44,6)}<g fill="none" stroke="#fff" stroke-width=".35"><path d="M0 44V0H68V44"/>${box}</g>${line?`<path d="M0 ${y}H68" stroke="var(--red)" stroke-width=".9"/><path d="M0 ${y}H68" stroke="#fff" stroke-width=".3" stroke-dasharray="1.6 1.6"/>`:''}<polyline points="${pts.map(p=>p.join()).join(' ')}" fill="none" stroke="#fff" stroke-width=".7" stroke-dasharray="1.6 1" marker-end="url(#m${id})"/>${s.them.map((p,i)=>at(p,man(i?C.them:C.gk))).join('')}${s.us.map((p,i)=>at(p,man(C.us,!i))).join('')}${at(s.path[0],ballS)}</svg>`}
+/* ---------- pictures ---------- */
+const img=(n,c='',s=420)=>`<img src="art/${n}.webp" width="${s}" height="${s}" alt="" class="${c}" draggable="false">`;
+/* the picture for each law, and for each "what just happened" card */
+const PIC={field:'field',ball:'ballp',players:'players',kit:'kit',referee:'referee',officials:'officials',var:'var',time:'time',kickoff:'kickoff',inout:'inout',goal:'goalp',offside:'offside',fouls:'fouls',freekick:'freekick',penalty:'penalty',throwin:'throwin',goalkick:'goalkick',corner:'corner'};
+const moment=q=>/disallowed/.test(q.k)?'goalp':/sent off/.test(q.k)?'redcard':/onside/.test(q.k)?'officials':/retake/.test(q.k)?'penalty':/eight/.test(q.k)?'keeper':/injury/.test(q.k)?'waiting':PIC[q.r?.[0]]||'referee';
+const TAG={off:['Offside','অফসাইড'],on:['Play on','খেলা চলবে'],goal:['Goal','গোল'],still:['Still in','এখনো ভেতরে'],out:['Out','বাইরে']};
+const tag=(k,o)=>({text:t(TAG[k]),bg:{off:'#e0241c',out:'#e0241c',goal:'#f9c83a'}[k]||'#fff5ef',ink:/off|out/.test(k)?'#fff':'#2b0811',...o});
+/* Rules that are easier to see than to read. Same shape as the offside examples. */
+const DEMO={
+kickoff:{view:'attack',plain:1,us:[[33,54.6],[24,60],[46,59]],them:[[34,3],[24,41],[44,41],[34,38]],chase:0,path:[[34,52.5],[25.5,58]],tags:[]},
+inout:{plain:1,us:[[10,33]],them:[[34,3],[20,16]],chase:0,pace:6,loft:0,path:[[9,30.5],[-3.4,13.5]],tags:[['still',{at:2.1,till:2.88,x:4,y:19}],['out',{at:2.85,x:3,y:14}]]},
+goal:{plain:1,joy:1,us:[[38,25],[25,20]],them:[[33,1.2],[27,13],[46,14]],dive:-1,chase:0,path:[[37.6,22.5],[36.3,-2]],tags:[['goal',{}]]},
+freekick:{plain:1,joy:1,loft:5.5,us:[[41.4,28.4],[24,19.5]],them:[[32,1.2],[34.6,16.6],[36.6,16.8],[38.6,17]],wall:1,dive:-1,path:[[40,26],[36.2,-1.6]],tags:[['goal',{}]]},
+penalty:{plain:1,joy:1,us:[[34,13.4],[23,21.5],[46,22]],them:[[34,.4],[28,23],[41,23]],dive:-1,chase:0,path:[[34,11],[36.4,-1.8]],tags:[['goal',{}]]},
+throwin:{plain:1,throw:1,us:[[-.6,27],[19,22]],runs:{1:[13.6,18]},them:[[34,3],[24,16],[13,33]],chase:0,path:[[.4,26],[12.8,16.4]],tags:[]},
+goalkick:{plain:1,us:[[27,25],[42,23]],them:[[34,.8],[29,3.6],[17,31],[50,34]],nokeeper:0,chase:0,path:[[29,5.4],[49,32]],tags:[]},
+corner:{plain:1,joy:1,us:[[-1,-1],[40,15],[30,11]],runs:{1:[37.4,7]},them:[[34,1.2],[33,7],[44,9]],chase:0,dive:-1,path:[[.7,.7],[36.6,5.6],[36,-1.6]],tags:[['goal',{}]]}};
+/* A drawn passage of play with its own replay button. The canvas is started by live(). */
+const SCENES=new Map;
+const scene=(s,line,id,tags=[],view='scene')=>{SCENES.set(id,[s,{line,tags,view}]);
+ return`<div class="scene ${view}"><canvas data-scene="${id}" role="img" aria-label="${t(s.alt||s.t)}"></canvas><button class="again" data-again="${id}" aria-label="${t(['Play again','আবার দেখুন'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg></button></div>`};
+const live=root=>root.querySelectorAll('canvas[data-scene]').forEach(c=>{const x=SCENES.get(c.dataset.scene);if(x&&!c._stage)Art.scene(c,...x)});
 /* ---------- home ---------- */
-const lawNo=l=>l.n==='VAR'?'VAR':num(l.n);
+/* the Android file on GitHub. Leave it empty to hide the download button. */
+const APK='';
 const finder=()=>`<div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><label for="find">${t(['Search the rules','নিয়ম খুঁজুন'])}</label><input id="find" type="search" autocomplete="off" placeholder="${t(['Handball, red card, throw-in','হ্যান্ডবল, লাল কার্ড, থ্রো-ইন'])}"><div class="hits" id="hits" aria-live="polite" hidden></div></div>`;
 function home(){
+ const WIDE={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&WIDE[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
  $('#app').innerHTML=`<section class="band hero"><div><h1>${t(['Tap the pitch to find a rule','মাঠে ট্যাপ করে নিয়ম খুঁজুন'])}</h1><p class="lead">${t(['Every football rule in short, plain words, for new fans and players. Updated for the 2026/27 season.','ফুটবলের সব নিয়ম ছোট ও সহজ ভাষায়, নতুন দর্শক ও খেলোয়াড়দের জন্য। ২০২৬/২৭ মৌসুম অনুযায়ী।'])}</p>
  ${finder()}</div>
- <div class="bowl"><div class="map">${mapSVG}${SPOTS.map(s=>`<button style="--l:${s[1]/1.05};--a:${s[2]/.68}" data-law="${s[0]}"${s[4]?' class="hot"':''}><span>${t(s[3])}</span></button>`).join('')}</div></div></section>
- <section class="band"><h2>${t(['What just happened?','এইমাত্র কী হলো?'])}</h2><p class="lead">${t(['Watching a match? Pick what you saw.','ম্যাচ দেখছেন? যা দেখলেন তা বেছে নিন।'])}</p><div class="swipe qs">${Q.map((q,i)=>`<button data-q="${i}"${/sent off/.test(q.k)?' class="sent"':''}>${t(q.t)}</button>`).join('')}</div></section>
- <section class="band"><a class="sevenlink" href="#game"><b>${num(7)}–${num(0)}</b><div><h2>${t(['Win all seven','সাতে সাত'])}</h2><p>${t(['Build a team from past World Cup squads and try to win every match.','পুরোনো বিশ্বকাপের দল থেকে একাদশ গড়ুন, সব ম্যাচ জেতার চেষ্টা করুন।'])}</p></div></a></section>
+ <div class="map"><canvas aria-hidden="true"></canvas>${SPOTS.map((s,i)=>{const a=pin(s,'full'),b=pin(s,'wide');return`<button style="--x:${a[0]};--y:${a[1]};--u:${b[0]};--v:${b[1]};--i:${i}" data-law="${s[0]}"${s[4]?' class="hot"':''}><span>${t(s[3])}</span></button>`}).join('')}</div></section>
+ <section class="band"><h2>${t(['What just happened?','এইমাত্র কী হলো?'])}</h2><p class="lead">${t(['Watching a match? Pick what you saw.','ম্যাচ দেখছেন? যা দেখলেন তা বেছে নিন।'])}</p><div class="swipe qs">${Q.map((q,i)=>`<button data-q="${i}">${img(moment(q))}<span>${t(q.t)}</span></button>`).join('')}</div></section>
+ <section class="band"><a class="sevenlink" href="#game"><div><h2>${t(['Win all seven','সাতে সাত'])}</h2><p>${t(['Build a team from past World Cup squads and try to win every match.','পুরোনো বিশ্বকাপের দল থেকে একাদশ গড়ুন, সব ম্যাচ জেতার চেষ্টা করুন।'])}</p><span class="btn">${t(['Play the game','খেলা শুরু করুন'])}</span></div>${img('trophy')}</a></section>
+ <section class="band"><h2>${t(['New this season','এই মৌসুমে নতুন'])}</h2><div class="swipe news">${NEW.map(n=>`<div><b>${num(n[0])}<small>${t(n[1])}</small></b><p>${t(n[2])}</p></div>`).join('')}</div><a class="more" href="#news">${t(['See all changes and what comes next','সব পরিবর্তন ও সামনে যা আসছে'])}</a></section>
+ ${APK&&/Android/.test(navigator.userAgent)&&!/OffsideAndroid\//.test(navigator.userAgent)?`<section class="band"><div class="get"><img src="icon-192.png" width="56" height="56" alt=""><div><h2>${t(['Offside for Android','অ্যান্ড্রয়েডের জন্য অফসাইড'])}</h2><p>${t(['The full app as an APK file.','পুরো অ্যাপ, APK ফাইল হিসেবে।'])}</p></div><a class="btn" href="${APK}">${t(['Download for Android','অ্যান্ড্রয়েড অ্যাপ ডাউনলোড করুন'])}</a></div></section>`:''}
  ${Account.invite()}
  <section class="band" id="install" hidden></section>`;
- $('#find').addEventListener('input',search);installCard();
-}
+ $('#find').addEventListener('input',search);installCard();passing()}
+/* the ball is passed around the home pitch from one rule to the next */
+function passing(){
+ const cv=$('.map canvas'),pins=$$('.map button'),wide=matchMedia('(min-width:900px)').matches,to=[7,4,3,5,2,6,8,10,11,9];let hit=-1;
+ const spot=i=>[SPOTS[i][2],105-SPOTS[i][1]];
+ Art.stage(cv,wide?'wide':'full',(F,s)=>{
+  if(Art.calm())return false;
+  const T=1.9,n=Math.floor(s/T),k=Math.min(1,(s-n*T)/1.25),a=spot(to[n%to.length]),b=spot(to[(n+1)%to.length]),d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const e=Art.ease(k),x=Art.mix(a[0],b[0],e),y=Art.mix(a[1],b[1],e)+4.6;
+  F.ball(x,y,4*Math.min(9,d*.16)*k*(1-k),d*e,b[0]-a[0],b[1]-a[1]);
+  if(k===1&&hit!==n){hit=n;pins[to[(n+1)%to.length]]?.firstChild.animate({scale:[1,1.13,1]},{duration:420,easing:'ease-out'})}
+  return n<24})}
 function rules(){
- $('#app').innerHTML=`<section class="band"><h1>${t(['All the rules','সব নিয়ম'])}</h1><p class="lead">${t(['Tap a rule to read it in a few short lines.','যেকোনো নিয়মে ট্যাপ করে কয়েক লাইনে পড়ে নিন।'])}</p>${finder()}<div class="groups">${GROUPS.map(g=>`<div><h2>${t(g[0])}</h2><div class="list">${g[1].split(' ').map(k=>`<button data-law="${k}"><i>${lawNo(LAW[k])}</i>${t(LAW[k].t)}</button>`).join('')}</div></div>`).join('')}</div></section>`;
+ $('#app').innerHTML=`<section class="band"><h1>${t(['All the rules','সব নিয়ম'])}</h1><p class="lead">${t(['Tap a rule to read it in a few short lines.','যেকোনো নিয়মে ট্যাপ করে কয়েক লাইনে পড়ে নিন।'])}</p>${finder()}<div class="groups">${GROUPS.map(g=>`<div><h2>${t(g[0])}</h2><div class="list">${g[1].split(' ').map(k=>`<button data-law="${k}">${img(PIC[k]||'referee')}<span>${t(LAW[k].t)}<small>${LAW[k].n==='VAR'?t(['Protocol','প্রটোকল']):t(['Law ','আইন '])+num(LAW[k].n)}</small></span></button>`).join('')}</div></div>`).join('')}</div></section>`;
  $('#find').addEventListener('input',search);
 }
-function news(){$('#app').innerHTML=`<section class="band"><h1>${t(['New this season','এই মৌসুমে নতুন'])}</h1><ul class="list new">${NEW.map(n=>`<li><b>${num(n[0])}<small>${t(n[1])}</small></b><p>${t(n[2])}</p></li>`).join('')}</ul></section>
+function news(){$('#app').innerHTML=`<section class="band"><h1>${t(['New this season','এই মৌসুমে নতুন'])}</h1><p class="lead">${t(['What changed in the 2026/27 rules.','২০২৬/২৭ সালের নিয়মে যা বদলেছে।'])}</p><ul class="list new">${NEW.map(n=>`<li><b>${num(n[0])}<small>${t(n[1])}</small></b><p>${t(n[2])}</p></li>`).join('')}</ul></section>
  <section class="band ai"><div><span class="soon">${t(['Coming soon','শিগগিরই আসছে'])}</span><h2>${t(['AI referee','এআই রেফারি'])}</h2><p class="lead">${t(['Add a short video of a foul or any other moment. You will get a simple report on how it should be handled in a real match.','ফাউল বা যেকোনো মুহূর্তের ছোট ভিডিও দিন। আসল ম্যাচে সেটি কীভাবে সামলানো উচিত, তার সহজ রিপোর্ট পাবেন।'])}</p>${li([['What happened','কী ঘটেছে'],['The likely decision and any card','সম্ভাব্য সিদ্ধান্ত ও কার্ড'],['How play restarts','খেলা কীভাবে আবার শুরু হবে'],['The rule behind it, and how sure the AI is','কোন নিয়মে, আর এআই কতটা নিশ্চিত']])}<button class="btn" disabled>${t(['Add a video (not active yet)','ভিডিও দিন (এখনো চালু হয়নি)'])}</button></div>
- <div class="clip" aria-hidden="true"><svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#4c0819"/><g fill="#c0405e">${Array.from({length:96},(_,i)=>`<circle cx="${(i%24)*14+(Math.floor(i/24)%2?7:0)}" cy="${12+Math.floor(i/24)*16}" r="5" ${i%5?'':'fill="#ffd21f"'}/>`).join('')}</g><path d="M0 74H320V200H0z" fill="#1c8a4a"/><path d="M0 104H320V142H0z" fill="#239653"/><path d="M0 172H320" stroke="#fff" stroke-width="3"/><ellipse cx="190" cy="166" rx="100" ry="7" fill="#0003"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M196 78L205 112" stroke="#ffd21f" stroke-width="21"/><path d="M196 80L172 96M198 80L224 92" stroke="#ffd21f" stroke-width="8"/><path d="M205 116L190 136L166 142M207 116L228 134L246 124" stroke="#7a4a30" stroke-width="10"/><path d="M190 136L168 142M228 134L244 125" stroke="#fff" stroke-width="8"/><path d="M92 136L62 150" stroke="#1a2c78" stroke-width="21"/><path d="M88 138L74 116M70 150L56 164" stroke="#7a4a30" stroke-width="8"/><path d="M98 142L128 152L156 158M98 146L112 164L92 166" stroke="#7a4a30" stroke-width="10"/><path d="M130 152L156 158" stroke="#fff" stroke-width="8"/></g><circle cx="192" cy="60" r="11" fill="#7a4a30"/><path d="M181 58a11 11 0 0 1 22-2z" fill="#1d0f0a"/><circle cx="50" cy="132" r="11" fill="#c98d67"/><path d="M39 131a11 11 0 0 1 21-4z" fill="#1d0f0a"/><circle cx="262" cy="156" r="10" fill="#fff" stroke="#2b0811" stroke-width="2"/><path d="M262 151l5 4-2 6h-6l-2-6z" fill="#2b0811"/><rect x="138" y="122" width="62" height="50" fill="none" stroke="#ffd21f" stroke-width="3"/><path d="M16 188H304" stroke="#ffffff88" stroke-width="4"/><path d="M16 188H170" stroke="#ffd21f" stroke-width="4"/><circle cx="170" cy="188" r="6" fill="#ffd21f"/></svg></div></section>`}
+ <div class="clip" aria-hidden="true">${img('tackle')}<i></i></div></section>`}
 function referee(){
- $('#app').innerHTML=`<section class="band"><h1>${t(['You are the referee','এবার আপনি রেফারি'])}</h1><p class="lead">${t(['Look at each drawing and decide: offside, or play on?','ছবি দেখে সিদ্ধান্ত দিন: অফসাইড, নাকি খেলা চলবে?'])}</p><div class="prog" id="prog" aria-hidden="true"></div><div class="quiz" id="quiz"></div></section>`;
+ $('#app').innerHTML=`<section class="band"><h1>${t(['You are the referee','এবার আপনি রেফারি'])}</h1><p class="lead">${t(['Watch each play and decide: offside, or play on?','খেলাটি দেখে সিদ্ধান্ত দিন: অফসাইড, নাকি খেলা চলবে?'])}</p><div class="prog" id="prog" aria-hidden="true"></div><div class="quiz" id="quiz"></div></section>`;
  quiz()}
 const strip=s=>s.toLowerCase().replace(/[-\s]+/g,' ').trim();
 const buildIndex=()=>[...Object.entries(LAW).map(([k,l])=>({a:`data-law="${k}"`,o:l})),...Q.map((q,i)=>({a:`data-q="${i}"`,o:q}))].map(e=>({...e,h:strip([...e.o.t,e.o.k].join(' ')),b:strip(e.o.f.flat().join(' ')+(e.o===LAW.offside?DET.flat(2).join(' '):''))}));
@@ -117,13 +140,15 @@ function search(){
  const w=strip($('#find').value).split(' ').filter(Boolean),h=$('#hits');h.hidden=!w.length;if(!w.length)return;
  const r=IDX.map(e=>({e,s:w.every(x=>e.h.includes(x))?2:w.every(x=>(e.h+' '+e.b).includes(x))?1:0})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,6);
  h.innerHTML=r.length?r.map(({e})=>`<button ${e.a}>${t(e.o.t)}<small>${t(e.o.f[0]).slice(0,90)}…</small></button>`).join(''):`<p>${t(['No rule matches that. Try one word, such as "corner" or "card".','মিলছে না। একটি শব্দ লিখে দেখুন, যেমন "কর্নার" বা "কার্ড"।'])}</p>`}
-function panel(label,title,body){
+function panel(label,title,body,top=''){
  const d=$('#dlg');
- d.innerHTML=`<div class="sheet"><div class="bar"><span>${label}</span><button class="btn line" id="shut">${t(['Close','বন্ধ করুন'])}</button></div><h2 id="dlg-t">${title}</h2>${body}</div>`;
+ d.innerHTML=`<div class="sheet"><div class="bar"><span>${label}</span><button class="btn line" id="shut">${t(['Close','বন্ধ করুন'])}</button></div>${top}<h2 id="dlg-t">${title}</h2>${body}</div>`;live(d);
  if(!d.open)d.showModal();d.scrollTop=0;$('#shut').onclick=()=>d.close()}
 function sheet(o,law){
+ const key=law&&Object.keys(LAW).find(k=>LAW[k]===o),demo=DEMO[key];
+ const top=demo?scene({...demo,t:o.t},0,'law',demo.tags.map(([k,x])=>tag(k,x)),demo.view):`<div class="show">${img(law?PIC[key]||'referee':moment(o))}</div>`;
  panel(law?(o.n==='VAR'?t(['VAR protocol','VAR প্রটোকল']):t(['Law ','আইন '])+num(o.n)):t(['Possible reasons','সম্ভাব্য কারণ']),t(o.t),
- `<ul class="facts">${o.f.map(f=>`<li>${t(f)}</li>`).join('')}</ul>${law?`<p><a href="${IF}${o.u}/">${t(['Read the official wording','অফিসিয়াল নিয়ম পড়ুন (ইংরেজি)'])}</a></p>`:`<div class="row">${o.r.map(k=>`<button class="btn" data-law="${k}">${t(LAW[k].t)}</button>`).join('')}</div>`}`)}
+ `<ul class="facts">${o.f.map(f=>`<li>${t(f)}</li>`).join('')}</ul>${law?`<p><a href="${IF}${o.u}/">${t(['Read the official wording','অফিসিয়াল নিয়ম পড়ুন (ইংরেজি)'])}</a></p>`:`<div class="row">${o.r.map(k=>`<button class="btn" data-law="${k}">${t(LAW[k].t)}</button>`).join('')}</div>`}`,top)}
 /* ---------- offside page ---------- */
 const PRE={
 early:[['Too early','আগেই দৌড়'],{A:[44,13],B:[22,38],T:[[34,3],[24,21],[42,23],[56,27]]}],
@@ -154,24 +179,40 @@ function verdict(){
  if(!go)return['',['Play on','খেলা চলবে'],j.pos&&!res?['The attacker was in an offside position but left the ball alone. That is allowed if they do not affect an opponent.','আক্রমণকারী অফসাইড অবস্থানে ছিল, কিন্তু বল ছেড়ে দিয়েছে। প্রতিপক্ষকে প্রভাবিত না করলে এটি বৈধ।']:['No offside offence here.','এখানে অফসাইডের অপরাধ নেই।']];
  if(j.pos&&!res)return['off',['Offside','অফসাইড'],['They were in an offside position when the ball was played, and then played it. Indirect free kick from the spot marked with a cross.','বল খেলার মুহূর্তে অফসাইড অবস্থানে ছিল, তারপর বল খেলেছে। ক্রস চিহ্নের জায়গা থেকে পরোক্ষ ফ্রি কিক।']];
  return['',['Play on','খেলা চলবে'],res?['The ball came directly from the restart, so there is no offence.','বল সরাসরি এই রিস্টার্ট থেকে এসেছে, তাই অপরাধ নেই।']:j.r==='ball'?['They were not ahead of the ball when it was played, so there is no offence.','বল খেলার মুহূর্তে সে বলের সামনে ছিল না, তাই অপরাধ নেই।']:['Running past the line after the ball is played is fine. Only the moment of the pass counts.','বল খেলার পরে দৌড়ে লাইন পেরোলে সমস্যা নেই। শুধু পাসের মুহূর্তটাই ধরা হয়।']]}
+/* where everyone is drawn. They glide to where the rules say they are. */
+let shown=null,sim=null;
+const goals=()=>{const b=ballPos(),k=played?played.k:0,mix=(p,q)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
+ return{a:played&&go?mix(S.A,played.to):S.A,b:played?mix(b,played.ball):b,t:S.T,l:judge().line}};
+function paintSim(F,s){
+ const g=goals(),snap=!shown||Art.calm()||played;
+ if(!shown)shown={a:[...g.a],b:[...g.b],t:g.t.map(p=>[...p]),l:g.l,far:0,s};
+ const q=1-Math.exp(-14*Math.min(.05,Math.max(0,s-shown.s)));shown.s=s;let still=true;
+ const near=(p,to,id)=>{const f=snap||dragging===id?1:q,dx=(to[0]-p[0])*f,dy=(to[1]-p[1])*f;p[0]+=dx;p[1]+=dy;const m=Math.hypot(dx,dy);if(m>.004)still=false;return[m,dx,dy]};
+ const old=[...shown.a],oldB=[...shown.b],ma=near(shown.a,g.a,'a'),mb=near(shown.b,g.b,'b'),mt=g.t.map((p,i)=>near(shown.t[i],p,'t'+i));
+ shown.l+=(g.l-shown.l)*(snap||dragging?1:q);shown.far+=Math.max(...mt.map(m=>m[0]),ma[0]);shown.roll=(shown.roll||0)+mb[0];
+ const y=shown.l,b=ballPos(),A=shown.a,B=shown.b,j=judge(),k=played?played.k:0;
+ if(src==='pass'){F.shape([[0,0],[68,0],[68,Math.max(0,y)],[0,Math.max(0,y)]],'#d6183c4d');F.line(y)}
+ if(played){F.stroke([[b[0],b[1],1],[B[0],B[1],1]],'#ffffffb0',2,[2,6]);if(go)F.man('us_stand0',S.A[0],S.A[1],{a:.4})}
+ if(src!=='goalkick'){
+  const dx=played?played.ball[0]-b[0]:S.A[0]-b[0],x=b[0]+(src==='pass'?(dx<0?2.1:-2.1):-1.4),z=b[1]+(src==='corner'?-1:src==='throwin'?0:1),a=src==='throwin'||src==='corner'?90:Math.abs(dx)>14?45:0;
+  F.man(src==='throwin'?(played?'us_thrown90':'us_throw90'):played&&k<.4?'us_kick'+a:played?'us_stand0':'us_back'+a,x,z,{flip:dx<0&&a>0})}
+ shown.t.forEach((p,i)=>{const m=mt[i];m[0]>.05&&i?F.run('them',...p,m[1],m[2],shown.far):F.man(i?'them_stand180':'gk_ready',...p,{flip:i%2})});
+ F.ring(...A,Art.calm()?undefined:s);
+ ma[0]>.02?F.run('us',...A,...(played?[played.to[0]-S.A[0],played.to[1]-S.A[1]]:[ma[1],ma[2]]),shown.far):F.man(played&&go&&k===1?'us_kick0':'us_stand0',...A);
+ F.ball(...B,src==='throwin'&&!played?6.6:played?Math.sin(Math.PI*k)*Math.min(5,Math.hypot(played.ball[0]-b[0],played.ball[1]-b[1])*.14):0,shown.roll,B[0]-oldB[0]||0,B[1]-oldB[1]||-1);
+ if(played&&k===1&&go&&j.pos&&src==='pass'){const [x,z]=A;F.stroke([[x-2.6,z+1.4],[x+2.6,z+4.6]],'#fff',3);F.stroke([[x+2.6,z+1.4],[x-2.6,z+4.6]],'#fff',3)}
+ /* the ring stops pulsing when nobody has touched the pitch for a while */
+ if(!still||played&&k<1)shown.busy=s;return!Art.calm()&&s-(shown.busy??=s)<6}
+let dragging=null;
 function drawSim(){
- const f=$('#field');if(!f)return;const j=judge(),b=ballPos(),k=played?played.k:0,mix=(p,q)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
- const A=played&&go?mix(S.A,played.to):S.A,B=played?mix(b,played.ball):b,y=j.line;
+ const f=$('#field');if(!f)return;const j=judge(),k=played?played.k:0,g=goals();
  const lab={opp:['Second-last opponent','শেষ থেকে দ্বিতীয় প্রতিপক্ষ'],ball:['Level with the ball','বলের সমান লাইন'],half:['Halfway line','মাঝরেখা']}[j.why];
- const D=(id,p,s,n)=>`<g class="drag" tabindex="0" role="button" aria-label="${n}" data-d="${id}" transform="translate(${p[0]} ${p[1]})"><circle r="5" fill="transparent"/>${s}</g>`;
- const foc=document.activeElement?.dataset?.d;
- f.innerHTML=`<rect x="-3" y="-5" width="74" height="78" fill="var(--grass)"/>${stripes(68,73,10)}${src==='pass'?`<rect width="68" height="${Math.max(0,y)}" fill="#8c0f35" opacity=".62"/>`:''}<g fill="none" stroke="#fff" stroke-width=".35"><path d="M0 73V0H68V73M0 52.5H68M24.85 52.5A9.15 9.15 0 0 1 43.15 52.5A9.15 9.15 0 0 1 24.85 52.5"/>${box}</g>
- ${src==='pass'?`<path d="M0 ${y}H68" stroke="var(--red)" stroke-width=".9"/><path d="M0 ${y}H68" stroke="#fff" stroke-width=".35" stroke-dasharray="1.6 1.6"/><text x="${A[0]<34?67:1}" y="${y<8?y+3.6:y-1}" text-anchor="${A[0]<34?'end':'start'}" fill="#fff" stroke="#2b0811" stroke-width=".7" paint-order="stroke" font-size="3.1" font-weight="700">${t(lab)}</text>`:''}
- ${played?`<path d="M${b[0]} ${b[1]}L${B[0]} ${B[1]}" stroke="#fff" stroke-width=".5" stroke-dasharray="1.4 1"/>`:''}
- ${played&&go?`<g opacity=".55">${at(S.A,man(C.us))}</g>`:''}
- ${src==='goalkick'?'':at([b[0]+(src==='pass'?0:-1),b[1]+(src==='corner'?-2.6:2.5)],man(C.us))}
- ${S.T.map((p,i)=>D('t'+i,p,man(i?C.them:C.gk),i?t(['Defender','ডিফেন্ডার'])+' '+num(i):t(['Goalkeeper','গোলরক্ষক']))).join('')}
- ${D('a',A,man(C.us,1),t(['Attacker','আক্রমণকারী']))}
- ${src==='pass'?D('b',B,ballS,t(['Ball','বল'])):at(B,ballS)}
- ${played&&k===1&&go&&j.pos&&src==='pass'?`<path d="M${A[0]-3} ${A[1]-6}l3 3m0-3l-3 3" stroke="#fff" stroke-width="1"/>`:''}`;
- if(foc)f.querySelector(`[data-d="${foc}"]`)?.focus({preventScroll:true});
+ const put=(e,p)=>{const [x,y]=Art.pct('attack',...p);e.style.left=x+'%';e.style.top=y+'%'};
+ for(const e of f.querySelectorAll('[data-d]')){const d=e.dataset.d;put(e,d==='a'?g.a:d==='b'?g.b:S.T[+d[1]]);if(d==='b')e.hidden=src!=='pass'}
+ const n=$('#linelab');n.style.visibility=src==='pass'?'':'hidden';n.textContent=t(lab);
+ sim?.kick();
  const v=played&&k<1?['',['The ball is played','বল খেলা হয়েছে'],['The red line stays where it was at this moment.','লাল লাইন এই মুহূর্তের জায়গাতেই থাকে।']]:verdict(),c=$('#call');
- const h=`<strong>${t(v[1])}</strong><p>${t(v[2])}</p>`;c.className='call '+v[0];if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}
+ const h=`<strong>${t(v[1])}</strong><p>${t(v[2])}</p>`;c.className='call '+v[0];if(c.dataset.h!==h){const had=c.dataset.h;c.dataset.h=h;c.innerHTML=h;if(had&&!dragging&&!Art.calm())c.firstChild.animate({opacity:[0,1],translate:['0 8px','0 0']},{duration:260,easing:'ease-out'})}
  $('#play').textContent=played?t(['Set up again','আবার সাজান']):t(['Play the ball','বল খেলুন']);
  $$('[data-pre]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.pre===pre));
  $$('[data-src]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.src===src));
@@ -182,33 +223,33 @@ function play(){
  const to=[S.A[0]+(34-S.A[0])*.35,Math.max(6,S.A[1]-14)];
  played={k:0,to,ball:go?[to[0]-1.2,to[1]-2]:[Math.min(62,S.A[0]+13),Math.max(5,S.A[1]-7)]};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){played.k=1;return drawSim()}
- const t0=performance.now(),step=n=>{if(!played)return;played.k=Math.min(1,Math.max(0,(n-t0)/1300));drawSim();if(played.k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+ const t0=performance.now()+120,step=n=>{if(!played)return;played.k=Math.min(1,Math.max(0,(n-t0)/1300));drawSim();if(played.k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 const get=d=>d==='a'?S.A:d==='b'?S.B:S.T[+d[1]];
 function move(d,x,y,snap){
  const p=get(d);p[0]=Math.min(66,Math.max(2,x));p[1]=Math.min(69,Math.max(1.4,y));pre='';
  if(snap&&d==='a'){const o=S.T.map(q=>q[1]).sort((m,n)=>m-n)[1];if(Math.abs(p[1]-o)<.6)p[1]=o}
  drawSim()}
 function bindSim(){
- const f=$('#field');let hold=null;
- const pt=e=>{const m=f.getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[q.x,q.y]};
- f.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-d]');if(!g)return;e.preventDefault();reset();const p=get(g.dataset.d),q=pt(e);hold={d:g.dataset.d,x:p[0]-q[0],y:p[1]-q[1]};f.setPointerCapture(e.pointerId);drawSim()});
+ const f=$('#field');let hold=null;shown=null;
+ sim=Art.stage(f.querySelector('canvas'),'attack',paintSim);
+ const pt=e=>{const r=f.getBoundingClientRect();return Art.ground('attack',(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
+ f.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-d]');if(!g)return;reset();const p=get(g.dataset.d),q=pt(e);hold={d:g.dataset.d,x:p[0]-q[0],y:p[1]-q[1]};dragging=g.dataset.d;g.setPointerCapture(e.pointerId);drawSim()});
  f.addEventListener('pointermove',e=>{if(!hold)return;const q=pt(e);move(hold.d,q[0]+hold.x,q[1]+hold.y,1)});
- for(const n of['pointerup','pointercancel'])f.addEventListener(n,()=>hold=null);
- f.addEventListener('touchstart',e=>{if(e.target.closest('[data-d]'))e.preventDefault()},{passive:false});
+ for(const n of['pointerup','pointercancel'])f.addEventListener(n,()=>{if(hold){hold=null;dragging=null;drawSim()}});
  f.addEventListener('keydown',e=>{const g=e.target.closest('[data-d]'),v={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!g||!v)return;e.preventDefault();reset();const p=get(g.dataset.d);move(g.dataset.d,p[0]+v[0],p[1]+v[1],0)})}
 let qi=0,ans=[];
 function quiz(){
  const el=$('#quiz');if(!el)return;
  $('#prog').innerHTML=QUIZ.map((q,i)=>`<i class="${ans[i]===undefined?i===qi?'now':'':ans[i]===q.off?'ok':'no'}"></i>`).join('');
- if(qi>=QUIZ.length){const n=ans.filter((a,i)=>a===QUIZ[i].off).length;el.innerHTML=`<div class="q"><h3>${L?`${num(QUIZ.length)}টির মধ্যে ${num(n)}টি সঠিক`:`${n} of ${QUIZ.length} calls correct`}</h3><button class="btn" data-quiz="again">${t(['Start again','আবার শুরু করুন'])}</button></div>`;return}
+ if(qi>=QUIZ.length){const n=ans.filter((a,i)=>a===QUIZ[i].off).length;el.innerHTML=`<div class="score">${img(n===QUIZ.length?'trophy':'referee')}</div><div class="q"><h3>${L?`${num(QUIZ.length)}টির মধ্যে ${num(n)}টি সঠিক`:`${n} of ${QUIZ.length} calls correct`}</h3><button class="btn" data-quiz="again">${t(['Start again','আবার শুরু করুন'])}</button></div>`;if(!Art.calm())el.querySelector('img').animate({scale:[.5,1.06,1],opacity:[0,1,1]},{duration:520,easing:'ease-out'});if(n===QUIZ.length)Art.confetti();return}
  const q=QUIZ[qi],a=ans[qi],done=a!==undefined;
- el.innerHTML=scene({...q,alt:q.t},done&&q.line,'q')+`<div class="q"><p><b>${L?`${num(QUIZ.length)}টির ${num(qi+1)} নম্বর`:`Call ${qi+1} of ${QUIZ.length}`}</b></p><p>${t(q.t)}</p>${done?`<div class="call ${q.off?'off':''}" role="status"><strong>${q.off?t(['Offside','অফসাইড']):t(['Play on','খেলা চলবে'])}</strong><p>${a===q.off?t(['You got it right. ','আপনি ঠিক বলেছেন। ']):t(['Not this time. ','এবার হলো না। '])}${t(q.a)}</p></div><button class="btn" data-quiz="next">${qi+1<QUIZ.length?t(['Next call','পরেরটি']):t(['See your score','ফল দেখুন'])}</button>`:`<div class="pick"><button class="btn" data-quiz="1">${t(['Offside','অফসাইড'])}</button><button class="btn" data-quiz="0">${t(['Play on','খেলা চলবে'])}</button></div>`}</div>`}
-const ex=(a,p,l)=>`<div class="swipe ex" tabindex="0" role="group" aria-label="${t(['Examples','উদাহরণ'])}">${a.map((s,i)=>`<div>${scene(s,l,p+i)}<h3>${t(s.t)}</h3><p>${t(s.p)}</p></div>`).join('')}</div>`;
+ el.innerHTML=scene({...q,alt:q.t},done&&q.line,'q',done?[tag(q.off?'off':'on',{})]:[])+`<div class="q"><p><b>${L?`${num(QUIZ.length)}টির ${num(qi+1)} নম্বর`:`Call ${qi+1} of ${QUIZ.length}`}</b></p><p>${t(q.t)}</p>${done?`<div class="call ${q.off?'off':''}" role="status"><strong>${q.off?t(['Offside','অফসাইড']):t(['Play on','খেলা চলবে'])}</strong><p>${a===q.off?t(['You got it right. ','আপনি ঠিক বলেছেন। ']):t(['Not this time. ','এবার হলো না। '])}${t(q.a)}</p></div><button class="btn" data-quiz="next">${qi+1<QUIZ.length?t(['Next call','পরেরটি']):t(['See your score','ফল দেখুন'])}</button>`:`<div class="pick"><button class="btn" data-quiz="1">${t(['Offside','অফসাইড'])}</button><button class="btn" data-quiz="0">${t(['Play on','খেলা চলবে'])}</button></div>`}</div>`;live(el);if(!Art.calm())el.querySelector(done?'.call':'.scene').animate({opacity:[0,1],translate:[done?'0 14px':'28px 0','0 0']},{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})}
+const ex=(a,p,l)=>`<div class="swipe ex" tabindex="0" role="group" aria-label="${t(['Examples','উদাহরণ'])}">${a.map((s,i)=>`<div>${scene(s,l,p+i,[tag(l?'off':'on',{})])}<h3>${t(s.t)}</h3><p>${t(s.p)}</p></div>`).join('')}</div>`;
 const li=a=>`<ul class="facts">${a.map(x=>`<li>${t(x)}</li>`).join('')}</ul>`;
 function offside(){
  const seg=(o,d)=>Object.entries(o).map(([k,v])=>`<button data-${d}="${k}">${t(v)}</button>`).join('');
  $('#app').innerHTML=`<section class="band"><h1>${t(['The offside rule','অফসাইডের নিয়ম'])}</h1><p class="lead">${t(['Drag the players or the ball. The red area is where the marked attacker would be in an offside position.','খেলোয়াড় বা বল টেনে সরান। লাল অংশে থাকলে চিহ্নিত আক্রমণকারী অফসাইড অবস্থানে।'])}</p>
- <div class="sim"><div><svg id="field" class="field" viewBox="-3 -5 74 78" aria-label="${t(['Offside pitch','অফসাইডের মাঠ'])}"></svg><div class="key"><span><i style="background:var(--card)"></i>${t(['Attackers','আক্রমণকারী'])}</span><span><i style="background:#1a2c78"></i>${t(['Defenders','ডিফেন্ডার'])}</span><span><i style="background:#ff9ec4"></i>${t(['Goalkeeper','গোলরক্ষক'])}</span></div></div>
+ <div class="sim"><div><div id="field" class="field" role="group" aria-label="${t(['Offside pitch','অফসাইডের মাঠ'])}"><canvas aria-hidden="true"></canvas><span id="linelab"></span>${['t0','t1','t2','t3','a','b'].map(d=>`<button class="drag${d==='b'?' small':''}" data-d="${d}" aria-label="${d==='a'?t(['Attacker','আক্রমণকারী']):d==='b'?t(['Ball','বল']):d==='t0'?t(['Goalkeeper','গোলরক্ষক']):t(['Defender','ডিফেন্ডার'])+' '+num(d[1])}. ${t(['Drag, or use the arrow keys','টানুন, বা তীরচিহ্নের বোতাম চাপুন'])}"></button>`).join('')}</div><div class="key"><span><i style="background:var(--card)"></i>${t(['Attackers','আক্রমণকারী'])}</span><span><i style="background:#2246c4"></i>${t(['Defenders','ডিফেন্ডার'])}</span><span><i style="background:#f2549b"></i>${t(['Goalkeeper','গোলরক্ষক'])}</span></div></div>
  <div class="ctl"><div class="call" id="call" aria-live="polite"></div>
  <button class="btn" id="play"></button>
  <fieldset><legend>${t(['Try a situation','একটি পরিস্থিতি দেখুন'])}</legend><div class="seg">${seg(Object.fromEntries(Object.entries(PRE).map(([k,v])=>[k,v[0]])),'pre')}</div></fieldset>
@@ -218,7 +259,7 @@ function offside(){
  ${[[['Were they in an offside position?','সে কি অফসাইড অবস্থানে ছিল?'],['Freeze the moment a team-mate plays the ball. They must be in the opponents’ half, and closer to the goal line than both the ball and the second-last opponent.','সতীর্থ বল খেলার মুহূর্তটি ধরুন। তাকে প্রতিপক্ষের অর্ধে এবং বল ও শেষ থেকে দ্বিতীয় প্রতিপক্ষ, দুটির চেয়েই গোললাইনের কাছে থাকতে হবে।']],
  [['Did they get involved?','সে কি খেলায় জড়িয়েছে?'],['Just being there is not an offence. They must play the ball, affect an opponent, or gain an advantage.','শুধু সেখানে থাকা অপরাধ নয়। তাকে বল খেলতে হবে, প্রতিপক্ষকে প্রভাবিত করতে হবে, বা সুবিধা নিতে হবে।']],
  [['Is there an exception?','কোনো ব্যতিক্রম আছে কি?'],['No offence if the ball came directly from a goal kick, throw-in or corner, or if an opponent deliberately played it.','বল সরাসরি গোল কিক, থ্রো-ইন বা কর্নার থেকে এলে, অথবা প্রতিপক্ষ ইচ্ছা করে বল খেলে থাকলে অপরাধ নয়।']]].map((s,i)=>`<li><b>${num(i+1)}</b><div><h3>${t(s[0])}</h3><p>${t(s[1])}</p></div></li>`).join('')}</ol></section>
- <section class="band"><h2>${t(['Four ways to get involved','খেলায় জড়ানোর চারটি উপায়'])}</h2><p class="lead">${t(['In each drawing the ringed attacker is already in an offside position, so each one is an offence.','প্রতিটি ছবিতে বৃত্ত দেওয়া আক্রমণকারী আগে থেকেই অফসাইড অবস্থানে, তাই প্রতিটিই অপরাধ।'])}</p>${ex(IN,'i',1)}</section>
+ <section class="band"><h2>${t(['Four ways to get involved','খেলায় জড়ানোর চারটি উপায়'])}</h2><p class="lead">${t(['In each play the ringed attacker is already in an offside position, so each one is an offence.','প্রতিটি ছবিতে বৃত্ত দেওয়া আক্রমণকারী আগে থেকেই অফসাইড অবস্থানে, তাই প্রতিটিই অপরাধ।'])}</p>${ex(IN,'i',1)}</section>
  <section class="band"><h2>${t(['Four times it is not offside','যে চার সময় অফসাইড নয়'])}</h2><p class="lead">${t(['The attacker is behind the defence, and play still goes on.','আক্রমণকারী রক্ষণের পেছনে, তবু খেলা চলবে।'])}</p>${ex(OUT,'o',0)}</section>
  <section class="band"><h2>${t(['Now make the call','এবার সিদ্ধান্ত আপনার'])}</h2><p class="lead">${t(['Five offside situations. You are the referee.','পাঁচটি অফসাইড পরিস্থিতি। রেফারি আপনি।'])}</p><a class="btn go" href="#referee">${t(['Start the quiz','কুইজ শুরু করুন'])}</a></section>
  <section class="band two"><div><h2>${t(['When you are watching','খেলা দেখার সময়'])}</h2>${li([
@@ -231,7 +272,7 @@ function offside(){
  ['Defending: move up together. One defender left behind can keep everyone onside.','রক্ষণে: একসঙ্গে এগোন। একজন পেছনে থাকলে সবাই অনসাইড হয়ে যেতে পারে।'],
  ['Everyone: play until you hear the whistle.','সবার জন্য: বাঁশি না বাজা পর্যন্ত খেলুন।']])}</div></section>
  <section class="band"><h2>${t(['Details people argue about','যেসব নিয়ে তর্ক হয়'])}</h2><div class="list dt">${DET.map(d=>`<details><summary>${t(d[0])}</summary><p>${t(d[1])}</p></details>`).join('')}</div><p class="src"><a href="${IF}offside/">${t(['Read the official wording of Law 11','আইন ১১-এর অফিসিয়াল ভাষা পড়ুন (ইংরেজি)'])}</a></p></section>`;
- bindSim();$('#play').onclick=play;drawSim()}
+ bindSim();live($('#app'));$('#play').onclick=play;drawSim()}
 /* ---------- Supabase ---------- */
 const DB=(()=>{
  if(!SUPABASE_URL||!SUPABASE_KEY)return null;
@@ -328,27 +369,39 @@ const DB=(()=>{
 let fresh=null;
 function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=fresh);fresh=null;IDX=buildIndex()}
 /* ---------- shell ---------- */
-const Seven=SevenWins({$,t,num,panel,toast,pitch:stripes(68,105,10)+full});
+const Seven=SevenWins({$,t,num,panel,toast,img});
 const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),forget:()=>DO.forget()});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
 referee:[referee,['Quiz','কুইজ'],'<circle cx="9" cy="14" r="5.5"/><circle cx="9" cy="14" r="1.5"/><path d="M9 8.5h12v4h-6.7M12 5.5V3M8 5.5L7 3.5"/>'],
 game:[Seven.page,['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
-news:[news,['New','নতুন'],'<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>'],
+news:[news,['New','নতুন']],
 /* no icon: these open from the account button, not the menu */
 login:[Account.login],signup:[Account.signup],password:[Account.password],account:[Account.account]};
 const page=()=>{const p=location.hash.slice(1);return Object.hasOwn(PAGES,p)?p:'home'};
+let was='home';
 function render(top){
  reset();useFresh();document.documentElement.lang=L?'bn':'en';
  $('#brand').innerHTML=`<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2v24" stroke="#fff5ef" stroke-width="2.4" stroke-linecap="round"/><path d="M4 3h9v7H4zM13 10h9v7h-9z" fill="#d42a20"/><path d="M13 3h9v7h-9zM4 10h9v7H4z" fill="#f9c83a"/></svg>${t(['Offside','অফসাইড'])}`;
  $('#lang-en').setAttribute('aria-pressed',!L);$('#lang-bn').setAttribute('aria-pressed',!!L);
  $('#foot').innerHTML=`<p>${t(['A plain-language guide with original drawings, based on the Laws of the Game 2026/27. It is not an official publication. In a match, the official text and the referee decide.','ফুটবলের আইন ২০২৬/২৭ অবলম্বনে সহজ ভাষার গাইড, ছবিগুলো নিজস্ব। এটি অফিসিয়াল প্রকাশনা নয়। ম্যাচে অফিসিয়াল নিয়ম ও রেফারির সিদ্ধান্তই চলবে।'])}</p><p><a href="https://www.theifab.com/documents">${t(['Official rule books, this season and past years (IFAB)','অফিসিয়াল নিয়মের বই, এই মৌসুম ও আগের বছরগুলো (IFAB)'])}</a></p><div class="links"><a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a><button data-do="forget">${t(['Delete my saved data','আমার সংরক্ষিত তথ্য মুছুন'])}</button></div>`;
  $('#nav').setAttribute('aria-label',t(['Main menu','মূল মেনু']));
- $('#nav').innerHTML=Object.entries(PAGES).filter(([,p])=>p[2]).map(([k,p])=>`<a href="#${k}"${k===page()?' aria-current="page"':''}><i><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></i>${t(p[1])}</a>`).join('');
+ if($('#nav').dataset.lang!==String(L)){$('#nav').dataset.lang=L;$('#nav').innerHTML='<b aria-hidden="true"></b>'+Object.entries(PAGES).filter(([,p])=>p[2]).map(([k,p])=>`<a href="#${k}" data-tab="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></i><span>${t(p[1])}</span></a>`).join('')}
+ tabs();
  Account.button();$('#foot').hidden=page()!=='home';
  PAGES[page()][0]();{const h=$('#app h1');h.tabIndex=-1;$('#where').textContent=h.textContent;document.title=page()==='home'?t(['Offside: football rules made simple','অফসাইড: সহজ ভাষায় ফুটবলের নিয়ম']):h.textContent+' | '+t(['Offside','অফসাইড']);if(top)h.focus({preventScroll:true})}past();
- if(top){scrollTo(0,0);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#app').animate({opacity:[0,1]},160)}}
+ if(top){scrollTo(0,0);if(!Art.calm()){const o=Object.keys(PAGES),d=Math.sign(o.indexOf(page())-o.indexOf(was));$('#app').animate({opacity:[0,1],translate:[`${d*26}px 0`,'0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}}
+ was=page()}
+/* marks the open page in the menu and slides the gold marker to it */
+const TAB={news:'home'};
+function tabs(){
+ const k=TAB[page()]||page();$$('#nav a').forEach(a=>{if(a.dataset.tab===k)a.setAttribute('aria-current',k===page()?'page':'true');else a.removeAttribute('aria-current')});
+ const i=$('#nav [aria-current] i'),b=$('#nav b');b.hidden=!i;if(!i)return;
+ const r=i.getBoundingClientRect(),n=$('#nav').getBoundingClientRect(),box=innerWidth>=900?i.parentNode.getBoundingClientRect():r;
+ b.style.width=box.width+'px';b.style.height=box.height+'px';b.style.translate=`${box.left-n.left}px ${box.top-n.top}px`;
+ if(!b.classList.contains('on'))requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')))}
+addEventListener('resize',()=>tabs());document.fonts?.ready.then(()=>tabs());
 /* once the page title scrolls away, the app bar shows it */
 function past(){$('.top').classList.toggle('past',page()!=='home'&&$('#app h1').getBoundingClientRect().bottom<$('.top').offsetHeight)}
 addEventListener('scroll',past,{passive:true});
@@ -362,13 +415,14 @@ d.addEventListener('pointerdown',e=>{if(e.target.closest('.bar')&&!e.target.clos
 d.addEventListener('pointermove',e=>{if(y0!==null){y=Math.max(0,e.clientY-y0);d.style.setProperty('--y',y+'px')}});
 for(const n of['pointerup','pointercancel'])d.addEventListener(n,()=>{if(y0===null)return;y0=null;d.classList.remove('held');d.style.removeProperty('--y');if(y>90&&n==='pointerup')d.close()})}
 /* tapping the tab you are on goes back to the top, as in a phone app */
-$('#nav').addEventListener('click',e=>{if(e.target.closest('[aria-current]')){e.preventDefault();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
+$('#nav').addEventListener('click',e=>{if(e.target.closest('[aria-current=page]')){e.preventDefault();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.again){SCENES.has(d.again)&&b.previousElementSibling._stage?.restart();return}
  if(d.law==='offside')location.hash='offside';else if(d.law)sheet(LAW[d.law],1);
  else if(d.q)sheet(Q[d.q]);
  else if(d.pre){reset();load(d.pre);src='pass';drawSim()}
- else if(d.src){reset();src=d.src;drawSim()}
+ else if(d.src){reset();src=d.src;if(shown)shown.b=[...ballPos()];drawSim()}
  else if(d.go){reset();go=+d.go;drawSim()}
  else if(d.do)DO[d.do]();
  else if(d.quiz){if(d.quiz==='next')qi++;else if(d.quiz==='again'){qi=0;ans=[];DB?.newAttempt();useFresh()}else{ans[qi]=+d.quiz;Account.fresh();DB?.answer(QUIZ[qi].id,!!ans[qi])}quiz();$('#quiz button')?.focus({preventScroll:true});if(ans[qi]===undefined)scrollTo(0,0);else $('#quiz .btn').scrollIntoView({block:'nearest'})}});

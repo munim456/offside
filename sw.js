@@ -1,8 +1,9 @@
 /* Keeps the app on the device so it opens fast and works without internet.
    Change VERSION every time any file below changes. Phones then offer the update. */
-const VERSION='2026-12-28.3';
+const VERSION='2026-12-28.4';
 const CACHE='offside-'+VERSION,FONTS='offside-fonts-1',BANGLA='fonts/anek-bangla-bengali.woff2';
-const CORE=['./','app.css','app.js','game.js','account.js','account.css','squads.json','privacy.html','manifest.webmanifest','icon-192.png','fonts/anek-bangla-latin.woff2','vendor/supabase-2.120.0.js'];
+const CORE=['./','app.css','app.js','art.js','account.js','account.css','game.js','squads.json','privacy.html','manifest.webmanifest','icon-192.png','fonts/anek-bangla-latin.woff2','vendor/supabase-2.120.0.js',
+ ...'ballp balls corner field fouls freekick goalkick goalp inout keeper kickoff kit men officials offside penalty pitch-attack pitch-full pitch-scene pitch-wide players redcard referee shirtgk shirtus tackle throwin time trophy var waiting'.split(' ').map(n=>`art/${n}.webp`)];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))));
  e.waitUntil(caches.open(FONTS).then(async c=>{if(!await c.match(BANGLA))await c.add(BANGLA)}).catch(()=>{}))});

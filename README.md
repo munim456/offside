@@ -8,6 +8,8 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 
 - `index.html`, `app.css`, `app.js`: the app. There is no build step.
 - `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty.
+- `art.js`, `art/`: the moving pictures. The stadium, players, ball and rule pictures are our own 3D renders. `art.js` draws players and the ball over them, and holds the camera numbers each stadium picture was rendered with.
+- `tools/art/`: the Blender (bpy) scripts that made the pictures.
 - `account.js`, `account.css`: optional accounts (log in, sign up, password, account page). Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
 - `sw.js`: keeps the app on the device for offline use.
 - `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed.

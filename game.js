@@ -84,9 +84,9 @@ function draw(squads,open,picked,seen,where=()=>true,rnd=Math.random){
  const ok=squads.map((s,i)=>i).filter(i=>!seen.includes(i)&&where(squads[i],i)&&squads[i][2].some(p=>!picked.includes(p[0])&&open.some(k=>fits(k,p))));
  return ok.length?ok[Math.floor(rnd()*ok.length)]:-1}
 return{FORM,STYLE,GROUP,NEED,fits,strength,overall,tournament,points,tally,draw}})();
-function SevenWins({$,t,num,panel,toast,pitch}){
+function SevenWins({$,t,num,panel,toast,img}){
 const E=SevenEngine,KEY='offside-seven',DATA=1; // raise DATA when squads.json changes, so saved teams still match it
-const $app=()=>$('#app'),here=()=>location.hash==='#game',calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $app=()=>$('#app'),here=()=>location.hash==='#game',calm=Art.calm,buzz=n=>{try{navigator.vibrate?.(n)}catch{}};
 const PLACE={G:['Goalkeeper','গোলকিপার'],L:['Left back','লেফট ব্যাক'],C:['Centre back','সেন্টার ব্যাক'],R:['Right back','রাইট ব্যাক'],b:['Left wing-back','লেফট উইং-ব্যাক'],d:['Right wing-back','রাইট উইং-ব্যাক'],M:['Midfield','মিডফিল্ড'],l:['Left wing','লেফট উইং'],r:['Right wing','রাইট উইং'],S:['Striker','স্ট্রাইকার']};
 const LINES=[['Goalkeepers','গোলকিপার','G'],['Defenders','ডিফেন্ডার','DCLR'],['Midfielders','মিডফিল্ডার','Mcalr'],['Attackers','আক্রমণভাগ','Fswx']];
 const STYLES={def:['Defensive','রক্ষণাত্মক'],bal:['Balanced','ভারসাম্যপূর্ণ'],att:['Attacking','আক্রমণাত্মক']};
@@ -107,7 +107,7 @@ const full=p=>[p[2],p[1]].filter(Boolean).join(' ');
 const filled=()=>g.xi.filter(Boolean).length,ids=()=>g.xi.filter(Boolean).map(x=>who(x)[0]);
 const open=p=>slots().map((s,i)=>i).filter(i=>!g.xi[i]&&(!p||E.fits(slots()[i][0],p)));
 const eleven=()=>slots().map((s,i)=>[s[0],who(g.xi[i])]);
-const shirt=(n,c)=>`<svg viewBox="0 0 40 36" aria-hidden="true"><path class="${c||''}" d="M13 2C15 5.5 25 5.5 27 2L38 7.5 34.5 16 30.5 14.5V34H9.5V14.5L5.5 16 2 7.5Z"/>${n===undefined?'':`<text x="20" y="25" text-anchor="middle">${num(n)}</text>`}</svg>`;
+const shirt=(n,c)=>n===undefined?`<i class="kit empty"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M13 2C15 5.5 25 5.5 27 2L38 7.5 34.5 16 30.5 14.5V34H9.5V14.5L5.5 16 2 7.5Z"/><path class="plus" d="M20 14v10M15 19h10"/></svg></i>`:`<i class="kit">${img(c?'shirtgk':'shirtus','',132)}<em>${n?num(n):''}</em></i>`;
 /* places the held player could go: an open place, or a swap where both players fit */
 function targets(){
  if(!hold)return[];
@@ -116,10 +116,10 @@ function targets(){
  return slots().map((s,i)=>i).filter(i=>i!==hold.from&&E.fits(slots()[i][0],p)&&(!g.xi[i]||E.fits(k,who(g.xi[i]))))}
 function field(live){
  const glow=live?targets():[];
- return `<div class="xi${hold?' choosing':''}"><svg class="turf" viewBox="-1 -3 70 111" preserveAspectRatio="none" aria-hidden="true">${pitch}</svg>${slots().map(([k,x,y],i)=>{
+ return `<div class="xi${hold?' choosing':''}">${slots().map(([k,x,y],i)=>{
   const p=g.xi[i]&&squads&&who(g.xi[i]),on=glow.includes(i),held=hold?.from===i;
   const label=p?`${full(p)}, ${t(PLACE[k])}`:`${t(PLACE[k])}, ${t(['open','খালি'])}`;
-  return `<button style="--x:${x};--y:${y};--w:${slots().filter(s=>Math.abs(s[2]-y)<4).length>4?18.5:23.5}%" class="${p?'in':'gap'}${on?' glow':''}${held?' held':''}" data-x="slot" data-i="${i}" aria-label="${label}"${live&&(p||on)?'':' disabled'}>${shirt(p?p[3]||undefined:undefined,k==='G'?'gk':'')}<span${p&&p[1].length>8?' class="long"':''}>${p?p[1]:t(PLACE[k])}</span>${p&&!g.hide?`<b>${num(p[5])}</b>`:''}</button>`}).join('')}</div>`}
+  const [px,py]=Art.pct('full',x*.68,y*1.02+3);return `<button style="--x:${px};--y:${py};--w:${slots().filter(s=>Math.abs(s[2]-y)<4).length>3?19.5:25}%" class="${p?'in':'gap'}${on?' glow':''}${held?' held':''}" data-x="slot" data-i="${i}" aria-label="${label}"${live&&(p||on)?'':' disabled'}>${shirt(p?p[3]||0:undefined,k==='G'?'gk':'')}<span${p&&p[1].length>8?' class="long"':''}>${p?p[1]:t(PLACE[k])}</span>${p&&!g.hide?`<b>${num(p[5])}</b>`:''}</button>`}).join('')}</div>`}
 const seg=(o,d,v)=>`<div class="seg">${Object.entries(o).map(([k,w])=>`<button data-x="${d}" data-v="${k}" aria-pressed="${k===String(v)}">${t(w)}</button>`).join('')}</div>`;
 const credit=()=>`<p class="fine">${t(['Squads come from the','দলের তথ্য এসেছে'])} <a href="https://www.github.com/jfjelstul/worldcup">Fjelstul World Cup Database</a> ${t(['','থেকে'])} (© 2023 Joshua C. Fjelstul, Ph.D., <a href="https://creativecommons.org/licenses/by-sa/4.0/legalcode">CC BY-SA 4.0</a>)${t([', adapted for this game: men’s squads from 1970 to 2022, players who got on the pitch. The ratings are our own. They measure what a player did at that World Cup, not a whole career. This game is not connected with FIFA or any team.','। এই গেমের জন্য বদলানো হয়েছে: ১৯৭০ থেকে ২০২২ পর্যন্ত পুরুষ দল, যারা মাঠে নেমেছেন। রেটিং আমাদের নিজস্ব। এটি শুধু ওই বিশ্বকাপের খেলা মাপে, পুরো ক্যারিয়ার নয়। ফিফা বা কোনো দলের সঙ্গে এই গেমের সম্পর্ক নেই।'])}</p>`;
 const record=c=>`${num(c.w)}–${num(c.l)}`;
@@ -152,8 +152,8 @@ function build(){
   const s=E.strength(eleven());
   act=`<h2>${t(['Your eleven is ready','আপনার একাদশ তৈরি'])}</h2>${g.hide?'':`<dl class="power"><div><dt>${t(['Attack','আক্রমণ'])}</dt><dd>${num(Math.round(s.att))}</dd></div><div><dt>${t(['Defence','রক্ষণ'])}</dt><dd>${num(Math.round(s.def))}</dd></div><div><dt>${t(['Overall','সব মিলিয়ে'])}</dt><dd>${num(E.overall(eleven()))}</dd></div></dl>`}<button class="btn" data-x="play">${t(['Start the tournament','টুর্নামেন্ট শুরু করুন'])}</button>`}
  else if(hold&&hold.from===undefined)act=`<h2>${full(who(hold.x))}</h2><p>${t(['Tap a glowing place on the pitch.','মাঠের জ্বলজ্বলে একটি জায়গায় ট্যাপ করুন।'])}</p><button class="btn line" data-x="squad">${t(['Pick someone else','অন্য কাউকে নিন'])}</button>`;
- else if(g.now>=0)act=`<div class="drawn"><b>${team(g.now)}</b><span>${num(squads[g.now][1])}</span></div><button class="btn" data-x="squad">${t(['Pick a player','খেলোয়াড় বেছে নিন'])}</button>`;
- else act=`<div class="drawn wait" id="reel" aria-hidden="true"><b>?</b><span>${num(1970)}–${num(2022)}</span></div><button class="btn" data-x="draw">${n?t(['Draw the next squad','পরের দল তুলুন']):t(['Draw a squad','একটি দল তুলুন'])}</button>`;
+ else if(g.now>=0)act=`<div class="drawn"><div><p><b>${team(g.now)}</b><span>${num(squads[g.now][1])}</span></p></div></div><button class="btn" data-x="squad">${t(['Pick a player','খেলোয়াড় বেছে নিন'])}</button>`;
+ else act=`<div class="drawn wait" id="reel" aria-hidden="true"><div><p><b>${t(['Which squad is next?','এবার কোন দল?'])}</b><span>${num(1970)}–${num(2022)}</span></p></div></div><button class="btn" data-x="draw">${n?t(['Draw the next squad','পরের দল তুলুন']):t(['Draw a squad','একটি দল তুলুন'])}</button>`;
  const tip=hold?.from!==undefined?(targets().length?t(['Tap a glowing place to move him there.','তাঁকে সরাতে জ্বলজ্বলে জায়গায় ট্যাপ করুন।']):t(['He has nowhere else to go right now.','এখন তাঁর আর কোথাও যাওয়ার জায়গা নেই।'])):n?t(['Tap a player on the pitch to move him.','কাউকে সরাতে মাঠে তাঁর ওপর ট্যাপ করুন।']):'';
  $app().innerHTML=`<section class="band draft"><h1>${t(['Build your eleven','একাদশ গড়ুন'])}</h1><div class="seven"><div>${field(true)}</div><div class="ctl">
  <div class="act"><p class="count" role="status">${t([`${n} of 11 players`,`${num(11)} জনের মধ্যে ${num(n)} জন`])}</p>${act}${tip?`<p class="tip">${tip}</p>`:''}</div>
@@ -166,7 +166,7 @@ function list(){
  const land=x=>x[1]===s[1],age=x=>x[0]===s[0];
  panel(t(['Your draw','আপনার দল']),named(g.now),`<div class="redraw"><p>${g.re?t([`Redraws left: ${g.re}`,`আর ${num(g.re)} বার বদলানো যাবে`]):t(['No redraws left','আর বদলানো যাবে না'])}</p><button class="btn line" data-x="re" data-v="land"${g.re&&others(land)?'':' disabled'}>${t(['Other country','অন্য দেশ'])}</button><button class="btn line" data-x="re" data-v="age"${g.re&&others(age)?'':' disabled'}>${t(['Other year','অন্য সাল'])}</button></div>
  ${groups.map(([l,ps])=>`<div class="line"><h3>${t(l)}</h3><div class="list">${ps.map(({p,i})=>{const free=!took.includes(p[0]),to=free?names(p):[];
-  return `<button data-x="take" data-i="${i}"${to.length?'':' disabled'}><i>${p[3]?num(p[3]):''}</i><span>${full(p)}<small>${to.length?to.join(', '):free?t(['No open place','খালি জায়গা নেই']):t(['Already in your team','আপনার দলে আছেন'])}</small></span>${g.hide?'':`<b>${num(p[5])}</b>`}</button>`}).join('')}</div></div>`).join('')}`)}
+  return `<button data-x="take" data-i="${i}"${to.length?'':' disabled'}><i>${p[3]?num(p[3]):''}</i><span>${full(p)}<small>${to.length?to.join(', '):free?t(['No open place','খালি জায়গা নেই']):t(['Already in your team','আপনার দলে আছেন'])}</small></span>${g.hide?'':`<b style="--p:${p[5]}">${num(p[5])}</b>`}</button>`}).join('')}</div></div>`).join('')}`)}
 /* goals of one match, for the opened row */
 const goalList=(m,s)=>{const by=new Map;for(const [min,side,n] of m.goals)if(side===s)by.set(n,[...by.get(n)||[],min]);return[...by].map(([n,a])=>`<li>${n} ${a.map(x=>num(x)+'′').join(', ')}</li>`).join('')};
 function campaign(){
@@ -177,25 +177,75 @@ function campaign(){
   const top=new Map;for(const m of run)for(const x of m.goals)if(!x[1])top.set(x[2],(top.get(x[2])||0)+1);
   const [star,k]=[...top].sort((a,b)=>b[1]-a[1])[0]||[];
   const line=c.w===7?['Seven wins out of seven. Your team are world champions.','সাতে সাত। আপনার দল বিশ্বচ্যাম্পিয়ন।']:run.length===7&&run[6].res==='w'?['World champions, but not seven out of seven.','বিশ্বচ্যাম্পিয়ন, তবে সাতে সাত হলো না।']:run.length===3?[`Out in the group with ${E.points(run)} point${E.points(run)===1?'':'s'}. You needed four.`,`গ্রুপেই বিদায়, পয়েন্ট ${num(E.points(run))}। চার দরকার ছিল।`]:[`Out in the ${['round of 16','quarter-final','semi-final','final'][run.length-4]}.`,`${ROUND[run.length-1][1]} থেকে বিদায়।`];
-  end=`<div class="final${c.w===7?' gold':''}"><strong>${record(c)}</strong><div><h2>${t(line)}</h2><p>${t([`${c.w} won, ${c.d} drawn, ${c.l} lost. Goals ${c.f}–${c.a}.`,`${num(c.w)} জয়, ${num(c.d)} ড্র, ${num(c.l)} হার। গোল ${num(c.f)}–${num(c.a)}।`])}${star?' '+t([`Top scorer: ${star}, ${k}.`,`সর্বোচ্চ গোলদাতা: ${star}, ${num(k)}টি।`]):''} ${t([`Team rating ${E.overall(eleven())}.`,`দলের রেটিং ${num(E.overall(eleven()))}।`])}</p></div></div><div class="row"><button class="btn" data-x="again">${t(['Build a new team','নতুন দল গড়ুন'])}</button><button class="btn line" data-x="share">${t(['Share result','ফল শেয়ার করুন'])}</button></div>`}
- $app().innerHTML=`<section class="band"><h1>${t(['Your tournament','আপনার টুর্নামেন্ট'])}</h1><div class="seven run"><div class="ctl">${end}<ol class="list games">${rows}</ol>${done?'':`<p class="tip" role="status">${n?t(['Next match is being played…','পরের ম্যাচ চলছে…']):t(['First match is being played…','প্রথম ম্যাচ চলছে…'])}</p><button class="btn line" data-x="skip">${t(['Show all results','সব ফল দেখুন'])}</button>`}</div><div>${field()}</div></div>${done?credit():''}</section>`;
- if(!done)timer=setTimeout(()=>{if(here()&&g.run===run)step(g.shown+1)},n?1300:900)}
+  const cup=run.length===7&&run[6].res==='w';
+  end=`<div class="final${cup?' gold':''}">${img(cup?'trophy':'referee')}<strong>${record(c)}</strong><div><h2>${t(line)}</h2><p>${t([`${c.w} won, ${c.d} drawn, ${c.l} lost. Goals ${c.f}–${c.a}.`,`${num(c.w)} জয়, ${num(c.d)} ড্র, ${num(c.l)} হার। গোল ${num(c.f)}–${num(c.a)}।`])}${star?' '+t([`Top scorer: ${star}, ${k}.`,`সর্বোচ্চ গোলদাতা: ${star}, ${num(k)}টি।`]):''} ${t([`Team rating ${E.overall(eleven())}.`,`দলের রেটিং ${num(E.overall(eleven()))}।`])}</p></div></div><div class="row"><button class="btn" data-x="again">${t(['Build a new team','নতুন দল গড়ুন'])}</button><button class="btn line" data-x="share">${t(['Share result','ফল শেয়ার করুন'])}</button></div>`}
+ $app().innerHTML=`<section class="band"><h1>${t(['Your tournament','আপনার টুর্নামেন্ট'])}</h1><div class="seven run"><div class="ctl">${done?end:match(run[n],n)}${n?`<ol class="list games">${rows}</ol>`:''}</div><div>${field()}</div></div>${done?credit():''}</section>`;
+ if(!done)kickoff(run,n);else if(run===fresh7){fresh7=null;if(!calm())$('.final img').animate({scale:[.4,1.08,1],rotate:['-14deg','4deg','0deg'],opacity:[0,1,1]},{duration:700,easing:'ease-out'});if(run.length===7&&run[6].res==='w')Art.confetti()}}
+/* ---------- a match, played live ---------- */
+let fresh7=null;
+const match=(m,n)=>`<div class="live"><div class="shot"><canvas aria-hidden="true"></canvas><strong id="shout" aria-hidden="true"></strong></div>
+ <div class="board"><p>${t(ROUND[n])}</p><div><span>${img('shirtus','',132)}${t(['Your team','আপনার দল'])}</span><b id="score">${num(0)}–${num(0)}</b><span>${img('shirtgk','',132)}${named(m.foe)}</span></div><div class="clock"><i id="bar"></i></div><small id="min" role="status"></small></div>
+ <button class="btn line" data-x="skip">${t(['Show all results','সব ফল দেখুন'])}</button></div>`;
+/* Goals happen at their real minute. The clock waits while each one is shown. */
+function kickoff(run,n){
+ const m=run[n],end=m.extra?120:90,go=()=>{if(here()&&g.run===run)step(n+1)};fresh7=run;
+ if(calm()){const c=$('.shot canvas');Art.stage(c,'scene',F=>(crowd(F,0),false));$('#score').textContent=`${num(m.us)}–${num(m.them)}`;$('#min').textContent=t(['Full time','খেলা শেষ']);timer=setTimeout(go,1800);return}
+ const PLAY=2.3,SHOW=1.35,cues=m.goals.map((x,i)=>({at:x[0]/end*PLAY+i*SHOW,x})),len=PLAY+cues.length*SHOW,last=m.pens?1.5:.8;let us=0,them=0,said=-1,over=false;
+ const put=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};
+ Art.stage($('.shot canvas'),'scene',(F,s)=>{
+  if(over)return false;
+  const i=cues.findIndex(c=>s>=c.at&&s<c.at+SHOW),before=cues.filter(c=>s>=c.at+SHOW).length;
+  const run=i>=0?cues[i].at-i*SHOW:s-before*SHOW,min=Math.min(end,Math.floor(run/PLAY*end));
+  if(i>=0){
+   const k=s-cues[i].at,x=cues[i].x;shot(F,k,x[1],i,s);
+   if(k>.62&&said<i){said=i;x[1]?them++:us++;put('#score',`${num(us)}–${num(them)}`);$('#score').animate({scale:[1.45,1]},{duration:380,easing:'ease-out'});
+    const e=$('#shout');e.className=x[1]?'theirs':'';e.textContent=`${t(['Goal!','গোল!'])} ${x[2]}`;e.animate({opacity:[0,1,1,0],scale:[.7,1,1,1],offset:[0,.16,.8,1]},{duration:950});if(!x[1])buzz(18)}}
+  else crowd(F,s);
+  const bar=$('#bar');if(bar)bar.style.scale=`${Math.min(1,run/PLAY)} 1`;
+  put('#min',s<len?`${num(min)}′`:m.pens?t([`Penalties: ${m.pens[0]}–${m.pens[1]}`,`পেনাল্টি: ${num(m.pens[0])}–${num(m.pens[1])}`]):t(['Full time','খেলা শেষ']));
+  if(s>len+last){over=true;go();return false}},true)}
+/* open play: a move being passed about in front of the box */
+const HOME=[[18,30],[33,36],[50,29],[27,19],[43,17]],AWAY=[[34,2],[22,15],[31,13],[41,12],[49,20],[36,25]];
+function crowd(F,s){
+ const T=.62,n=Math.floor(s/T),k=Art.ease(Math.min(1,(s-n*T)/.5)),to=[1,0,3,1,4,2],w=i=>[HOME[i][0]+Math.sin(s*1.3+i*2)*2.4,HOME[i][1]+Math.cos(s*1.1+i)*1.8];
+ HOME.forEach((_,i)=>{const dx=Math.cos(s*1.3+i*2),dy=-Math.sin(s*1.1+i);F.run('us',...w(i),dx,dy,s*5+i)});
+ AWAY.forEach((p,i)=>i?F.man(i%2?'them_ready':'them_stand180',p[0]+Math.sin(s*1.2+i)*1.8,p[1],{flip:i%2}):F.man('gk_ready',p[0]+Math.sin(s*2)*1.2,p[1]));
+ const a=w(to[n%6]),b=w(to[(n+1)%6]);F.ball(Art.mix(a[0],b[0],k),Art.mix(a[1],b[1],k)-1.4,0,s*22,b[0]-a[0],b[1]-a[1])}
+/* one goal, k seconds in. Both sides shoot at the goal in the picture. */
+function shot(F,k,side,i,s){
+ const left=i%2?1:-1,from=[34+left*11,23],hit=[34-left*2.5,-2],f=Art.clamp((k-.28)/.34),run=Math.min(1,k/.28);
+ const kit=side?'them':'us',x=from[0],y=from[1]+3*(1-run);
+ if(k<.24)F.run(kit,x,y,-left*.01,-1,k*12);else side?F.run('them',x,y,0,-1,2):F.man(k<.5?'us_kick0':'us_cheer',x,y);
+ F.man(k>.36?'gk_dive':'gk_ready',34-left*3*Art.out(Art.clamp((k-.36)/.3)),1,{flip:left<0,z:k>.36?Math.sin(Math.PI*Art.clamp((k-.36)/.45))*1.5:0});
+ const o=side?'us_stand0':'them_stand180';F.man(o,34-left*8,14);F.man(o,34+left*5,12);
+ side||F.man(k>.62?'us_cheer':'us_stand0',34-left*13,24);
+ F.ball(Art.mix(x,hit[0],f),Art.mix(from[1]-1.6,hit[1],f),f<1?7*f*(1-f)+f*2:Math.max(0,2-(k-.62)*9),f*30,hit[0]-x,-22)}
 /* keeps keyboard focus, open rows and scroll position when the screen is drawn again */
 function redraw(sel){page();const e=sel&&$(sel);if(!e)return;e.focus({preventScroll:true});if(e.closest('.act'))e.scrollIntoView({block:'nearest'})}
 function step(n){
  g.shown=n;
  const done=n>=g.run.length;
  if(done){const c=E.tally(g.run),v=c=>c.w*1e4-c.l*1e3+(c.f-c.a);if(!bestRun||v(c)>v(bestRun))bestRun=c}
- keep();const was=[...document.querySelectorAll('.games details')].map(d=>d.open),f=document.activeElement?.closest?.('#app')&&document.activeElement.dataset.x;
+ if(done)fresh7=g.run;keep();const was=[...document.querySelectorAll('.games details')].map(d=>d.open),f=document.activeElement?.closest?.('#app')&&document.activeElement.dataset.x;
  page();document.querySelectorAll('.games details').forEach((d,i)=>d.open=!!was[i]);
  if(done){scrollTo(0,0);if(f)$('[data-x=again]').focus({preventScroll:true})}
  else{if(f)$(`[data-x=${f}]`)?.focus({preventScroll:true})}}
 /* ---------- actions ---------- */
-function put(x,i){g.xi[i]=x;g.seen.push(g.now);g.now=-1;hold=null;keep();redraw(filled()===11?'[data-x=play]':'[data-x=draw]')}
+function put(x,i){g.xi[i]=x;g.seen.push(g.now);g.now=-1;hold=null;keep();redraw(filled()===11?'[data-x=play]':'[data-x=draw]');land(i)}
 async function spin(i){
  rolling=true;const e=$('#reel'),b=$('[data-x=draw]');if(b)b.disabled=true;
- if(e&&!calm())for(let k=0;k<9;k++){const r=Math.floor(Math.random()*squads.length);e.innerHTML=`<b>${team(r)}</b><span>${num(squads[r][1])}</span>`;await new Promise(r=>setTimeout(r,45+k*12))}
+ if(e&&!calm()){
+  const all=[...Array.from({length:16},()=>Math.floor(Math.random()*squads.length)),i],row=k=>`<p><b>${team(k)}</b><span>${num(squads[k][1])}</span></p>`;
+  e.classList.add('spin');e.firstChild.innerHTML=e.firstChild.innerHTML+all.map(row).join('');
+  const h=e.firstChild.lastChild.offsetTop-e.firstChild.firstChild.offsetTop;
+  await e.firstChild.animate({translate:['0 0',`0 ${-h}px`]},{duration:1500,easing:'cubic-bezier(.15,.72,.12,1)',fill:'forwards'}).finished.catch(()=>{});
+  e.classList.replace('spin','won');buzz(12);await new Promise(r=>setTimeout(r,430))}
  rolling=false;g.now=i;keep();if(here()){redraw('[data-x=squad]');list()}}
+/* the new shirt drops onto its place */
+function land(i){
+ const e=$(`.xi [data-i="${i}"] .kit`);if(!e||calm())return;buzz(10);
+ e.animate({translate:['0 -90px','0 0','0 -9px','0 0'],scale:['1.7','1 .86','1','1'],opacity:[0,1,1,1],offset:[0,.55,.76,1]},{duration:620,easing:'ease-in'});
+ e.parentNode.querySelectorAll('span,b').forEach(x=>x.animate({opacity:[0,0,1],scale:[.6,.6,1]},{duration:620}))}
 const ACT={
  retry(){failed=false;page()},
  f(v){g.f=v;keep();redraw(`[data-x=f][data-v="${v}"]`)},
@@ -214,7 +264,7 @@ const ACT={
  slot(_,i){
   if(hold&&targets().includes(i)){
    if(hold.from===undefined)return put(hold.x,i);
-   const a=g.xi[hold.from];g.xi[hold.from]=g.xi[i];g.xi[i]=a;hold=null;keep();return redraw(`.xi [data-i="${i}"]`)}
+   const a=g.xi[hold.from];g.xi[hold.from]=g.xi[i];g.xi[i]=a;hold=null;keep();redraw(`.xi [data-i="${i}"]`);return land(i)}
   if(g.xi[i])hold=hold?.from===i?null:{from:i};
   redraw(`.xi [data-i="${i}"]`)},
  play(){hold=null;g.run=E.tournament(squads,eleven(),g.style);g.shown=0;keep();redraw('[data-x=skip]');scrollTo(0,0)},
