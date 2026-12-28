@@ -1,14 +1,21 @@
 """Builds squads.json for the Seven Wins game.
 
-Usage: git clone https://github.com/jfjelstul/worldcup && python3 tools/build_squads.py worldcup/data-csv
+Usage:
+  git clone https://github.com/jfjelstul/worldcup
+  git clone https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset
+  git clone https://github.com/openfootball/worldcup.json
+  python3 tools/build_squads.py worldcup/data-csv FIFA-World-Cup-2026-Dataset/data/csv worldcup.json/2026
 
-Source: the Fjelstul World Cup Database, (c) 2023 Joshua C. Fjelstul, Ph.D., CC BY-SA 4.0.
-squads.json is adapted from it and carries the same license. The ratings are ours: they are
+Sources: 1970 to 2022 is the Fjelstul World Cup Database, (c) 2023 Joshua C. Fjelstul, Ph.D., CC BY-SA 4.0.
+2026 is the FIFA World Cup 2026 Dataset by mominullptr (CC0), with shirt numbers from openfootball (CC0).
+The build stops if those two disagree on a 2026 score or a starting eleven.
+squads.json is adapted from them and carries the CC BY-SA 4.0 license. The ratings are ours: they are
 worked out only from what each player and team did at World Cups, by the formula in rate().
 """
-import collections, csv, json, math, pathlib, sys
+import collections, csv, json, math, pathlib, re, sys, unicodedata
 
-SRC, OUT = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).resolve().parent.parent / 'squads.json'
+SRC, NEW, OPEN = map(pathlib.Path, sys.argv[1:4])
+OUT = pathlib.Path(__file__).resolve().parent.parent / 'squads.json'
 FIRST = 1970  # line-ups are only recorded from this tournament on
 
 
@@ -21,7 +28,7 @@ year = lambda r: int(r['tournament_name'][:4])
 # Letters used by the app. D, M and F mean the source gives only a line, not a place in it.
 POS = dict(GK='G', DF='D', CB='C', SW='C', RB='R', RWB='R', LB='L', LWB='L', MF='M', CM='c', DM='c', AM='a',
            LM='l', RM='r', LW='w', LF='w', RW='x', RF='x', FW='F', CF='s', SS='s')
-STAGE = {'group stage': 70, 'second group stage': 76, 'round of 16': 74, 'quarter-final': 77, 'quarter-finals': 77,
+STAGE = {'group stage': 70, 'round of 32': 72, 'second group stage': 76, 'round of 16': 74, 'quarter-final': 77, 'quarter-finals': 77,
          'semi-final': 80, 'semi-finals': 80, 'third-place match': 80, 'final': 82}
 AWARD = {'Golden Ball': 8, 'Silver Ball': 6, 'Bronze Ball': 5, 'Golden Boot': 4, 'Silver Boot': 3, 'Bronze Boot': 2,
          'Golden Glove': 5, 'Best Young Player': 3}
@@ -40,6 +47,120 @@ awards = collections.Counter()
 for r in rows('award_winners'):
     awards[year(r), r['player_id']] += AWARD.get(r['award_name'], 0)
 
+def words(s):
+    """A name as plain a-z words, so that two spellings of it can be compared."""
+    s = s.lower().translate(str.maketrans({'ø': 'o', 'ı': 'i', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'æ': 'ae', 'ß': 'ss', '-': ' '}))
+    return set(re.sub('[^a-z ]', '', unicodedata.normalize('NFKD', s)).split())
+
+
+TEAM_2026 = {'Czechia': 'Czech Republic', 'USA': 'United States', 'Türkiye': 'Turkey', "Côte d'Ivoire": 'Ivory Coast',
+             'IR Iran': 'Iran', 'Cabo Verde': 'Cape Verde', 'Congo DR': 'DR Congo'}
+# Same birthday and a shared name, but a different person; and the reverse.
+NOT_SAME, SAME = {'Quinten Timber'}, {'Pedro Miguel': 'Ró-Ró'}
+# Called up after openfootball's squad lists were written; numbers from the match reports.
+LATE = {'Arjan Malić': 24, 'Trevoh Chalobah': 12, 'Ruslanbek Jiyanov': 10, 'Garven Metusala': 14, 'Shūto Machino': 6,
+        'Amine Sbaï': 17, 'Marwane Saâdane': 5, 'Logan Rogerson': 7}
+AWARDS_2026 = {'Rodri': ['Golden Ball'], 'Lionel Messi': ['Silver Ball', 'Silver Boot'],
+               'Kylian Mbappé': ['Bronze Ball', 'Golden Boot'], 'Jude Bellingham': ['Bronze Boot'],
+               'Unai Simón': ['Golden Glove'], 'Pau Cubarsí': ['Best Young Player']}
+
+
+def add_2026():
+    """Adds the 2026 tournament in the same shape as the older ones."""
+    def read(name):
+        with open(NEW / f'{name}.csv', encoding='utf-8') as f:
+            return list(csv.DictReader(f))
+
+    teams = {r['team_id']: r for r in read('teams')}
+    name = lambda tid: TEAM_2026.get(teams[tid]['team_name'], teams[tid]['team_name'])
+    code = {r['fifa_code']: name(r['team_id']) for r in teams.values()}
+    stage = {r['stage_id']: r['stage_name'].lower() for r in read('tournament_stages')}
+    squad = {code[s['fifa_code']]: s['players'] for s in json.loads((OPEN / 'worldcup.squads.json').read_text('utf-8'))}
+    checks = json.loads((OPEN / 'worldcup-full.json').read_text('utf-8'))['matches']
+    lineups, players = read('match_lineups'), {r['player_id']: r for r in read('squads_and_players')}
+
+    # matches
+    results = {}
+    for m in read('matches'):
+        h, a, x, y = name(m['home_team_id']), name(m['away_team_id']), int(m['home_score']), int(m['away_score'])
+        p = int(m['home_penalty_score'] or 0) - int(m['away_penalty_score'] or 0)
+        for t, f, g, d in (h, x, y, p), (a, y, x, -p):
+            games[2026, t].append({'match_id': m['match_id'], 'team_name': t, 'stage_name': stage[m['stage_id']],
+                                   'win': str(int((f - g or d) > 0)), 'goal_differential': f - g})
+            conceded[m['match_id'], t] = g
+        results[frozenset((h, a)), m['stage_id'] == '1'] = m['match_id'], h, x, y
+
+    # the two sources must agree
+    elevens = collections.defaultdict(list)
+    for l in lineups:
+        if l['is_starting_xi'] == '1':
+            elevens[l['match_id'], name(l['team_id'])].append(words(players[l['player_id']]['player_name']))
+    family = collections.defaultdict(list)  # openfootball writes family names in capitals
+    for m in checks:
+        two = [TEAM_2026.get(m[k], m[k]) for k in ('team1', 'team2')]
+        mid, h, x, y = results[frozenset(two), m['round'].startswith('First')]
+        assert (m['score'].get('et') or m['score']['ft']) == ([x, y] if h == two[0] else [y, x]), (two, 'score')
+        for t, side in zip(two, m['lineup']):
+            for q in side['starter'] + side['bench']:
+                family[t].append(q['name'])
+            other = [q['name'] for q in side['starter'] if not any(words(q['name']) & w for w in elevens[mid, t])]
+            assert len(elevens[mid, t]) == 11 and not set(other) - {'FERAS ALBRIKAN', 'MOUSA ALTAMARI'}, (t, other)
+
+    # people who also played at an earlier World Cup keep their id
+    born, known = collections.defaultdict(list), {}
+    with open(SRC / 'players.csv', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            if r['female'] == '0':
+                born[r['birth_date']].append(r)
+    names = {}
+    for p in players.values():
+        n, t = p['player_name'], name(p['team_id'])
+        old = [r for r in born[p['date_of_birth']] if n not in NOT_SAME and
+               (words(n) & words(r['family_name'] + ' ' + r['given_name']) or SAME.get(n) == r['family_name'])]
+        assert len(old) < 2, (n, old)
+        known[p['player_id']] = old[0]['player_id'] if old else '2026-' + p['player_id']
+        if old:
+            names[p['player_id']] = old[0]['family_name'], old[0]['given_name']
+            continue
+        w = n.split()
+        caps = max(family[t], key=lambda q: len(words(q) & words(n)))
+        big = set().union(*(words(q) for q in caps.split() if q.isupper()))
+        k = next((i for i in range(len(w)) if words(w[i]) and words(w[i]) <= big), None) if words(caps) & words(n) else None
+        k = len(w) - 1 if k is None else k
+        if not k and len(w) > 1 and t != 'South Korea':  # the whole name was in capitals; only Korean names start with the family
+            k = 1
+        names[p['player_id']] = ' '.join(w[k:]), ' '.join(w[:k])
+
+    found, appeared = set(), collections.Counter(l['player_id'] for l in lineups if int(l['minutes_played']))
+    for p in players.values():
+        t = name(p['team_id'])
+        same = [q for q in squad[t] if q['date_of_birth'] == p['date_of_birth'] and words(q['name']) & words(p['player_name'])] or \
+               [q for q in squad[t] if words(q['name']) == words(p['player_name'])] or \
+               [q for q in squad[t] if q['date_of_birth'] == p['date_of_birth']]
+        same.sort(key=lambda q: len(words(q['name']) ^ words(p['player_name'])))
+        p['shirt'] = LATE.get(p['player_name']) or (same[0]['number'] if same else 0)
+        assert p['shirt'] or not appeared[p['player_id']], p['player_name']
+        tournaments[known[p['player_id']]] += 1
+        for a in AWARDS_2026.get(p['player_name'], ()):
+            awards[2026, known[p['player_id']]] += AWARD[a]
+            found.add(a)
+    assert len(found) == 8, found
+    for e in read('match_events'):
+        if e['event_type'] == 'Goal':
+            goals[2026, known[e['player_id']]] += 1
+            career_goals[known[e['player_id']]] += 1
+    line = {'GK': 'GK', 'DEF': 'DF', 'MID': 'MF', 'FWD': 'FW'}
+    for l in lineups:
+        if int(l['minutes_played']) or l['is_starting_xi'] == '1':
+            pid, (fam, giv) = known[l['player_id']], names[l['player_id']]
+            pos = line[l['tactical_position']]
+            apps[2026, name(l['team_id']), pid].append({
+                'match_id': l['match_id'], 'starter': l['is_starting_xi'], 'position_code': pos, 'family_name': fam,
+                'given_name': giv, 'shirt_number': players[l['player_id']]['shirt']})
+            career[pid] += 1
+            spots[pid][POS[pos]] += 1
+
+
 apps, career, spots = collections.defaultdict(list), collections.Counter(), collections.defaultdict(collections.Counter)
 for r in rows('player_appearances'):
     if year(r) < FIRST or not r['position_code'].strip() or r['position_code'] not in POS:
@@ -48,6 +169,7 @@ for r in rows('player_appearances'):
     career[r['player_id']] += 1
     spots[r['player_id']][POS[r['position_code']]] += 1
 tournaments = collections.Counter(r['player_id'] for r in rows('squads'))
+add_2026()
 
 
 def team_rating(key):
@@ -85,7 +207,7 @@ def rate(key, pid, mine, p):
     x += min(10, awards[key[0], pid])
     if x > 86:
         x = 86 + 13 * (1 - math.exp((86 - x) / 15))  # great tournaments level off below 99
-    return round(max(58, x))
+    return min(99, round(max(58, x)) + 2)  # everyone gets two extra points, to make the game more fun
 
 
 ids, squads = {}, []
@@ -105,8 +227,9 @@ for key in sorted(games):
     players.sort(key=lambda a: -a[5])
     squads.append([key[1], key[0], players])
 
-OUT.write_text(json.dumps({'source': 'Adapted from the Fjelstul World Cup Database, (c) 2023 Joshua C. Fjelstul, Ph.D., '
-                           'https://www.github.com/jfjelstul/worldcup, CC BY-SA 4.0. Changed: reduced to men\'s squads '
-                           'from 1970, with ratings added.', 'squads': squads},
+OUT.write_text(json.dumps({'source': 'Adapted from the Fjelstul World Cup Database (1970 to 2022), (c) 2023 Joshua C. Fjelstul, Ph.D., '
+                           'https://www.github.com/jfjelstul/worldcup, CC BY-SA 4.0. 2026: FIFA World Cup 2026 Dataset by '
+                           'mominullptr and openfootball, both CC0. Changed: reduced to men\'s squads from 1970, joined '
+                           'together, with ratings added.', 'squads': squads},
                           ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print(len(squads), 'squads,', sum(len(s[2]) for s in squads), 'players,', OUT.stat().st_size, 'bytes')

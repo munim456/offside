@@ -245,3 +245,15 @@ h1:focus{outline:none}
 .sevenlink img{width:154px;height:auto;margin:-26px 0 -8px -6px;filter:drop-shadow(0 12px 10px #1c020899)}.sevenlink .btn{min-height:46px;margin-top:12px}@media(min-width:900px){.sevenlink{grid-template-columns:minmax(0,1fr) 220px;padding:26px 30px}.sevenlink img{width:220px}}
 .sevenlink h2{font-size:27px}.sevenlink p{color:var(--soft)}
 @media(max-width:899px) and (max-height:720px){.screen{aspect-ratio:auto;height:35svh}.rule .head .lead{display:none}}
+/* ---------- playing a friend ---------- */
+.friend{display:grid;gap:12px;align-items:center;padding:18px;border-radius:18px;background:var(--raise)}.friend p{color:var(--soft);margin-top:4px}
+@media(min-width:700px){.friend{grid-template-columns:minmax(0,1fr) auto}}
+.room{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;align-items:center;margin-bottom:20px;padding:14px 16px;border-radius:18px;background:var(--raise)}
+.room small{display:block;font-size:14px;color:var(--soft)}.room b{font-size:36px;font-weight:800;font-stretch:80%;line-height:1.1;color:var(--card);white-space:nowrap}
+.room>div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.ways{display:grid;gap:14px;margin-top:20px}.ways>*{display:grid;gap:10px;align-content:start;padding:18px;border-radius:18px;background:var(--raise)}.ways p{color:var(--soft)}.ways label{font-weight:600}
+@media(min-width:700px){.ways{grid-template-columns:1fr 1fr}}
+.ways input{width:100%;height:58px;border:0;border-radius:14px;padding:0 15px;background:var(--ink);color:var(--on);font-size:28px;font-weight:700;letter-spacing:.12em;color-scheme:light;appearance:none;-webkit-appearance:none}.ways input[aria-invalid]{box-shadow:inset 0 0 0 3px #ff6a5c}.ways .err{color:#ffb3aa}
+.asking>.quiet{margin-top:14px}.goals.two{padding:14px 16px;border-radius:16px;background:var(--raise)}.goals.two h3{font-size:16px}.goals.two ul{margin:4px 0 0;padding:0;list-style:none}
+.both{display:grid;gap:12px}.both h2{font-size:21px}
+.waits img{display:block;width:210px;height:auto;margin:0 auto}

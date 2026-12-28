@@ -7,7 +7,7 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 ## Files
 
 - `index.html`, `app.css`, `app.js`: the app. There is no build step.
-- `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty.
+- `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty. Two people can also play each other in a room with a code (`supabase/05_rooms.sql`): the server picks one random number per match and both phones work out the same match from it, so raise `DATA` in `game.js` whenever the squads or the game rules change.
 - `art.js`, `art/`: the moving pictures. The stadium, players, ball and rule pictures are our own 3D renders. `art.js` draws players and the ball over them, and holds the camera numbers each stadium picture was rendered with.
 - `films.js`: every rule as a short film: who stands where, who moves and what the captions say. `sim.js` plays the films as a 3D stadium with six cameras (three.js), and `films.js` draws them flat on phones without 3D.
 - `explain.js`: the longer explanations under each film.
@@ -29,10 +29,10 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing.
 
 ## Squad data license
 
-`squads.json` is adapted from the [Fjelstul World Cup Database](https://www.github.com/jfjelstul/worldcup), © 2023 Joshua C. Fjelstul, Ph.D., and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode). Changes: men's squads from 1970 to 2022 only, players who appeared in a match only, with our own ratings added.
+`squads.json` covers 1970 to 2022 from the [Fjelstul World Cup Database](https://www.github.com/jfjelstul/worldcup), © 2023 Joshua C. Fjelstul, Ph.D., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode), and 2026 from the [FIFA World Cup 2026 Dataset](https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset) and [openfootball](https://github.com/openfootball/worldcup.json), both CC0. The build checks that the two 2026 sources agree on every score and starting eleven. `squads.json` is shared under CC BY-SA 4.0. Changes: men's squads from 1970 only, players who appeared in a match only, with our own ratings added.
 
 ## Data
 
-The app reads its content from Supabase, and saves each visitor's quiz answers and language there. Visitors need no account and can only see their own data. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later.
+The app reads its content from Supabase, and saves each visitor's quiz answers, language and game rooms there. Visitors need no account and can only see their own data. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later.
 
 The key in `app.js` is Supabase's publishable key, which is meant to be public. Never add a secret or `service_role` key to this repository.
