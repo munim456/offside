@@ -8,6 +8,7 @@ LOOKS = {
  'b': dict(race={'caucasian': .75, 'asian': .25}, skin='young_lightskinned_male_diffuse2', hair='short04', muscle=.5, lean=.4),
  'c': dict(race={'caucasian': .4, 'asian': .3, 'african': .3}, skin='young_lightskinned_male_diffuse3', hair='short02', muscle=.55, lean=.3)}
 WB = weights()
+FIT = dict(sleeve=.75, flare=.16, body=.012)   # how long and how loose the shirt is
 def normals(p, F):
     n = np.zeros_like(p)
     for f in F:
@@ -38,10 +39,10 @@ def parts(look, low=False):
     out['socks'] = (*cut(sk, bf, bt, bw, [j['footL'][2] - .03 < bp[f].mean(0)[2] < sock + .06 and bw[f][:, ARM].sum() < .1 for f in bf]), buv)
     p, o, cw = wear('clothes', 'male_casualsuit06'); shirtf = [np.mean([o[1][t][1] for t in q]) > .565 for q in o[3]]
     s = cut(p, o[2], o[3], cw, shirtf); q = s[0].copy(); nn = normals(q, s[1]); q += nn * .005
-    low_ = np.clip((j['chest'][2] - q[:, 2]) / .4, 0, 1)[:, None]; q[:, :2] += nn[:, :2] * .012 * low_
+    low_ = np.clip((j['chest'][2] - q[:, 2]) / .4, 0, 1)[:, None]; q[:, :2] += nn[:, :2] * FIT['body'] * low_
     for S in 'LR':
         a, d = j['arm' + S], j['fore' + S] - j['arm' + S]; t = (q - a) @ d / (d @ d); mine = s[3][:, [6, 7] if S == 'L' else [10, 11]].sum(1); k = np.clip((mine - .35) / .5, 0, 1) * np.clip(t / .15, 0, 1)
-        ax = a + t[:, None] * d; q = np.where(k[:, None] > 0, q + (d * (t * .75)[:, None] + (q - ax) * .16) * k[:, None], q)
+        ax = a + t[:, None] * d; q = np.where(k[:, None] > 0, q + (d * (t * FIT['sleeve'])[:, None] + (q - ax) * FIT['flare']) * k[:, None], q)
     out['shirt'] = (q, s[1], s[2], s[3], o[1])
     c = [not a and p[f].mean(0)[2] > hem - .12 for a, f in zip(shirtf, o[2])]; s = cut(p, o[2], o[3], cw, c); q = s[0].copy(); top = j['thighL'][2]
     side = np.sign(q[:, 0]); k = np.clip((top - q[:, 2]) / (top - hem), 0, 1.1); cx = np.where(side < 0, mix(j['thighL'][0], j['shinL'][0], k), mix(j['thighR'][0], j['shinR'][0], k)); cy = mix(j['thighL'][1], j['shinL'][1], k)

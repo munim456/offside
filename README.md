@@ -12,6 +12,7 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 - `films.js`: every rule as a short film: who stands where, who moves and what the captions say. `sim.js` plays the films as a 3D stadium with six cameras (three.js), and `films.js` draws them flat on phones without 3D.
 - `explain.js`: the longer explanations under each film.
 - `tools/art/`: the Blender (bpy) scripts that made the pictures.
+- `tools/art/night/`: makes the Home film (`art/hero-*`) with Blender 5.3 on a graphics card: `act.mjs` moves the players, `film.py` draws the four shots, `encode.py` joins them, `fast.py` prepares the file for the web and `poster.py` makes the still pictures. They expect Blender and the MakeHuman assets in `local/3d/`, which is not in git.
 - `men.js`, `art/men-data.js`, `art/man-*.webp`, `art/cloth.webp`, `art/crowd.webp`: the footballers in the 3D rules: three bodies with bones, and short recorded movements. `tools/art/men/` makes them.
 - `account.js`, `account.css`: optional accounts (log in, sign up, password, account page). Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
 - `sw.js`: keeps the app on the device for offline use.

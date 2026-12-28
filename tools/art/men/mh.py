@@ -1,7 +1,7 @@
 """Builds one footballer from the CC0 MakeHuman assets, with numpy only.
 Space: x to the character's right, y forward, z up, metres. (MakeHuman is x left, y up, z forward, decimetres.)"""
 import numpy as np, json, os, glob
-D = os.path.expanduser('~/m/data/')
+D = os.environ.get('MH_DATA') or os.path.expanduser('~/m/data/')
 def obj(p, groups=False):
     v, vt, f, ft, g, cur = [], [], [], [], [], ''
     for l in open(p):
