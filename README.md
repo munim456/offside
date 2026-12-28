@@ -1,4 +1,4 @@
-# Rule11
+# Offside
 
 A plain-language guide to football's rules in English and Bangla, for new fans and players. Based on the Laws of the Game 2026/27. It is not an official IFAB publication.
 

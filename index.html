@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#4c0819"><meta name="apple-mobile-web-app-title" content="Rule11">
-<title>Rule11: football rules made simple</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" href="icon-192.png?v=2">
+<meta name="theme-color" content="#4c0819"><meta name="apple-mobile-web-app-title" content="Offside">
+<title>Offside: football rules made simple</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#21070e);--ink:light-dark(#2b0811,#fdeff1);--soft:light-dark(#6e4650,#d3aab3);--panel:light-dark(#f9e6e9,#350c18);--rule:light-dark(#e3bfc6,#5c2331);--grass:light-dark(#1c8a4a,#14703b);--grass2:light-dark(#239653,#197d44);--maroon:light-dark(#7d1230,#5e0c22);--deep:light-dark(#4c0819,#160308);--card:#ffd21f;--red:#d9261c;--link:light-dark(#8f1535,#ffa7b8)}
@@ -314,7 +314,7 @@ const ex=(a,p,l)=>`<div class="ex">${a.map((s,i)=>`<div>${scene(s,l,p+i)}<h3>${t
 const li=a=>`<ul class="facts">${a.map(x=>`<li>${t(x)}</li>`).join('')}</ul>`;
 function offside(){
  const seg=(o,d)=>Object.entries(o).map(([k,v])=>`<button data-${d}="${k}">${t(v)}</button>`).join('');
- $('#app').innerHTML=`<section class="band grass"><h1>${t(['Offside','অফসাইড'])}</h1><p class="lead">${t(['Drag the players or the ball. The red area is where the marked attacker would be in an offside position.','খেলোয়াড় বা বল টেনে সরান। লাল অংশে থাকলে চিহ্নিত আক্রমণকারী অফসাইড অবস্থানে।'])}</p>
+ $('#app').innerHTML=`<section class="band grass"><h1>${t(['The offside rule','অফসাইডের নিয়ম'])}</h1><p class="lead">${t(['Drag the players or the ball. The red area is where the marked attacker would be in an offside position.','খেলোয়াড় বা বল টেনে সরান। লাল অংশে থাকলে চিহ্নিত আক্রমণকারী অফসাইড অবস্থানে।'])}</p>
  <div class="sim"><div><svg id="field" class="field" viewBox="-3 -5 74 78" aria-label="${t(['Offside pitch','অফসাইডের মাঠ'])}"></svg><div class="key"><span><i style="background:var(--card)"></i>${t(['Attackers','আক্রমণকারী'])}</span><span><i style="background:#1a2c78"></i>${t(['Defenders','ডিফেন্ডার'])}</span><span><i style="background:#ff9ec4"></i>${t(['Goalkeeper','গোলরক্ষক'])}</span></div></div>
  <div class="ctl"><div class="call" id="call" aria-live="polite"></div>
  <button class="btn" id="play"></button>
@@ -380,13 +380,13 @@ function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,
 /* ---------- shell ---------- */
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
-offside:[offside,['Offside','অফসাইড'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
+offside:[offside,['Law 11','আইন ১১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
 referee:[referee,['Quiz','কুইজ'],'<circle cx="9" cy="14" r="5.5"/><circle cx="9" cy="14" r="1.5"/><path d="M9 8.5h12v4h-6.7M12 5.5V3M8 5.5L7 3.5"/>'],
 news:[news,['New','নতুন'],'<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/>']};
 const page=()=>{const p=location.hash.slice(1);return Object.hasOwn(PAGES,p)?p:'home'};
 function render(top){
  reset();useFresh();document.documentElement.lang=L?'bn':'en';
- $('#brand').textContent='Rule11';
+ $('#brand').textContent=t(['Offside','অফসাইড']);
  $('#lang-en').setAttribute('aria-pressed',!L);$('#lang-bn').setAttribute('aria-pressed',!!L);
  $('#foot').innerHTML=`<p>${t(['A plain-language guide with original drawings, based on the Laws of the Game 2026/27. It is not an official publication. In a match, the official text and the referee decide.','ফুটবলের আইন ২০২৬/২৭ অবলম্বনে সহজ ভাষার গাইড, ছবিগুলো নিজস্ব। এটি অফিসিয়াল প্রকাশনা নয়। ম্যাচে অফিসিয়াল নিয়ম ও রেফারির সিদ্ধান্তই চলবে।'])}</p><p><a href="https://www.theifab.com/documents">${t(['Official rule books, this season and past years (IFAB)','অফিসিয়াল নিয়মের বই, এই মৌসুম ও আগের বছরগুলো (IFAB)'])}</a></p>`;
  $('#nav').setAttribute('aria-label',t(['Main menu','মূল মেনু']));
