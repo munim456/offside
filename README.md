@@ -40,6 +40,6 @@ The running, kicking, walking and standing movements come from the Carnegie Mell
 
 ## Data
 
-The app reads its content from Supabase, and saves each visitor's quiz answers, language and game rooms there. Visitors need no account and can only see their own data. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later.
+The app reads its content from Supabase, and saves each visitor's quiz answers, language and game rooms there. Visitors need no account and can only see their own data. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later. The `login_history` table notes each sign up and login. Only the project owner can read it, in the Supabase dashboard.
 
 The key in `app.js` is Supabase's publishable key, which is meant to be public. Never add a secret or `service_role` key to this repository.
