@@ -161,7 +161,9 @@ let IDX=buildIndex();
 function search(){
  const w=strip($('#find').value).split(' ').filter(Boolean),h=$('#hits');h.hidden=!w.length;if(!w.length)return;
  const r=IDX.map(e=>({e,s:w.every(x=>e.h.includes(x))?2:w.every(x=>(e.h+' '+e.b).includes(x))?1:0})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,6);
- h.innerHTML=r.length?r.map(({e})=>`<button ${e.a}>${t(e.o.t)}<small>${t(e.o.f[0]).slice(0,90)}…</small></button>`).join(''):`<p>${t(['No rule matches that. Try one word, such as "corner" or "card".','মিলছে না। একটি শব্দ লিখে দেখুন, যেমন "কর্নার" বা "কার্ড"।'])}</p>`}
+ h.innerHTML=r.length?r.map(({e})=>`<button ${e.a}>${t(e.o.t)}<small>${t(e.o.f[0]).slice(0,90)}…</small></button>`).join(''):`<p>${t(['No rule matches that. Try one word, such as "corner" or "card".','মিলছে না। একটি শব্দ লিখে দেখুন, যেমন "কর্নার" বা "কার্ড"।'])}</p>`;
+ /* on a phone the keyboard and the menu cover the lower half, so the search box moves to the top */
+ const y=$('.search').getBoundingClientRect().top-$('.top').offsetHeight-22;if(innerWidth<900&&y>4)scrollBy({top:y,behavior:Art.calm()?'auto':'smooth'})}
 function panel(label,title,body,top=''){
  const d=$('#dlg');
  d.innerHTML=`<div class="sheet"><div class="bar"><span>${label}</span><button class="btn line" id="shut">${t(['Close','বন্ধ করুন'])}</button></div>${top}<h2 id="dlg-t">${title}</h2>${body}</div>`;live(d);
@@ -483,12 +485,15 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;installCard(
 addEventListener('appinstalled',()=>{ask=null;installCard()});
 addEventListener('offline',()=>toast(['You are offline. The rules, quiz and game still work.','আপনি অফলাইনে আছেন। নিয়ম, কুইজ ও খেলা চলবে।']));
 if('serviceWorker'in navigator){
- const sw=navigator.serviceWorker;let had=!!sw.controller;
+ const sw=navigator.serviceWorker;let had=!!sw.controller,used=false;
+ for(const n of['pointerdown','keydown'])addEventListener(n,()=>used=true,{once:true,capture:true});
  sw.addEventListener('controllerchange',()=>{if(had)location.reload();had=true});
  sw.register('sw.js').then(r=>{
-  const offer=()=>{if(r.waiting&&sw.controller)toast(['A new version is ready.','নতুন সংস্করণ এসেছে।'],['Update','আপডেট'],()=>r.waiting?.postMessage('update'))};
+  /* nobody has touched the app yet, or it is out of sight on a page with nothing to lose: change over at once. Otherwise ask */
+  const update=()=>r.waiting?.postMessage('update'),safe=()=>['home','rules','offside','law','news'].includes(page())&&!$('#dlg').open;
+  const offer=()=>{if(!r.waiting||!sw.controller)return;if(!used||document.visibilityState==='hidden'&&safe())return update();toast(['A new version is ready.','নতুন সংস্করণ এসেছে।'],['Update','আপডেট'],update)};
   offer();r.addEventListener('updatefound',()=>{const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed')offer()})});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{});else if(safe()&&sw.controller)update()})
  }).catch(e=>console.warn('Offline mode is not available:',e.message))}
 render();
 /* New content shows at once on an untouched list page, otherwise at the next page change. */

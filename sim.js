@@ -9,7 +9,8 @@ const ANGLES=[['tv',['TV view','টিভি ভিউ']],['top',['From above','
 let lib=null;
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>no(Error(src));document.head.append(s)});
 const load=()=>lib??=Promise.all([add('vendor/three-0.188.0.js'),add('art/men-data.js')]).catch(e=>{lib=null;throw e});
-const able=()=>{try{const c=document.createElement('canvas');return!!c.getContext('webgl2')}catch{return false}};
+/* asked once: phones allow only a few 3D pictures at a time, and every question would use one up */
+let can;const able=()=>can??=(()=>{try{const g=document.createElement('canvas').getContext('webgl2');g?.getExtension('WEBGL_lose_context')?.loseContext();return!!g}catch{return false}})();
 /* ---------- body positions: thigh, shin and arm angles in degrees ---------- */
 const STAND={clip:'idle',t:0};
 const P={stand:STAND,
@@ -153,7 +154,7 @@ function build(cv){
    men.finish();
    mg.setDrawRange(0,mn);mg.attributes.position.needsUpdate=mg.attributes.color.needsUpdate=true;
    const s=focus[2];sun.position.set(focus[0]+SUN.x*60,focus[1]+SUN.y*60,SUN.z*60);sun.target.position.set(focus[0],focus[1],0);const c=sun.shadow.camera;if(c.right!==s){c.left=c.bottom=-s;c.right=c.top=s;c.near=5;c.far=130;c.updateProjectionMatrix()}
-   const now=performance.now(),gap=now-seen;seen=now;if(gap<250){pace=pace*.94+gap*.06;if(++counted>50&&pace>27&&sharp>.5){sharp*=.8;counted=0;pace=16;sizeW=0}}
+   const now=performance.now(),gap=now-seen;seen=now;if(gap<250){pace=pace*.94+gap*.06;if(++counted>50&&pace>38&&sharp>.5){sharp*=.8;counted=0;pace=16;sizeW=0}}
    const d=Math.min(2,devicePixelRatio||1)*sharp;if(sizeW!==w||sizeH!==h){sizeW=w;sizeH=h;R.setPixelRatio(d);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
    R.render(S,cam)}};
  return api}
@@ -259,7 +260,12 @@ function fit(s,shape,side,step){
  return s._fit[key]=[to.map((v,i)=>v+back[i]*d),to]}
 /* ---------- one stadium for the whole app: it moves to whichever page needs it ---------- */
 let made=null;
-async function get(){await load();return made??=open(Object.assign(document.createElement('canvas'),{className:'gl'}))}
+async function get(){
+ await load();if(made)return made;
+ const cv=Object.assign(document.createElement('canvas'),{className:'gl'}),sim=made=open(cv);
+ /* a phone that is short of memory takes the 3D picture away. This one is given up, and the next get() builds a new one */
+ cv.addEventListener('webglcontextlost',()=>{if(made===sim)made=null;sim.lost=true;cv.remove();sim.onlost?.()});
+ return sim}
 function open(cv){
  const E=build(cv),{T,D}=E;let now=null,last=null,grow=1,angle='tv',lastT=0;const look={yaw:0,pitch:0};
  const v=new T.Vector3,put=p=>{v.set(...p).project(E.cam);return v.z>1||v.z<-1?null:[(v.x+1)/2,(1-v.y)/2]};

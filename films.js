@@ -288,10 +288,10 @@ function pitch(c,w,h,s,u,prev){
 /* The flat film starts at once. When the 3D stadium is ready it takes over, and the camera buttons wake up. */
 function open(root,key,t,num){
  T=t;N=num;const S=FILMS[key],cv=root.querySelector('.note'),steps=[...root.querySelectorAll('[data-step]')],btn=root.querySelector('.again'),eyes=[...root.querySelectorAll('[data-angle]')];
- let i=0,u=0,last=0,going=!calm(),from=null,sim=null;const len=s=>s.d||LEN,deep=()=>!!sim&&(!S[i].o||!!S[i].m);
+ let i=0,u=0,last=0,going=!calm(),from=null,sim=null;const len=s=>s.d||LEN,deep=()=>!!sim&&!sim.lost&&(!S[i].o||!!S[i].m);
  const show=()=>{steps.forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'));btn.dataset.on=going?'1':'';btn.setAttribute('aria-label',going?t(['Pause','থামান']):t(['Play','চালান']));
   root.querySelector('.cap').textContent=T(S[i].c);
-  root.classList.toggle('flat',!deep());root.classList.toggle('near',!!sim&&!deep());eyes.forEach(b=>{b.disabled=!deep();b.setAttribute('aria-pressed',!!sim&&sim.angle===b.dataset.angle)})};
+  root.classList.toggle('flat',!deep());root.classList.toggle('near',!!sim&&!sim.lost&&!deep());eyes.forEach(b=>{b.disabled=!deep();b.setAttribute('aria-pressed',!!sim&&sim.angle===b.dataset.angle)})};
  const st=Art.stage(cv,'scene',(F,now)=>{
   const dt=clamp(now-last,0,.06);last=now;if(going)u+=dt;
   if(u>=len(S[i])){if(i<S.length-1){from=S[i];i++;u=0;show()}else{u=len(S[i])-.001;going=false;show()}}
@@ -306,9 +306,12 @@ function open(root,key,t,num){
  eyes.forEach(b=>b.onclick=()=>{sim.angle=b.dataset.angle;show();poke()});
  /* a tap pauses, a drag looks around */
  let hold=null;cv.onpointerdown=e=>{hold=[e.clientX,e.clientY,0];cv.setPointerCapture(e.pointerId)};
- cv.onpointermove=e=>{if(!hold)return;const dx=e.clientX-hold[0],dy=e.clientY-hold[1];hold[2]+=Math.abs(dx)+Math.abs(dy);hold[0]=e.clientX;hold[1]=e.clientY;if(sim&&hold[2]>6){const r=cv.clientWidth;sim.look.yaw-=dx/r*2.4;sim.look.pitch+=dy/r*1.6;poke()}};
+ cv.onpointermove=e=>{if(!hold)return;const dx=e.clientX-hold[0],dy=e.clientY-hold[1];hold[2]+=Math.abs(dx)+Math.abs(dy);hold[0]=e.clientX;hold[1]=e.clientY;if(deep()&&hold[2]>6){const r=cv.clientWidth;sim.look.yaw-=dx/r*2.4;sim.look.pitch+=dy/r*1.6;poke()}};
  cv.onpointerup=()=>{if(hold&&hold[2]<=6)flip();hold=null};cv.onpointercancel=()=>hold=null;
- if(Sim.able())Sim.get().then(x=>{if(!cv.isConnected)return;sim=x;sim.jump();sim.angle=sim.angle||'tv';cv.before(sim.cv);show();poke()},()=>{});
+ /* if the phone takes the 3D picture away, the flat film goes on and the stadium is built again, at most three times */
+ let tries=0;const enter=angle=>{tries++;Sim.get().then(x=>{if(!cv.isConnected)return;sim=x;sim.jump();sim.angle=angle||sim.angle||'tv';sim.onlost=lost;cv.before(sim.cv);show();poke()}).catch(e=>console.warn('No 3D picture:',e.message))};
+ const lost=()=>{if(!cv.isConnected)return;show();poke();if(tries>3)return;const a=sim.angle,back=()=>{if(document.visibilityState!=='visible')return;document.removeEventListener('visibilitychange',back);setTimeout(()=>cv.isConnected&&enter(a),700)};document.addEventListener('visibilitychange',back);back()};
+ if(Sim.able())enter();
  /* the film waits while it is off the screen */
  if(typeof IntersectionObserver!=='undefined'){const io=new IntersectionObserver(([e])=>{if(!cv.isConnected)return io.disconnect();st.on=e.isIntersecting;if(st.on)st.kick()},{threshold:.2});io.observe(cv)}
  show();return root._film={go,get sim(){return sim},still(j,at,a){from=null;i=j;u=at;going=false;if(a&&sim){sim.angle=a;sim.jump()}show();settle=2;st.kick()}}}
