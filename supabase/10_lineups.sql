@@ -14,6 +14,8 @@
 -- Rows this adds to public.score_extras:
 --   line-*: the two lineups of one match, by football-data.org match number
 --   info-*: what happened in the match, and its statistics
+-- It also keeps the row 'clock' in public.score_board: the match minute, by match number. football-data.org gives no minute on the free plan.
+--   n: the minute, d: the part of the match, at: when that was true. The app counts on from there.
 
 -- Highlightly's number for each league and team. A team that is missing is learned from its first match against a known one.
 create table scores.leagues (c text primary key, hl bigint not null);
@@ -51,7 +53,8 @@ create table scores.games (
   done boolean not null default false, -- the final numbers are in
   tries int not null default 0,   -- lineup answers without a lineup
   fails int not null default 0,   -- answers after full time without the final numbers
-  wait_until timestamptz not null default '-infinity'
+  wait_until timestamptz not null default '-infinity',
+  clock jsonb                     -- {n, d, at}, see above
 );
 -- One row for each request, kept for two days. left_after is how many the plan still allowed.
 create table scores.sent (
@@ -114,10 +117,10 @@ begin
 end $$;
 
 -- Runs once a minute.
-create function scores.tick_more() returns void
+create or replace function scores.tick_more() returns void
 language plpgsql set search_path = '' as $$
 declare
-  j record; body jsonb; need int; spare int; minutes numeric; pace interval; sent_now int := 0;
+  j record; body jsonb; raw jsonb; need int; spare int; minutes numeric; pace interval; sent_now int := 0;
   playing constant text[] := array['IN_PLAY', 'PAUSED', 'EXTRA_TIME', 'PENALTY_SHOOTOUT'];
   over constant text[] := array['FINISHED', 'AWARDED'];
   off constant text[] := array['POSTPONED', 'CANCELLED', 'SUSPENDED'];
@@ -129,7 +132,7 @@ begin
       if j.status_code is distinct from 200 then
         raise exception 'Answer %: %', coalesce(j.status_code::text, 'none'), left(coalesce(j.error_msg, j.content), 200);
       end if;
-      body := j.content::jsonb;
+      raw := j.content::jsonb; body := raw;
       if j.kind = 'list' then
         -- a team plays once a day in a league, so one known team is enough to find the match
         with found as (
@@ -142,6 +145,8 @@ begin
             and coalesce(ta.hl, (m->'awayTeam'->>'id')::bigint) = (m->'awayTeam'->>'id')::bigint),
         learned as (insert into scores.teams select h, hh from found where h is not null union select a, ha from found where a is not null on conflict do nothing)
         update scores.games g set hl = f.hl from found f where f.id = g.id;
+        update scores.games g set clock = jsonb_build_object('n', m->'state'->'clock', 'd', m->'state'->'description', 'at', j.created)
+          from jsonb_array_elements(raw->'data') m where (m->>'id')::bigint = g.hl and jsonb_typeof(m->'state'->'clock') = 'number';
       elsif j.kind = 'line' then
         body := scores.trim_line(body);
         if body is null then
@@ -156,6 +161,9 @@ begin
         if body is null then raise exception 'The answer had no match in it'; end if;
         insert into public.score_extras(key, data, checked_at) select 'info-' || j.id, body, j.created where exists (select 1 from scores.games where id = j.id)
           on conflict (key) do update set data = excluded.data, checked_at = excluded.checked_at;
+        raw := case jsonb_typeof(raw) when 'array' then raw->0 else raw end;
+        update scores.games set clock = jsonb_build_object('n', raw->'state'->'clock', 'd', raw->'state'->'description', 'at', j.created)
+          where id = j.id and jsonb_typeof(raw->'state'->'clock') = 'number';
         update scores.games set info_at = j.created, done = (body->>'over')::boolean is true and s = any(over),
           fails = fails + case when s = any(over) and (body->>'over')::boolean is not true then 1 else 0 end,
           wait_until = case when s = any(over) and (body->>'over')::boolean is not true then now() + interval '10 minutes' else '-infinity' end where id = j.id;
@@ -179,6 +187,9 @@ begin
       hl = case when (scores.games.at at time zone 'utc')::date = (excluded.at at time zone 'utc')::date then scores.games.hl end;
   delete from scores.games g where not exists (select 1 from jsonb_array_elements(body) m where (m->>'id')::bigint = g.id);
   delete from public.score_extras e where (e.key like 'line-%' or e.key like 'info-%') and not exists (select 1 from scores.games g where g.id::text = substr(e.key, 6));
+  insert into public.score_board(key, data)
+    select 'clock', coalesce(jsonb_object_agg(id, clock) filter (where clock is not null and s = any(playing)), '{}') from scores.games
+    on conflict (key) do update set data = excluded.data, checked_at = now() where public.score_board.data is distinct from excluded.data;
   delete from scores.days where day < current_date - 10;
 
   -- 3. What is left today, after keeping enough for every match in the next 24 hours.
@@ -212,6 +223,12 @@ begin
       union all
       select 4, 'info', id, hl, c, null, coalesce(info_at, at) from scores.games
         where hl is not null and wait_until < now() and s = any(playing) and spare > need and coalesce(info_at, at) < now() - pace + interval '10 seconds'
+      union all
+      -- one answer has the minute of every match in the league: ask once the second half has begun
+      select distinct on (g.c) 4, 'list', null, null, g.c, (g.at at time zone 'utc')::date, '-infinity'::timestamptz from scores.games g
+        where g.hl is not null and g.s = any(playing) and spare > need and g.at between now() - interval '100 minutes' and now() - interval '63 minutes'
+          and (g.clock is null or g.clock->>'d' is distinct from 'Second half')
+          and not exists (select 1 from scores.sent q where q.kind = 'list' and q.c = g.c and q.at > now() - interval '6 minutes')
     ) w
     where (w.first < 5 or spare > need + 10)
       and not exists (select 1 from scores.sent q where q.open and q.kind = w.kind and q.id is not distinct from w.id and q.c = w.c)

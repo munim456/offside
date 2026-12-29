@@ -24,13 +24,29 @@ const matches=()=>(board?.matches.data||[]).filter(m=>LEAGUE[m.c]);
 const days=()=>[...new Set(matches().map(m=>dayOf(m.at)))].sort();
 const old=()=>now()-Date.parse(board.matches.checked_at)>OLD;
 const team=v=>v?esc(v):t(['To be decided','ঠিক হয়নি']);
+/* The minute counts on from the last one we were given. Without one it is worked out from the kick-off time, and says "about".
+   Old scores get no minute, because the match may be over. */
+function minute(m){
+ const say=(n,rough)=>{const v=num(n)+'’';return rough?t(['About ','প্রায় '])+v:v};
+ if(Number.isFinite(m.min))return say(m.min);
+ if(old())return t(SAY.IN_PLAY);
+ const c=board.clock?.data[m.id],since=(now()-Date.parse(c?.at))/6e4;
+ if(since>=0&&since<60){
+  const n=c.n+Math.floor(since);
+  if(c.d==='Second half')return say(n>90?'90+':Math.max(n,46));
+  if(c.d==='First half'&&n<=45)return say(Math.max(n,1));
+  if(c.d==='Half time'&&since<10)return t(SAY.PAUSED);
+  if(/^Finished/.test(c.d))return say('90+')}
+ /* half-time and the added time before it take about 18 minutes */
+ const e=Math.floor((now()-Date.parse(m.at))/6e4);
+ return e<1?t(SAY.IN_PLAY):e<=45?say(e,1):e<64?say('45+'):e-18>90?say('90+'):say(e-18,1)}
 /* the two teams with the score, or the kick-off time, between them */
 const scored=m=>Number.isFinite(m.hg)&&Number.isFinite(m.ag)&&(ON.includes(m.s)||['FINISHED','AWARDED','SUSPENDED'].includes(m.s));
 function face(m){
  const score=scored(m);
  const mid=score?`${num(m.hg)}<i>-</i>${num(m.ag)}`:m.s==='TIMED'?clock(m.at):'<i>-</i>';
  let say=SAY[m.s]?t(SAY[m.s]):m.s==='SCHEDULED'?t(['Time not confirmed','সময় ঠিক হয়নি']):'';
- if(m.s==='IN_PLAY'&&Number.isFinite(m.min))say+=' '+num(m.min)+'’';
+ if(m.s==='IN_PLAY')say=minute(m);
  if(Number.isFinite(m.hp)&&Number.isFinite(m.ap)&&m.s==='FINISHED')say=t(['Penalties','টাইব্রেকার'])+' '+num(m.hp)+'-'+num(m.ap);
  return`<span>${team(m.h)}</span><b${score?'':' class="at"'}>${mid}</b><span>${team(m.a)}</span>${say?`<small>${say}</small>`:''}`}
 function row(m){
