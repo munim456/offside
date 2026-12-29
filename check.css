@@ -21,3 +21,5 @@
 .vc .call{min-height:0}.vc .near{display:grid;gap:10px}.vc .key{margin:0}
 @media(max-width:899px),(max-height:500px){.vc.wide>.vc{display:contents}.vc .rep{order:2}.vc .fix{order:1}}
 .ai .btn.go{margin-top:16px;text-decoration:none}@media(max-width:819px){.ai a.clip{display:none}}
+.vc .link{display:grid;gap:8px}.vc .link label{font-weight:700}.vc .link>div{display:flex;gap:8px}.vc .link input{flex:1;height:52px;border:0;border-radius:14px;padding:0 14px;background:var(--ink);color:var(--on);font-size:17px}.vc .link .btn{flex:none}
+.vc .shotsteps{list-style:none;margin:0;padding:0;display:grid;gap:12px}.vc .shotsteps li{display:flex;gap:12px;align-items:start}.vc .shotsteps b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--on)}.vc .shotsteps span{padding-top:2px}.vc a.btn{text-decoration:none}

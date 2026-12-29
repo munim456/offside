@@ -24,7 +24,7 @@ Offside is for new fans and players who want to understand the game without read
 |---|---|
 | **All the rules** | The 17 Laws and video review (VAR), each with a short 3D film and easy words. On phones without 3D, the films play as flat drawings. |
 | **The offside rule** | Watch it from six cameras, then drag the players yourself to see who is offside. |
-| **Offside video check** | Give a clip or a photo. AI on your own device finds the players, draws the offside line and writes a report. |
+| **Offside video check** | Give a clip, a photo or a direct video link. AI on your own device finds the players, draws the offside line and writes a report. |
 | **What just happened?** | Pick what you saw in a match, such as a cancelled goal or a red card, and find out why. |
 | **You are the referee** | Watch a play and make the call. There are 7 easy, 10 medium and 15 hard questions. |
 | **Win all seven** | Draw past World Cup squads from 1970 to 2026, pick your eleven, and try to win seven matches. You can also play a friend with a six-digit room code. |
