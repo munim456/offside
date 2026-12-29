@@ -9,7 +9,7 @@
  "scope": "./",
  "display": "standalone",
  "background_color": "#4a0819",
- "theme_color": "#360410",
+ "theme_color": "#4a0819",
  "categories": [
   "sports",
   "education"
