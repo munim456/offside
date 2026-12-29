@@ -109,8 +109,8 @@ const MARK={goal:'<svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><circle
 const mark=k=>GOAL.includes(k)?MARK.goal:k==='Yellow Card'?MARK.yellow:k==='Red Card'?MARK.red:k==='Substitution'?MARK.sub:k.startsWith('VAR')?MARK.var:'<i class="mk"></i>';
 const least=v=>num(esc(v))+'’';
 const src2=`<p class="src"><a href="https://highlightly.net/">Lineups, events and stats: Highlightly</a></p>`;
-/* these come less often than the score, so say when */
-const upd=(m,k)=>ON.includes(m.s)&&extraAt[k]?`<p class="when">${t(['Updated at ','হালনাগাদ: '])}${clock(extraAt[k])}${t(['. This comes a few minutes after the score.','। এটি স্কোরের কয়েক মিনিট পরে আসে।'])}</p>`:'';
+/* these come from another source and less often than the score, so say when */
+const upd=(m,k)=>ON.includes(m.s)&&extraAt[k]?`<p class="when">${t(['Updated at ','হালনাগাদ: '])}${clock(extraAt[k])}${t(['. This can differ from the score for a few minutes.','। কয়েক মিনিট স্কোরের সঙ্গে না-ও মিলতে পারে।'])}</p>`:'';
 function events(m){
  const l=extra['info-'+m.id]?.ev;if(!l?.length)return'';
  return`<h2>${t(['What happened','যা যা হয়েছে'])}</h2>${upd(m,'info-'+m.id)}<ol class="evs">${l.map(e=>{
@@ -134,7 +134,7 @@ function side(s,name,d){
  ${s.b?.length?`<h3>${t(['Bench','বেঞ্চ'])}</h3><ul class="bench">${[...s.b].sort((a,b)=>!!d[b.i]?.on-!!d[a.i]?.on).map(p=>`<li><b>${Number.isFinite(p.n)?num(p.n):''}</b><span>${esc(p.p)}</span><em>${did(d[p.i])}${d[p.i]?.on?`<small class="on2">${t(['On','নামলেন'])} ${least(d[p.i].on)}</small>`:''}</em></li>`).join('')}</ul>`:''}</div>`}
 const STAT=[['Possession',['Possession','বল দখল'],v=>Math.round(v*100)+'%'],['Expected Goals',['Expected goals','সম্ভাব্য গোল'],v=>v.toFixed(2)],['shots',['Shots','শট']],['Shots on target',['Shots on target','লক্ষ্যে শট']],['Total passes',['Passes','পাস']],['acc',['Passes completed','সফল পাস'],v=>Math.round(v*100)+'%'],
  ['Corners',['Corners','কর্নার']],['Offsides',['Offsides','অফসাইড']],['Fouls',['Fouls','ফাউল']],['Tackles',['Tackles','ট্যাকল']],['Goalkeeper saves',['Saves','গোলকিপারের সেভ']],['Yellow cards',['Yellow cards','হলুদ কার্ড']],['Red cards',['Red cards','লাল কার্ড']]];
-const late=m=>extraState==='ok'?none(over(m)?['These are not available for this match.','এই ম্যাচের জন্য এগুলো পাওয়া যায়নি।']:['These are not in yet. They come a little after the score.','এগুলো এখনো আসেনি। স্কোরের কিছু পরে আসে।']):waiting();
+const late=m=>extraState==='ok'?none(over(m)?['These are not available for this match.','এই ম্যাচের জন্য এগুলো পাওয়া যায়নি।']:['These are not in yet. Check again in a few minutes.','এগুলো এখনো আসেনি। কয়েক মিনিট পরে আবার দেখুন।']):waiting();
 const VIEW={
  line(m){
   const l=extra['line-'+m.id];
