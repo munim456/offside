@@ -1,10 +1,91 @@
+<div align="center">
+
+<img src="icon-192.png" width="88" alt="Offside icon: a red and yellow flag on a green pitch">
+
 # Offside
 
-A plain-language guide to football's rules in English and Bangla, for new fans and players. Based on the Laws of the Game 2026/27. It is not an official IFAB publication.
+**Football's rules made simple, in English and বাংলা.**
 
-Live app: https://munim456.github.io/offside/. It installs from the browser on iPhone and Android, and works without internet.
+Watch every rule happen in a 3D stadium, make the referee's call, and build a World Cup team.
 
-## Files
+### [▶ Open the app](https://munim456.github.io/offside/)
+
+[Install it](#install-it) · [What's inside](#whats-inside) · [Run it yourself](#run-it-yourself) · [বাংলা](#বাংলা)
+
+<a href="https://munim456.github.io/offside/"><img src="docs/banner.webp" alt="The Offside home page: a goalkeeper dives for the ball, seen from behind the net"></a>
+
+</div>
+
+Offside is for new fans and players who want to understand the game without reading the full rule book. It follows the Laws of the Game 2026/27, is free to use, and needs no account.
+
+## What's inside
+
+| | |
+|---|---|
+| **All the rules** | The 17 Laws and video review (VAR), each with a short 3D film and easy words. On phones without 3D, the films play as flat drawings. |
+| **The offside rule** | Watch it from six cameras, then drag the players yourself to see who is offside. |
+| **What just happened?** | Pick what you saw in a match, such as a cancelled goal or a red card, and find out why. |
+| **You are the referee** | Watch a play and make the call. There are 7 easy, 10 medium and 15 hard questions. |
+| **Win all seven** | Draw past World Cup squads from 1970 to 2026, pick your eleven, and try to win seven matches. You can also play a friend with a six-digit room code. |
+| **New this season** | The 2026/27 rule changes in short. |
+
+<table>
+<tr>
+<td align="center"><img src="docs/offside.webp" alt="The offside rule shown in a 3D stadium, with six camera buttons"><br><b>Offside in 3D</b></td>
+<td align="center"><img src="docs/rules.webp" alt="The list of rules, each with a picture"><br><b>All the rules</b></td>
+<td align="center"><img src="docs/quiz.webp" alt="The referee quiz with easy, medium and hard levels"><br><b>Referee quiz</b></td>
+<td align="center"><img src="docs/game.webp" alt="The Win all seven game, with an empty 4-3-3 team on the pitch"><br><b>Win all seven</b></td>
+<td align="center"><img src="docs/home-bangla.webp" alt="The home page in Bangla"><br><b>In Bangla</b></td>
+</tr>
+</table>
+
+## Install it
+
+- **iPhone or iPad:** open [the app](https://munim456.github.io/offside/) in Safari, tap Share, then **Add to Home Screen**.
+- **Android:** open [the app](https://munim456.github.io/offside/) in Chrome, then choose **Install app** or **Add to Home screen** in the menu. There is also an [APK to download](https://github.com/munim456/offside/releases/latest) for Android 7.0 or later.
+- **Computer:** just open the link in your browser.
+
+After the first visit, the rules, quiz and solo game work without internet. Logging in and playing a friend need a connection.
+
+## বাংলা
+
+অফসাইড ফুটবলের নিয়ম সহজ ভাষায় বোঝায়, বাংলা ও ইংরেজিতে। ৩ডি স্টেডিয়ামে প্রতিটি নিয়ম দেখুন, রেফারি হয়ে সিদ্ধান্ত দিন, আর পুরোনো বিশ্বকাপের খেলোয়াড় নিয়ে নিজের দল গড়ুন। কোনো অ্যাকাউন্ট লাগে না।
+
+**[অ্যাপটি খুলুন](https://munim456.github.io/offside/)** এবং ওপরের **বাংলা** বোতামে চাপুন।
+
+## Run it yourself
+
+The app is plain HTML, CSS and JavaScript, with no framework and no build step. [three.js](https://threejs.org) draws the 3D stadium, [Supabase](https://supabase.com) holds the content and accounts, and GitHub Pages hosts it.
+
+```sh
+git clone https://github.com/munim456/offside.git
+cd offside
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. This copy uses the live database, so quiz answers you give are saved there. To use your own Supabase project, run the files in `supabase/` in number order, turn on anonymous sign-ins, and change the address and key in `app.js`, and the address in `index.html`, `privacy.html` and `delete-account.html`.
+
+### Tests
+
+These need [Node.js](https://nodejs.org) and nothing else.
+
+```sh
+node tools/test_game.mjs   # the game's rules and difficulty
+node tools/test_quiz.mjs   # question counts, and that every picture agrees with its answer
+```
+
+### Publishing a change
+
+1. Change the files.
+2. Change `VERSION` in `sw.js`. Without this, phones that already have the app keep the old version. A change to this README or `docs/` doesn't need it.
+3. Push to `main`. GitHub Pages publishes it, and open apps offer an Update button.
+
+Rules and quiz text can be edited in Supabase at any time, with no publishing. Each quiz question has a `level` (easy, medium or hard), and the app shows as many questions as a level has.
+
+<details>
+<summary><b>What each file does</b></summary>
+
+<br>
 
 - `index.html`, `app.css`, `app.js`: the app. There is no build step.
 - `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty. Two people can also play each other in a room with a code (`supabase/05_rooms.sql`): the server picks one random number per match and both phones work out the same match from it, so raise `RULES` in `game.js` whenever the squads, ratings or game rules change, and `DATA` too if the squads or player order change.
@@ -20,27 +101,26 @@ Live app: https://munim456.github.io/offside/. It installs from the browser on i
 - `privacy.html`: the privacy page.
 - `supabase/`: run the files in number order to create the tables, security rules and content.
 - `vendor/`, `fonts/`: supabase-js (MIT), three.js (MIT) and Anek Bangla (SIL Open Font License), served from here so nothing depends on another site.
+- `docs/`: the pictures in this README.
 
-## Publishing a change
+</details>
 
-1. Change the files.
-2. Change `VERSION` in `sw.js`. Without this, phones that already have the app keep the old version.
-3. Push to `main`. GitHub Pages publishes it, and open apps offer an Update button.
-
-Rules and quiz text can be edited in Supabase at any time, with no publishing. Each quiz question has a `level` (easy, medium or hard), and the app shows as many questions as a level has. `node tools/test_quiz.mjs` checks the copy inside the app: 7, 10 and 15 questions, and that every picture agrees with its answer.
-
-## Human models and movement
-
-The bodies, skins, hair and clothes in `art/men-data.js`, `art/man-*.webp`, `art/cloth.webp` and `art/crowd.webp`, and in the Home film, are made from the [MakeHuman](http://www.makehumancommunity.org) base mesh and assets, which their owners released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). We changed the clothes into a football kit. They are not modelled on any real player.
-
-The running, kicking, walking and standing movements come from the Carnegie Mellon University motion capture database, which is free to use, also in commercial products. The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217. We used the BVH conversion by Bruce Hahne, and we changed the movements to fit our models.
-
-## Squad data license
-
-`squads.json` covers 1970 to 2022 from the [Fjelstul World Cup Database](https://www.github.com/jfjelstul/worldcup), © 2023 Joshua C. Fjelstul, Ph.D., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode), and 2026 from the [FIFA World Cup 2026 Dataset](https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset) and [openfootball](https://github.com/openfootball/worldcup.json), both CC0. The build checks that the two 2026 sources agree on every score and starting eleven. The ratings also use career awards: the Ballon d'Or rankings from [ballon-d-ata](https://github.com/SpoicyCurri/ballon-d-ata) (MIT) and the South American Footballer of the Year (`tools/south_america.csv`), both from Wikipedia, CC BY-SA 4.0. `squads.json` is shared under CC BY-SA 4.0. Changes: men's squads from 1970 only, players who appeared in a match only, with our own ratings added.
-
-## Data
+## Privacy and data
 
 The app reads its content from Supabase, and saves each visitor's quiz answers, language and game rooms there. Visitors need no account and can only see their own data. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later. The `login_history` table notes each sign up and login. Only the project owner can read it, in the Supabase dashboard.
 
 The key in `app.js` is Supabase's publishable key, which is meant to be public. Never add a secret or `service_role` key to this repository.
+
+Read the [privacy page](https://munim456.github.io/offside/privacy.html), or see [how to delete your account](https://munim456.github.io/offside/delete-account.html).
+
+## Credits and licenses
+
+This is not an official IFAB publication. In a match, the [official Laws of the Game](https://www.theifab.com/laws/latest/) and the referee decide.
+
+**Libraries and font.** three.js and supabase-js (MIT), and Anek Bangla ([SIL Open Font License](fonts/OFL.txt)).
+
+**Human models and movement.** The bodies, skins, hair and clothes in `art/men-data.js`, `art/man-*.webp`, `art/cloth.webp` and `art/crowd.webp`, and in the Home film, are made from the [MakeHuman](http://www.makehumancommunity.org) base mesh and assets, which their owners released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). We changed the clothes into a football kit. They are not modelled on any real player.
+
+The running, kicking, walking and standing movements come from the Carnegie Mellon University motion capture database, which is free to use, also in commercial products. The data used in this project was obtained from [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). The database was created with funding from NSF EIA-0196217. We used the BVH conversion by Bruce Hahne, and we changed the movements to fit our models.
+
+**World Cup squads.** `squads.json` covers 1970 to 2022 from the [Fjelstul World Cup Database](https://www.github.com/jfjelstul/worldcup), © 2023 Joshua C. Fjelstul, Ph.D., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode), and 2026 from the [FIFA World Cup 2026 Dataset](https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset) and [openfootball](https://github.com/openfootball/worldcup.json), both CC0. The build checks that the two 2026 sources agree on every score and starting eleven. The ratings also use career awards: the Ballon d'Or rankings from [ballon-d-ata](https://github.com/SpoicyCurri/ballon-d-ata) (MIT) and the South American Footballer of the Year (`tools/south_america.csv`), both from Wikipedia, CC BY-SA 4.0. `squads.json` is shared under CC BY-SA 4.0. Changes: men's squads from 1970 only, players who appeared in a match only, with our own ratings added.
