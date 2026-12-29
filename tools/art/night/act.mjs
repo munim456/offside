@@ -21,12 +21,15 @@ function keeper(t){const a=t-KT-.10;let p=Men.pose(ready,1+t);if(a<0)return{p:Me
 const runner=(clip,x,y,turn,speed,t,phase=0,over,k=1,look=0)=>{const m=mv[clip],v=m.step/(m.n/30)*SIZE;let p=Men.pose({clip,t:phase+t*speed/v});if(over){p=arms(p,Men.pose(over,1+t),k);for(const n of['neck','head'])p.q[I[n]]=[0,0,0,1]}p.h=[0,0,p.h[2]];const d=speed*t;return{p:look?Men.lookAt(p,look,0):p,at:[x-Math.sin(turn)*d,y+Math.cos(turn)*d],turn}};
 const stand=(o,x,y,turn,t,look=0)=>{const p=Men.pose(o,t);p.h=[0,0,p.h[2]];return{p:look?Men.lookAt(p,look,0):p,at:[x,y],turn}};
 const markers=t=>[['defender','a',runner('jog',-3.4,-15.9,-.2,3.1,t,.2,null,1,-.4)],['defender2','b',runner('jog',4.6,-11.6,.5,1.6,t,.5,null,1,.5)],['mate','a',runner('run',-7.2,-17,-.12,4.2,t,.1,null,1,-.5)]];
+/* the scorer runs with a fist up. Team-mates start behind him, run faster and end at his side; film.py then puts their arms round him */
+const V=3.9,scorer=t=>runner('run',.5,-9.4,PI-.06,V,t,.1,fist,1);
+const joins=(t,clip,from,to,when,phase,over)=>{const s=scorer(t),k=sm(t/when),dx=mix(from[0],to[0],k),dy=mix(from[1],to[1],k),d=V*t+from[1]-dy,m=mv[clip],v=m.step/(m.n/30)*SIZE;let p=Men.pose({clip,t:phase+d/v});if(over)p=arms(p,Men.pose(over,1+t),1);p.h=[0,0,p.h[2]];return{p,at:[s.at[0]+dx,s.at[1]+dy],turn:PI-Math.sign(from[0])*.22*(1-k)}};
 /* ---------- the four shots: match time at each frame, and the people ---------- */
 const S={
  run:{n:46,t:i=>-.62+i/FPS*.98,who:t=>[['striker','c',striker(t)],['keeper','b',keeper(t)],...markers(t)]},
  hit:{n:50,t:i=>KT-.115+i/FPS*.17,who:t=>[['striker','c',striker(t)],['keeper','b',keeper(t)],...markers(t)]},
  net:{n:46,t:i=>KT+.34+i/FPS*.42,who:t=>[['keeper','b',keeper(t)],['striker','c',striker(t)],...markers(t)]},
- joy:{n:62,t:i=>i/FPS*.8,who:t=>[['striker','c',runner('run',.5,-9.4,PI-.06,4.1,t,.1,wide,1)],['mate','a',runner('sprint',-1.9,-6.6,PI-.16,4.5,t,.2,fist,sm(.4+t))],['mate2','b',runner('run',2.7,-5.4,PI+.14,4.5,t,.35,up,1)],['keeper2','b',stand(sad,1.6,-1.2,PI-.5,t)],['defender','a',stand(sad,-5.2,-6.8,-2.4,t)]]}};
+ joy:{n:62,t:i=>i/FPS*.8,who:t=>[['striker','c',scorer(t)],['mate','a',joins(t,'sprint',[-1.35,2.3],[-.56,.10],1.05,.3,null)],['mate2','b',joins(t,'run',[1.9,2.9],[.56,.16],1.35,.55,up)],['mate3','a',joins(t,'run',[-.3,4.6],[-.14,1.05],1.7,.8,up)],['keeper2','b',stand(sad,1.6,-1.2,PI-.5,t)],['defender','a',stand(sad,-5.2,-6.8,-2.4,t)]]}};
 const num=(k,v)=>typeof v==='number'?+v.toFixed(5):v,out={};
 for(const[k,s]of Object.entries(S)){out[k]={t:[],f:[]};for(let i=-1;i<=s.n;i++){const t=s.t(i);out[k].t.push(t);out[k].f.push(s.who(t).map(([n,l,q])=>{const j=Men.J(l),{w,p}=Men.chain(q.p.q,j),hip=[q.p.h[0],q.p.h[1],q.p.h[2]*j[13][2]/Men.J('c')[13][2]];return{n,l,w,p:p.map(v=>v.map((c,a)=>c+hip[a])),at:q.at,turn:q.turn,roll:q.roll||0,z:q.z||0,size:SIZE*1.79/Men.tall(l)}}))}}
 /* ---------- people in the stands: calm and cheering, two moments each ---------- */
