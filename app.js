@@ -133,7 +133,7 @@ const checkCard=()=>`<section class="band ai"><div><h2>${t(['Was it offside? Ask
 function home(){
  const FAR={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&FAR[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
  const wide=matchMedia('(min-width:900px),(min-width:560px) and (max-height:500px)').matches,film='art/hero-'+(wide?'wide':'tall');
- $('#app').innerHTML=`<section class="open"><video muted playsinline loop${Art.calm()?'':' autoplay'} preload="auto" poster="${film}.webp" src="${film}.mp4" aria-hidden="true" tabindex="-1"></video><button class="again hold" aria-label="${t(['Pause the film','ভিডিও থামান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.5v13l11-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button>
+ $('#app').innerHTML=`<section class="open"><video muted playsinline loop${Art.calm()?'':' autoplay'} preload="auto" poster="${film}.webp" src="${film}.mp4" aria-hidden="true" tabindex="-1"></video><button class="again hold" aria-label="${t(['Pause the film','ভিডিও থামান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.5v13l11-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button><button class="again redo" aria-label="${t(['Play the film from the start','ভিডিও শুরু থেকে চালান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg></button>
  <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
  <div class="do"><a class="btn" href="#offside">${t(['Watch offside in 3D','৩ডি-তে অফসাইড দেখুন'])}</a><a class="btn line" href="#referee">${t(['Test yourself','নিজেকে যাচাই করুন'])}</a></div></section>
  <section class="band ask">${finder()}</section>
@@ -149,8 +149,8 @@ function home(){
  ${Account.invite()}
  <section class="band" id="install" hidden></section>`;
  $('#find').addEventListener('input',search);installCard();passing();Scores.start();
- const v=$('.open video'),b=$('.open .again'),show=()=>{b.dataset.on=v.paused?'':'1';b.setAttribute('aria-label',v.paused?t(['Play the film','ভিডিও চালান']):t(['Pause the film','ভিডিও থামান']))};
- v.muted=true;v.onplay=v.onpause=show;b.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();show();
+ const v=$('.open video'),b=$('.open .hold'),show=()=>{b.dataset.on=v.paused?'':'1';b.setAttribute('aria-label',v.paused?t(['Play the film','ভিডিও চালান']):t(['Pause the film','ভিডিও থামান']))};
+ v.muted=true;v.onplay=v.onpause=show;b.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();$('.open .redo').onclick=()=>{v.currentTime=0;v.play().catch(()=>{})};show();
  /* the film rests while it is off the screen */
  let own=false;new IntersectionObserver(([e],io)=>{if(!v.isConnected)return io.disconnect();if(!e.isIntersecting&&!v.paused){own=true;v.pause()}else if(e.isIntersecting&&own){own=false;v.play().catch(()=>{})}},{threshold:.1}).observe(v)}
 /* the ball is passed around the home pitch from one rule to the next */

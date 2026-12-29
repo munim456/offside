@@ -53,7 +53,7 @@ body{padding-bottom:var(--tabs)}
 .open h1{font-size:clamp(33px,9.6vw,44px);line-height:1.02;text-shadow:0 2px 18px #2b0811b3}:lang(bn) .open h1{font-size:clamp(29px,8.2vw,40px);line-height:1.22}
 .open p{margin-top:8px;max-width:32ch;font-size:17px;line-height:1.35;text-shadow:0 1px 10px #2b0811}
 .open .do{display:flex;gap:10px}.open .do .btn{flex:1 1 auto;padding-inline:14px;text-decoration:none}.open .btn.line{background:#2b0811c2;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff40}
-.open .again{top:auto;right:var(--pad);bottom:84px}
+.open .again{top:auto;right:var(--pad);bottom:84px}.open .redo{right:calc(var(--pad) + 48px)}
 .ask{padding-block:14px 4px}.ask .search{margin:0;max-width:none}
 .shots{grid-auto-columns:min(66vw,270px)}.shots a{position:relative;display:block;border-radius:20px;overflow:hidden;color:#fff;text-decoration:none;background:#17743f;box-shadow:0 8px 18px #1c020866;transition:scale .35s var(--spring)}.shots img{display:block;width:100%;height:auto;aspect-ratio:13/10;object-fit:cover;transition:scale .5s var(--glide)}
 .shots a::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(#2b081100,#2b0811e6)}.shots span{position:absolute;z-index:1;left:14px;right:52px;bottom:12px;font-weight:700;font-size:19px;line-height:1.2}.shots svg{position:absolute;z-index:1;right:12px;bottom:10px;width:34px;height:34px;padding:7px;border-radius:50%;background:var(--card);fill:var(--on)}
@@ -125,7 +125,7 @@ dialog::backdrop{background:#1c0208b8;opacity:0;transition:opacity .3s,overlay .
 .screen{position:relative;aspect-ratio:1.18;margin-inline:calc(var(--pad)*-1);overflow:hidden;background:#3a0512;touch-action:pan-y;cursor:grab}.screen:active{cursor:grabbing}
 .screen canvas{position:absolute;inset:0;width:100%;height:100%}.screen .gl{pointer-events:none;animation:arrive3 .5s}@keyframes arrive3{from{opacity:0}}
 .flat .gl{visibility:hidden}
-.screen .again{top:auto;bottom:4px;inset-inline-end:4px}.screen .again:active svg{rotate:none;scale:.9}.again .go{fill:#fff;stroke:none}.again[data-on="1"] .go,.again:not([data-on="1"]) .wait{display:none}
+.screen .again{top:auto;bottom:4px;inset-inline-end:4px}.screen .again:active svg{rotate:none;scale:.9}.again .go{fill:#fff;stroke:none}.again[data-on="1"] .go,.again:not([data-on="1"]) :is(.wait,.stop){display:none}
 .angles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .angles button{min-height:46px;padding:4px 8px;border-radius:14px;background:var(--raise);font-size:15.5px;font-weight:700;line-height:1.15;text-align:center;transition:background .18s,color .18s,scale .35s var(--spring)}
 .angles button:active{scale:.95}.angles [aria-pressed=true]{background:var(--card);color:var(--on)}.angles button:disabled{opacity:.45;cursor:default}
