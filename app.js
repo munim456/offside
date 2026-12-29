@@ -107,7 +107,7 @@ const img=(n,c='',s=420)=>`<img src="art/${n}.webp" width="${s}" height="${s}" a
 const PIC={field:'field',ball:'ballp',players:'players',kit:'kit',referee:'referee',officials:'officials',var:'var',time:'time',kickoff:'kickoff',inout:'inout',goal:'goalp',offside:'offside',fouls:'fouls',freekick:'freekick',penalty:'penalty',throwin:'throwin',goalkick:'goalkick',corner:'corner'};
 const moment=q=>/disallowed/.test(q.k)?'goalp':/sent off/.test(q.k)?'redcard':/onside/.test(q.k)?'officials':/retake/.test(q.k)?'penalty':/eight/.test(q.k)?'keeper':/injury/.test(q.k)?'waiting':PIC[q.r?.[0]]||'referee';
 /* the photo-like picture beside each match moment */
-const seen=q=>/disallowed/.test(q.k)?'goal':/sent off/.test(q.k)?'referee':/onside/.test(q.k)?'officials':/retake/.test(q.k)?'penalty':/eight/.test(q.k)?'goalkick':/injury/.test(q.k)?'kit':q.r?.[0]||'referee';
+const seen=q=>/disallowed/.test(q.k)?'goal':/sent off/.test(q.k)?'redcard':/onside/.test(q.k)?'officials':/retake/.test(q.k)?'penalty':/eight/.test(q.k)?'goalkick':/injury/.test(q.k)?'kit':q.r?.[0]||'referee';
 const shot=(k,lazy=1)=>`<img src="art/see-${k}.webp" width="520" height="400" alt=""${lazy?' loading="lazy"':''} decoding="async" draggable="false">`;
 const TAG={off:['Offside','অফসাইড'],on:['Play on','খেলা চলবে'],goal:['Goal','গোল'],still:['Still in','এখনো ভেতরে'],out:['Out','বাইরে']};
 const tag=(k,o)=>({text:t(TAG[k]),bg:{off:'#e0241c',out:'#e0241c',goal:'#741530'}[k]||'#fff',ink:/off|out|goal/.test(k)?'#fff':'#1d1114',...o});
