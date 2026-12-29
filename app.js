@@ -455,7 +455,7 @@ function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,
 /* ---------- shell ---------- */
 const Seven=SevenWins({$,t,num,panel,toast,img,DB});
 const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),forget:()=>DO.forget()});
-const Scores=OffsideMatches({$,t,num,DB,bn:()=>L});
+const Scores=OffsideMatches({$,t,num,DB,toast,bn:()=>L});
 const Check=OffsideCheck({$,$$,t,num,toast,bn:()=>L});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
@@ -465,13 +465,15 @@ game:[Seven.page,['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5
 news:[news,['New','নতুন']],
 /* opens from the Match scores card on Home */
 matches:[Scores.page],
+/* every match has its own address, such as #match-560716 */
+match:[Scores.match],
 /* opens from Home, the offside page and the New page */
 check:[Check.page],
 /* every rule has its own address, such as #law-corner */
 law:[law],
 /* no icon: these open from the account button, not the menu */
 login:[Account.login],signup:[Account.signup],password:[Account.password],account:[Account.account]};
-const page=()=>{const p=location.hash.slice(1);if(p.startsWith('law-')&&Object.hasOwn(LAW,p.slice(4)))return'law';return p!=='law'&& Object.hasOwn(PAGES,p)?p:'home'};
+const page=()=>{const p=location.hash.slice(1);if(p.startsWith('law-')&&Object.hasOwn(LAW,p.slice(4)))return'law';if(/^match-\d+$/.test(p))return'match';return p!=='law'&&p!=='match'&& Object.hasOwn(PAGES,p)?p:'home'};
 let was='home';
 function render(top){
  reset();useFresh();document.documentElement.lang=L?'bn':'en';
@@ -486,7 +488,7 @@ function render(top){
  if(top){scrollTo(0,0);if(!Art.calm()){const o=Object.keys(PAGES),d=Math.sign(o.indexOf(page())-o.indexOf(was));$('#app').animate({opacity:[0,1],translate:[`${d*26}px 0`,'0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}}
  was=page()}
 /* marks the open page in the menu and slides the gold marker to it */
-const TAB={news:'home',matches:'home',law:'rules',check:'offside'};
+const TAB={news:'home',matches:'home',match:'home',law:'rules',check:'offside'};
 function tabs(){
  const k=TAB[page()]||page();$$('#nav a').forEach(a=>{if(a.dataset.tab===k)a.setAttribute('aria-current',k===page()?'page':'true');else a.removeAttribute('aria-current')});
  const i=$('#nav [aria-current] i'),b=$('#nav b');b.hidden=!i;if(!i)return;
