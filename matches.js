@@ -1,6 +1,7 @@
 /* Matches: scores and league tables. Supabase collects them (supabase/08_scores.sql) and this page only reads that copy.
    The last copy stays on the device, so the page still opens without internet and says how old it is.
-   Each match has its own page, such as #match-560716. What it shows beyond the score comes from supabase/09_match_details.sql. */
+   Each match has its own page, such as #match-560716. What it shows beyond the score comes from supabase/09_match_details.sql,
+   and its lineups, events and statistics from supabase/10_lineups.sql. */
 function OffsideMatches({$,t,num,DB,bn,toast}){
 const KEY='offside-scores',TOP=10,OLD=30*6e4;
 const LEAGUE={PL:['Premier League','প্রিমিয়ার লিগ'],PD:['La Liga','লা লিগা'],SA:['Serie A','সেরি আ'],BL1:['Bundesliga','বুন্দেসলিগা'],FL1:['Ligue 1','লিগ ওয়ান'],CL:['Champions League','চ্যাম্পিয়নস লিগ']};
@@ -90,21 +91,71 @@ function drawToday(){
  e.innerHTML=`<h2>${t(['Match scores','ম্যাচের স্কোর'])}</h2>${list.length?fresh()+`<div class="lg"><ul>${list.map(row).join('')}</ul></div>`:`<p class="lead">${t(['No matches today in the top leagues.','সেরা লিগগুলোতে আজ কোনো ম্যাচ নেই।'])}</p>`}<a class="btn" href="#matches">${t(['See all scores and tables','সব স্কোর ও তালিকা দেখুন'])}</a>`;e.hidden=false;e.onclick=x=>{if(x.target.closest('[data-refresh]'))refresh()};if(back)$(back)?.focus({preventScroll:true})}
 /* ---------- one match ---------- */
 const STAGE={FINAL:['Final','ফাইনাল'],SEMI_FINALS:['Semi-final','সেমিফাইনাল'],QUARTER_FINALS:['Quarter-final','কোয়ার্টার ফাইনাল'],LAST_16:['Round of 16','শেষ ষোলো'],PLAYOFFS:['Play-off','প্লে-অফ']};
-const PART={match:['Match','ম্যাচ'],form:['Form','ফর্ম'],season:['Season','মৌসুম'],meet:['Past meetings','আগের দেখা']};
+const PART={match:['Match','ম্যাচ'],line:['Lineups','একাদশ'],stats:['Stats','পরিসংখ্যান'],form:['Form','ফর্ম'],season:['Season','মৌসুম'],meet:['Past meetings','আগের দেখা']};
 const matchId=()=>+/^#match-(\d+)$/.exec(location.hash)?.[1];
-let part='match',shown=0,extra={},extraState='';
+let part='match',shown=0,extra={},extraAt={},extraState='';
 const none=p=>`<p class="none">${t(p)}</p>`;
 const waiting=()=>none(extraState==='fail'?['This did not load. Check your internet and tap Refresh.','এটি আসেনি। ইন্টারনেট দেখে রিফ্রেশে ট্যাপ করুন।']:extraState==='ok'?['There is nothing to show here yet.','এখানে দেখানোর মতো এখনো কিছু নেই।']:['Getting the details…','বিস্তারিত আনা হচ্ছে…']);
 const date=d=>fmt(d,{day:'numeric',month:'short',year:'numeric'});
 const goals=g=>`${num(g.hg)}-${num(g.ag)}`+(Number.isFinite(g.hp)&&Number.isFinite(g.ap)?` (${num(g.hp)}-${num(g.ap)})`:'');
+/* ---------- events, lineups and statistics ---------- */
+const over=m=>['FINISHED','AWARDED'].includes(m.s),began=m=>ON.includes(m.s)||over(m)||m.s==='SUSPENDED';
+const EVENT={Goal:['Goal','গোল'],'Own Goal':['Own goal','আত্মঘাতী গোল'],Penalty:['Penalty goal','পেনাল্টি গোল'],'Missed Penalty':['Missed penalty','পেনাল্টি মিস'],'Yellow Card':['Yellow card','হলুদ কার্ড'],'Red Card':['Red card','লাল কার্ড'],
+ Substitution:['Substitution','বদলি'],'VAR Goal Confirmed':['VAR: goal stands','ভিএআর: গোল বহাল'],'VAR Goal Cancelled':['VAR: no goal','ভিএআর: গোল বাতিল'],'VAR Goal Cancelled - Offside':['VAR: no goal, offside','ভিএআর: গোল বাতিল, অফসাইড'],
+ 'VAR Penalty':['VAR: penalty given','ভিএআর: পেনাল্টি দেওয়া হয়েছে'],'VAR Penalty Cancelled':['VAR: no penalty','ভিএআর: পেনাল্টি বাতিল']};
+const GOAL=['Goal','Own Goal','Penalty'];
+const MARK={goal:'<svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#fff"/><path d="M10 5.6l4.2 3-1.6 5H7.4l-1.6-5z" fill="#22101a"/></svg>',yellow:'<i class="mk cd"></i>',red:'<i class="mk cd rd"></i>',
+ sub:'<svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 17V4M2.5 7.5L6 4l3.5 3.5" stroke="#5fd08c"/><path d="M14 3v13M10.5 12.5L14 16l3.5-3.5" stroke="#ff8a7d"/></svg>',var:'<i class="mk vr">VAR</i>'};
+const mark=k=>GOAL.includes(k)?MARK.goal:k==='Yellow Card'?MARK.yellow:k==='Red Card'?MARK.red:k==='Substitution'?MARK.sub:k.startsWith('VAR')?MARK.var:'<i class="mk"></i>';
+const least=v=>num(esc(v))+'’';
+const src2=`<p class="src"><a href="https://highlightly.net/">Lineups, events and stats: Highlightly</a></p>`;
+/* these come less often than the score, so say when */
+const upd=(m,k)=>ON.includes(m.s)&&extraAt[k]?`<p class="when">${t(['Updated at ','হালনাগাদ: '])}${clock(extraAt[k])}${t(['. This comes a few minutes after the score.','। এটি স্কোরের কয়েক মিনিট পরে আসে।'])}</p>`:'';
+function events(m){
+ const l=extra['info-'+m.id]?.ev;if(!l?.length)return'';
+ return`<h2>${t(['What happened','যা যা হয়েছে'])}</h2>${upd(m,'info-'+m.id)}<ol class="evs">${l.map(e=>{
+  const say=EVENT[e.k]?t(EVENT[e.k]):esc(e.k),swap=e.k==='Substitution';
+  return`<li class="${e.s==='a'?'aw':'hm'}"><b>${least(e.m)}</b>${mark(e.k)}<span>${swap&&e.o?`${t(['On','নামলেন'])}: ${esc(e.o)}<small>${t(['Off','উঠলেন'])}: ${esc(e.p)}</small>`:`${esc(e.p)||say}<small>${say}${e.o&&e.k==='Goal'?`, ${t(['set up by','সহায়তা'])} ${esc(e.o)}`:''}</small>`}</span></li>`}).join('')}</ol>`}
+/* what each player did, by player number */
+function deeds(id){
+ const d={},at=i=>d[i]??={g:0,own:0,y:0,r:0};
+ for(const e of extra['info-'+id]?.ev||[]){
+  if(!e.i)continue;
+  if(e.k==='Goal'||e.k==='Penalty')at(e.i).g++;else if(e.k==='Own Goal')at(e.i).own++;else if(e.k==='Yellow Card')at(e.i).y++;else if(e.k==='Red Card')at(e.i).r++;
+  else if(e.k==='Substitution'){at(e.i).off=e.m;if(e.oi)at(e.oi).on=e.m}}
+ return d}
+const did=x=>!x?'':[x.g?MARK.goal.repeat(Math.min(x.g,5))+hid(t(EVENT.Goal)+(x.g>1?' '+num(x.g):'')):'',x.own?`<i class="mk og">${t(['OG','আত্মঘাতী'])}</i>`:'',x.r?MARK.red+hid(t(EVENT['Red Card'])):x.y?MARK.yellow+hid(t(EVENT['Yellow Card'])):''].join('');
+const hid=s=>`<span class="hid">${s}</span>`;
+const last=n=>String(n||'').replace(/^\S+\s+(?=\S)/,'');
+function side(s,name,d){
+ const swap=x=>x?.off?`<small class="off">${hid(t(['Off','উঠলেন']))}${least(x.off)}</small>`:'';
+ return`<div><h2>${team(name)}${s.f?` <small>${num(esc(s.f))}</small>`:''}</h2>
+ <div class="xi11">${[...s.x].reverse().map(r=>`<ul>${r.map(p=>`<li><b>${Number.isFinite(p.n)?num(p.n):''}</b><span>${esc(last(p.p))}</span><em>${did(d[p.i])}${swap(d[p.i])}</em></li>`).join('')}</ul>`).join('')}</div>
+ ${s.b?.length?`<h3>${t(['Bench','বেঞ্চ'])}</h3><ul class="bench">${[...s.b].sort((a,b)=>!!d[b.i]?.on-!!d[a.i]?.on).map(p=>`<li><b>${Number.isFinite(p.n)?num(p.n):''}</b><span>${esc(p.p)}</span><em>${did(d[p.i])}${d[p.i]?.on?`<small class="on2">${t(['On','নামলেন'])} ${least(d[p.i].on)}</small>`:''}</em></li>`).join('')}</ul>`:''}</div>`}
+const STAT=[['Possession',['Possession','বল দখল'],v=>Math.round(v*100)+'%'],['Expected Goals',['Expected goals','সম্ভাব্য গোল'],v=>v.toFixed(2)],['shots',['Shots','শট']],['Shots on target',['Shots on target','লক্ষ্যে শট']],['Total passes',['Passes','পাস']],['acc',['Passes completed','সফল পাস'],v=>Math.round(v*100)+'%'],
+ ['Corners',['Corners','কর্নার']],['Offsides',['Offsides','অফসাইড']],['Fouls',['Fouls','ফাউল']],['Tackles',['Tackles','ট্যাকল']],['Goalkeeper saves',['Saves','গোলকিপারের সেভ']],['Yellow cards',['Yellow cards','হলুদ কার্ড']],['Red cards',['Red cards','লাল কার্ড']]];
+const late=m=>extraState==='ok'?none(over(m)?['These are not available for this match.','এই ম্যাচের জন্য এগুলো পাওয়া যায়নি।']:['These are not in yet. They come a little after the score.','এগুলো এখনো আসেনি। স্কোরের কিছু পরে আসে।']):waiting();
 const VIEW={
+ line(m){
+  const l=extra['line-'+m.id];
+  if(!l)return extraState==='ok'&&!began(m)?none(['The lineups appear here about half an hour before kick-off.','খেলা শুরুর প্রায় আধা ঘণ্টা আগে একাদশ এখানে আসে।']):late(m);
+  const d=deeds(m.id);return`<div class="two">${side(l.h,m.h,d)}${side(l.a,m.a,d)}</div>`+src2},
+ stats(m){
+  const s=extra['info-'+m.id]?.st;
+  if(!s)return extraState==='ok'&&!began(m)?none(['Match stats appear here once the match is under way.','খেলা শুরু হলে পরিসংখ্যান এখানে আসে।']):late(m);
+  const v={...s};
+  if(s['Shots on target']&&s['Shots off target']&&s['Blocked shots'])v.shots=[0,1].map(i=>s['Shots on target'][i]+s['Shots off target'][i]+s['Blocked shots'][i]);
+  if(s['Successful passes']&&s['Total passes']?.every(x=>x>0))v.acc=[0,1].map(i=>s['Successful passes'][i]/s['Total passes'][i]);
+  return upd(m,'info-'+m.id)+`<div class="sth"><span>${team(m.h)}</span><span>${team(m.a)}</span></div><dl class="sts">${STAT.filter(([k])=>v[k]?.every(Number.isFinite)).map(([k,l,f=String])=>{const [h,a]=v[k],all=h+a;
+   return`<div><dt>${t(l)}</dt><dd class="${h>a?'top1':''}">${num(f(h))}</dd><dd class="${a>h?'top1':''}">${num(f(a))}</dd><i aria-hidden="true"><u style="width:${all?h/all*100:0}%"></u><u style="width:${all?a/all*100:0}%"></u></i></div>`}).join('')}</dl>`+src2},
  match(m){
   const list=[[['Competition','প্রতিযোগিতা'],t(LEAGUE[m.c])],
    [['Round','রাউন্ড'],STAGE[m.st]?t(STAGE[m.st]):Number.isFinite(m.md)?t(['Matchday ','ম্যাচডে '])+num(m.md):''],
    [['Kick-off','খেলা শুরু'],m.s==='SCHEDULED'?t(['Time not confirmed','সময় ঠিক হয়নি']):fmt(m.at,{weekday:'long',day:'numeric',month:'long'})+', '+clock(m.at)],
    [['Half-time score','বিরতির সময় স্কোর'],scored(m)&&Number.isFinite(m.hh)&&Number.isFinite(m.ha)&&!(m.s==='IN_PLAY'&&now()-Date.parse(m.at)<45*6e4)?num(m.hh)+'-'+num(m.ha):''],
-   [['Referee','রেফারি'],m.ref?esc(m.ref):'']];
-  return`<dl class="facts2">${list.filter(x=>x[1]).map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`},
+   [['Referee','রেফারি'],m.ref?esc(m.ref):''],
+   [['Stadium','স্টেডিয়াম'],[extra['info-'+m.id]?.v,extra['info-'+m.id]?.vc].filter(Boolean).map(esc).join(', ')]],ev=events(m);
+  return ev+`<dl class="facts2">${list.filter(x=>x[1]).map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`+(ev?src2:'')},
  form(m){
   const f=extra['form-'+m.c];if(!f)return waiting();
   const one=(id,name)=>{
@@ -135,23 +186,24 @@ function drawMatch(){
  const bar=`<div class="bar2 fbar"><a class="back2" href="#matches">${t(['All matches','সব ম্যাচ'])}</a>${again()}</div>`;
  if(!m){e.innerHTML=bar+`<section class="band">${none(board?['This match is no longer on the list.','এই ম্যাচ আর তালিকায় নেই।']:state==='fail'?['The scores did not load. Check your internet and try again.','স্কোর আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:['Getting the scores…','স্কোর আনা হচ্ছে…'])}</section>`;return}
  $('#fixture h1').innerHTML=`${team(m.h)} ${t(['v','বনাম'])} ${team(m.a)}`;$('#where').textContent=$('#fixture h1').textContent;
- const parts=Object.keys(PART).filter(k=>k==='match'||(m.hi&&m.ai));if(!parts.includes(part))part='match';
+ const parts=Object.keys(PART).filter(k=>['match','line','stats'].includes(k)||(m.hi&&m.ai));if(!parts.includes(part))part='match';
  e.innerHTML=bar+`<div class="fx${ON.includes(m.s)&&!old()?' on':''}"><p>${t(LEAGUE[m.c])}</p><div class="fc">${face(m)}</div></div>
   <div class="parts" role="group" aria-label="${t(['Match details','ম্যাচের বিস্তারিত'])}">${pick('part',parts.map(k=>[k,t(PART[k])]),part)}</div>
   <section class="band info">${part==='match'?told():''}${VIEW[part](m)}<p class="src"><a href="https://www.football-data.org/">Football data provided by the Football-Data.org API</a></p></section>`;
  const r=e.querySelector('.roll');if(roll)r.scrollLeft=roll;const p=r.querySelector('[aria-pressed=true]');if(p.offsetLeft+p.offsetWidth>r.scrollLeft+r.clientWidth||p.offsetLeft<r.scrollLeft)r.scrollLeft=p.offsetLeft-20;
  if(back)$(back)?.focus({preventScroll:true})}
-async function details(){
+async function details(quick){
  const id=matchId(),m=matches().find(x=>x.id===id);if(!m||!DB)return;
  try{
-  const c=await DB.client(),{data,error}=await c.from('score_extras').select('key,data').in('key',['form-'+m.c,'goals-'+m.c,'meet-'+id]);if(error)throw error;
-  for(const r of data)extra[r.key]=r.data;extraState='ok'}
- catch(e){console.warn('Match details not loaded:',e.message);extraState='fail'}
+  const c=await DB.client(),{data,error}=await c.from('score_extras').select('key,data,checked_at').in('key',['line-'+id,'info-'+id,...quick?[]:['form-'+m.c,'goals-'+m.c,'meet-'+id]]);if(error)throw error;
+  for(const r of data){extra[r.key]=r.data;extraAt[r.key]=r.checked_at}extraState='ok'}
+ catch(e){console.warn('Match details not loaded:',e.message);if(!quick)extraState='fail'}
  if(matchId()===id)draw()}
 /* the Refresh button asks at once, instead of waiting for the next minute */
+let going=false;
 async function refresh(){
  if(busy)return;
- const had=board?.matches.checked_at;asked=0;const going=load();draw();await going;
+ const had=board?.matches.checked_at;asked=0;going=true;const done=load();draw();await done;going=false;
  if($('#fixture'))details();
  toast(state==='fail'?['Could not get newer scores. Check your internet.','নতুন স্কোর আনা যায়নি। ইন্টারনেট দেখুন।']:board?.matches.checked_at===had?['You have the latest scores.','আপনি সর্বশেষ স্কোরই দেখছেন।']:['Scores refreshed.','স্কোর রিফ্রেশ হয়েছে।'])}
 /* ---------- loading: at most once a minute, and only while someone is looking ---------- */
@@ -166,7 +218,7 @@ async function load(){
   if(!DB)throw Error('No database');
   const c=await DB.client(),{data,error}=await c.from('score_board').select('key,data,checked_at');if(error)throw error;
   const b=Object.fromEntries(data.map(r=>[r.key,r]));
-  if(b.matches){const first=!board;board=b;state='';if(first&&$('#fixture'))details();try{localStorage.setItem(KEY,JSON.stringify(b))}catch{}}else state='empty'}
+  if(b.matches){const first=!board;board=b;state='';if($('#fixture')&&!going)details(!first);try{localStorage.setItem(KEY,JSON.stringify(b))}catch{}}else state='empty'}
  catch(e){console.warn('Scores not loaded:',e.message);state=/^(42P01|PGRST205)$/.test(e.code||'')&&!board?'empty':'fail'}
  busy=false;draw();
  if(looking())timer=setTimeout(load,6e4)}
