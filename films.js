@@ -332,7 +332,9 @@ function open(root,key,t,num){
  const flip=()=>{if(!going&&i===S.length-1&&u>=len(S[i])-.01)return go(0,true);going=!going;show();poke()};
  btn.onclick=flip;
  const claim=angle=>{if(!sim||sim.lost)return;if(angle)kept[mode]=angle;if(sim.owner!==root){const was=sim.owner;sim.owner=root;sim.onlost=lost;sim.jump();cv.before(sim.cv);was?._film?.rest()}if(sim.angle!==kept[mode]||angle)sim.angle=kept[mode];show();poke()};
- eyes.forEach(b=>b.onclick=()=>claim(b.dataset.angle));
+ eyes.forEach(b=>b.onclick=()=>{claim(b.dataset.angle);
+  /* on phones the cameras are one row: keep the chosen one, and a bit of the next, in view */
+  const r=b.parentNode;if(r.scrollWidth>r.clientWidth)r.scrollTo({left:b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:calm()?'auto':'smooth'})});
  /* a tap pauses, a drag looks around */
  let hold=null;cv.onpointerdown=e=>{claim();hold=[e.clientX,e.clientY,0];cv.setPointerCapture(e.pointerId)};
  cv.onpointermove=e=>{if(!hold)return;const dx=e.clientX-hold[0],dy=e.clientY-hold[1];hold[2]+=Math.abs(dx)+Math.abs(dy);hold[0]=e.clientX;hold[1]=e.clientY;if(deep()&&hold[2]>6){const r=cv.clientWidth;sim.look.yaw-=dx/r*2.4;sim.look.pitch+=dy/r*1.6;poke()}};

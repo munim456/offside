@@ -123,13 +123,15 @@ const SCENES=new Map;
 const scene=(s,line,id,tags=[],view='scene')=>{SCENES.set(id,[s,{line,tags,view}]);
  return`<div class="scene ${view}"><canvas data-scene="${id}" role="img" aria-label="${t(s.alt||s.t)}"></canvas><button class="again" data-again="${id}" aria-label="${t(['Play again','আবার দেখুন'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg></button></div>`};
 const live=root=>root.querySelectorAll('canvas[data-scene]').forEach(c=>{const x=SCENES.get(c.dataset.scene);if(x&&!c._stage)Art.scene(c,...x)});
+/* computers and tablets. A phone held sideways keeps the phone layout. The same line is in app.css */
+const WIDE=matchMedia('(min-width:900px) and (min-height:501px)');
 /* ---------- home ---------- */
 /* the Android file on GitHub. Leave it empty to hide the download button. */
 const APK='https://github.com/munim456/offside/releases/latest/download/Offside.apk';
 const finder=()=>`<div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><label for="find">${t(['Search the rules','নিয়ম খুঁজুন'])}</label><input id="find" type="search" autocomplete="off" placeholder="${t(['Handball, red card, throw-in','হ্যান্ডবল, লাল কার্ড, থ্রো-ইন'])}"><div class="hits" id="hits" aria-live="polite" hidden></div></div>`;
 function home(){
- const WIDE={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&WIDE[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
- const wide=matchMedia('(min-width:900px)').matches,film='art/hero-'+(wide?'wide':'tall');
+ const FAR={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&FAR[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
+ const wide=matchMedia('(min-width:900px),(min-width:560px) and (max-height:500px)').matches,film='art/hero-'+(wide?'wide':'tall');
  $('#app').innerHTML=`<section class="open"><video muted playsinline loop${Art.calm()?'':' autoplay'} preload="auto" poster="${film}.webp" src="${film}.mp4" aria-hidden="true" tabindex="-1"></video><button class="again hold" aria-label="${t(['Pause the film','ভিডিও থামান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.5v13l11-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button>
  <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
  <div class="do"><a class="btn" href="#offside">${t(['Watch offside in 3D','৩ডি-তে অফসাইড দেখুন'])}</a><a class="btn line" href="#referee">${t(['Test yourself','নিজেকে যাচাই করুন'])}</a></div></section>
@@ -150,7 +152,7 @@ function home(){
  let own=false;new IntersectionObserver(([e],io)=>{if(!v.isConnected)return io.disconnect();if(!e.isIntersecting&&!v.paused){own=true;v.pause()}else if(e.isIntersecting&&own){own=false;v.play().catch(()=>{})}},{threshold:.1}).observe(v)}
 /* the ball is passed around the home pitch from one rule to the next */
 function passing(){
- const cv=$('.map canvas'),pins=$$('.map button'),wide=matchMedia('(min-width:900px)').matches,to=[7,4,3,5,2,6,8,10,11,9];let hit=-1;
+ const cv=$('.map canvas'),pins=$$('.map button'),wide=WIDE.matches,to=[7,4,3,5,2,6,8,10,11,9];let hit=-1;
  const spot=i=>[SPOTS[i][2],105-SPOTS[i][1]];
  Art.stage(cv,wide?'wide':'full',(F,s)=>{
   if(Art.calm())return false;
@@ -193,7 +195,7 @@ function search(){
  const r=IDX.map(e=>({e,s:w.every(x=>e.h.includes(x))?2:w.every(x=>(e.h+' '+e.b).includes(x))?1:0})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,6);
  h.innerHTML=r.length?r.map(({e})=>`<button ${e.a}>${t(e.o.t)}<small>${t(e.o.f[0]).slice(0,90)}…</small></button>`).join(''):`<p>${t(['No rule matches that. Try one word, such as "corner" or "card".','মিলছে না। একটি শব্দ লিখে দেখুন, যেমন "কর্নার" বা "কার্ড"।'])}</p>`;
  /* on a phone the keyboard and the menu cover the lower half, so the search box moves to the top */
- const y=$('.search').getBoundingClientRect().top-$('.top').offsetHeight-22;if(innerWidth<900&&y>4)scrollBy({top:y,behavior:Art.calm()?'auto':'smooth'})}
+ const y=$('.search').getBoundingClientRect().top-$('.top').offsetHeight-22;if(!WIDE.matches&&y>4)scrollBy({top:y,behavior:Art.calm()?'auto':'smooth'})}
 function panel(label,title,body,top=''){
  const d=$('#dlg');
  d.innerHTML=`<div class="sheet"><div class="bar"><span>${label}</span><button class="btn line" id="shut">${t(['Close','বন্ধ করুন'])}</button></div>${top}<h2 id="dlg-t">${title}</h2>${body}</div>`;live(d);
@@ -477,7 +479,7 @@ const TAB={news:'home',law:'rules'};
 function tabs(){
  const k=TAB[page()]||page();$$('#nav a').forEach(a=>{if(a.dataset.tab===k)a.setAttribute('aria-current',k===page()?'page':'true');else a.removeAttribute('aria-current')});
  const i=$('#nav [aria-current] i'),b=$('#nav b');b.hidden=!i;if(!i)return;
- const r=i.getBoundingClientRect(),n=$('#nav').getBoundingClientRect(),box=innerWidth>=900?i.parentNode.getBoundingClientRect():r;
+ const r=i.getBoundingClientRect(),n=$('#nav').getBoundingClientRect(),box=WIDE.matches?i.parentNode.getBoundingClientRect():r;
  b.style.width=box.width+'px';b.style.height=box.height+'px';b.style.translate=`${box.left-n.left}px ${box.top-n.top}px`;
  if(!b.classList.contains('on'))requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')))}
 addEventListener('resize',()=>tabs());document.fonts?.ready.then(()=>tabs());

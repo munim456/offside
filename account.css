@@ -4,7 +4,7 @@
 #me path{fill:var(--grass);stroke:#fff;stroke-width:1.6;stroke-linejoin:round}#me .who path{fill:none;stroke:currentColor;stroke-width:2}
 #me text{fill:#fff;font-weight:800;font-size:15px}#me span{display:none}
 #me[aria-current]{background:var(--card);color:var(--on)}#me:active{background:var(--press)}#me[aria-current]:active{background:var(--card)}
-@media(min-width:900px){#me:not(.on){display:flex;gap:8px;width:auto;padding:0 16px 0 12px}#me span{display:inline}}
+@media(min-width:900px) and (min-height:501px){#me:not(.on){display:flex;gap:8px;width:auto;padding:0 16px 0 12px}#me span{display:inline}}
 @media(max-width:350px){.top{gap:8px}}
 /* Log in, sign up, password and account pages: the shirt hangs over the grass, the form sits below or beside it */
 .auth{display:grid}
@@ -37,8 +37,9 @@
 .auth .quiet{justify-self:center}
 .join{display:flex;align-items:center;gap:16px;padding:16px;border-radius:22px;background:var(--raise);color:inherit;text-decoration:none}.join:active{background:var(--press)}.join h2{font-size:21px}.join p{color:var(--soft)}
 .join .shirt{width:76px;height:76px;flex:none;margin:-4px 0}.join .shirt .no{font-size:104px}
-@media(min-width:900px){
+@media(min-width:900px) and (min-height:501px){
  .auth{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100svh - 56px)}
  .jersey{height:auto;place-items:center;background-size:auto}.jersey .shirt{width:min(68%,440px);height:auto;margin:0}
  .auth .in{align-content:center;padding:40px 24px}}
 @media(max-height:640px) and (max-width:899px){.jersey{height:128px}.jersey .shirt{width:152px;height:152px;margin-bottom:-32px}}
+@media(max-height:500px) and (min-width:560px){.jersey{display:none}.auth .in{padding-top:14px}}
