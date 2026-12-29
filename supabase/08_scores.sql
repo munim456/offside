@@ -3,7 +3,7 @@
 -- The app only reads that copy, so the number of requests stays the same however many people use it.
 --
 -- Before running this file:
---   1. Turn on pg_cron and pg_net (Database > Extensions).
+--   1. Turn on pg_cron and pg_net: create extension if not exists pg_cron; create extension if not exists pg_net;
 --   2. Save the football-data.org key in the Vault under the name football_data_key.
 --      Never put the key in this file, in the app or in this repository.
 -- To see how it is going:  select key, ok_at, tried_at, note from scores.jobs;

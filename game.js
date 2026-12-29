@@ -22,7 +22,7 @@ const FORM={
 const STYLE={def:[.84,.82],bal:[1,1],att:[1.17,1.2]}; // goals scored, goals let in
 /* seven rounds, each with the range of opponents it draws from: 0 is the weakest squad, 1 the strongest */
 const ROUNDS=[[.1,.5],[.25,.65],[.45,.8],[.6,.88],[.72,.95],[.82,.98],[.9,1]];
-const EASE=.65;
+const EASE=.75;
 const GROUP=3,NEED=4;
 const fits=(kind,p)=>[...p[4]].some(c=>FIT[kind].includes(c));
 /* xi: [[kind,player],...] */
@@ -35,11 +35,11 @@ const overall=xi=>Math.round(xi.reduce((s,x)=>s+x[1][5],0)/xi.length);
 function best(squad){
  const used=new Set,xi=[];
  for(const [k] of FORM['4-3-3']){
-  const free=squad[2].filter(p=>!used.has(p)),p=free.find(p=>fits(k,p))||free.find(p=>!p[4].includes('G'));
+  const free=squad[2].filter(p=>!used.has(p)).sort((a,b)=>b[5]-a[5]),p=free.find(p=>fits(k,p))||free.find(p=>!p[4].includes('G'));
   used.add(p);xi.push([k,p])}
  return xi}
 /* A drafted team mixes strong and weak squads, so past winners are eased towards the average to keep seven wins possible. */
-const level=x=>76+(x-76)*EASE;
+const level=x=>74+(x-74)*EASE;
 let cache=new WeakMap;
 function ranked(squads){
  if(!cache.has(squads))cache.set(squads,squads.map((s,i)=>{const xi=best(s),q=strength(xi);return{i,xi,s:{att:level(q.att),def:level(q.def)},v:q.att+q.def}}).sort((a,b)=>a.v-b.v));
@@ -72,7 +72,7 @@ function play(f,g,us,them,knockout,rnd){
  return{us:x,them:y,extra,pens,goals,res:d>0?'w':d<0?'l':'d'}}
 const match=(us,style,foe,knockout,rnd)=>{const a=strength(us);return{foe:foe.i,...play(expect(a,style,foe.s,'bal'),expect(foe.s,'bal',a,style),us,foe.xi,knockout,rnd)}};
 /* Two people's teams. The same seed gives the same match on both phones; swap shows it from the other side.
-   Raise DATA below if anything in this engine changes, so two phones never play by different rules. */
+   Raise RULES below if anything in this engine changes, so two phones never play by different rules. */
 function duel(a,b,seed,swap){
  const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const p=strength(a.xi),q=strength(b.xi),m=play(expect(p,a.style,q,b.style),expect(q,b.style,p,a.style),a.xi,b.xi,true,rnd);
@@ -95,7 +95,9 @@ function draw(squads,open,picked,seen,where=()=>true,rnd=Math.random){
  return ok.length?ok[Math.floor(rnd()*ok.length)]:-1}
 return{FORM,STYLE,GROUP,NEED,fits,strength,overall,tournament,duel,points,tally,draw}})();
 function SevenWins({$,t,num,panel,toast,img,DB}){
-const E=SevenEngine,KEY='offside-seven',DATA=2,ROLLS=3; // raise DATA when squads.json changes, or the engine above changes, so saved teams and rooms still match it
+const E=SevenEngine,KEY='offside-seven',DATA=2,RULES=4,ROLLS=3;
+/* Raise DATA when the squads or the order of players in squads.json change: saved teams point into it.
+   Raise RULES when that, a rating or the engine above changes, so two phones never work out a match differently. */
 const $app=()=>$('#app'),here=()=>location.hash==='#game',calm=Art.calm,buzz=n=>{try{navigator.vibrate?.(n)}catch{}};
 const PLACE={G:['Goalkeeper','গোলকিপার'],L:['Left back','লেফট ব্যাক'],C:['Centre back','সেন্টার ব্যাক'],R:['Right back','রাইট ব্যাক'],b:['Left wing-back','লেফট উইং-ব্যাক'],d:['Right wing-back','রাইট উইং-ব্যাক'],M:['Midfield','মিডফিল্ড'],l:['Left wing','লেফট উইং'],r:['Right wing','রাইট উইং'],S:['Striker','স্ট্রাইকার']};
 const LINES=[['Goalkeepers','গোলকিপার','G'],['Defenders','ডিফেন্ডার','DCLR'],['Midfielders','মিডফিল্ডার','Mcalr'],['Attackers','আক্রমণভাগ','Fswx']];
@@ -132,7 +134,7 @@ function field(live){
   const label=p?`${full(p)}, ${t(PLACE[k])}`:`${t(PLACE[k])}, ${t(['open','খালি'])}`;
   const [px,py]=Art.pct('full',x*.68,y*1.02+3);return `<button style="--x:${px};--y:${py};--w:${slots().filter(s=>Math.abs(s[2]-y)<4).length>3?19.5:25}%" class="${p?'in':'gap'}${on?' glow':''}${held?' held':''}" data-x="slot" data-i="${i}" aria-label="${label}"${live&&(p||on)?'':' disabled'}>${shirt(p?p[3]||0:undefined,k==='G'?'gk':'')}<span${p&&p[1].length>8?' class="long"':''}>${p?p[1]:t(PLACE[k])}</span>${p&&!g.hide?`<b>${num(p[5])}</b>`:''}</button>`}).join('')}</div>`}
 const seg=(o,d,v)=>`<div class="seg">${Object.entries(o).map(([k,w])=>`<button data-x="${d}" data-v="${k}" aria-pressed="${k===String(v)}">${t(w)}</button>`).join('')}</div>`;
-const credit=()=>`<p class="fine">${t(['Squads come from the','দলের তথ্য এসেছে'])} <a href="https://www.github.com/jfjelstul/worldcup">Fjelstul World Cup Database</a> ${t(['','থেকে'])} (1970–2022, © 2023 Joshua C. Fjelstul, Ph.D., <a href="https://creativecommons.org/licenses/by-sa/4.0/legalcode">CC BY-SA 4.0</a>), ${t(['the','আর'])} <a href="https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset">FIFA World Cup 2026 Dataset</a> ${t(['and','ও'])} <a href="https://github.com/openfootball/worldcup.json">openfootball</a> (2026)${t(['. We adapted it for this game: men’s squads from 1970 to 2026, players who got on the pitch. The ratings are our own. They measure what a player did at that World Cup, not a whole career. This game is not connected with FIFA or any team.',' থেকে। এই গেমের জন্য বদলানো হয়েছে: ১৯৭০ থেকে ২০২৬ পর্যন্ত পুরুষ দল, যারা মাঠে নেমেছেন। রেটিং আমাদের নিজস্ব। এটি শুধু ওই বিশ্বকাপের খেলা মাপে, পুরো ক্যারিয়ার নয়। ফিফা বা কোনো দলের সঙ্গে এই গেমের সম্পর্ক নেই।'])}</p>`;
+const credit=()=>`<p class="fine">${t(['Squads come from the','দলের তথ্য এসেছে'])} <a href="https://www.github.com/jfjelstul/worldcup">Fjelstul World Cup Database</a> ${t(['','থেকে'])} (1970–2022, © 2023 Joshua C. Fjelstul, Ph.D., <a href="https://creativecommons.org/licenses/by-sa/4.0/legalcode">CC BY-SA 4.0</a>), ${t(['the','আর'])} <a href="https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset">FIFA World Cup 2026 Dataset</a> ${t(['and','ও'])} <a href="https://github.com/openfootball/worldcup.json">openfootball</a> (2026)${t(['. We adapted it for this game: men’s squads from 1970 to 2026, players who got on the pitch. The ratings are our own. They count what a player did at that World Cup, and keep the great names of the time strong, using career awards listed on Wikipedia (CC BY-SA 4.0). This game is not connected with FIFA or any team.',' থেকে। এই গেমের জন্য বদলানো হয়েছে: ১৯৭০ থেকে ২০২৬ পর্যন্ত পুরুষ দল, যারা মাঠে নেমেছেন। রেটিং আমাদের নিজস্ব। এতে ওই বিশ্বকাপের খেলা ধরা হয়, আর উইকিপিডিয়ায় থাকা ক্যারিয়ারের পুরস্কার (CC BY-SA 4.0) দেখে সে সময়ের বড় তারকাদের রেটিং উঁচু রাখা হয়। ফিফা বা কোনো দলের সঙ্গে এই গেমের সম্পর্ক নেই।'])}</p>`;
 const record=c=>`${num(c.w)}–${num(c.l)}`;
 /* ---------- screens ---------- */
 function page(){
@@ -301,10 +303,10 @@ function ask(){
   settle(r)}}
 function settle(r){enter(r);if(g.run)ready7();page();scrollTo(0,0);peek()}
 /* a team as it travels: places in squads.json, never names */
-const pack=()=>({v:DATA,f:g.f,style:g.style,xi:g.xi});
+const pack=()=>({v:RULES,f:g.f,style:g.style,xi:g.xi});
 function unpack(p){
  try{
-  if(p.v!==DATA||!Object.hasOwn(E.FORM,p.f)||!Object.hasOwn(E.STYLE,p.style)||p.xi.length!==11)return null;
+  if(p.v!==RULES||!Object.hasOwn(E.FORM,p.f)||!Object.hasOwn(E.STYLE,p.style)||p.xi.length!==11)return null;
   const xi=E.FORM[p.f].map(([k],i)=>[k,squads[p.xi[i][0]][2][p.xi[i][1]]]);
   return xi.every(([k,x])=>E.fits(k,x))&&new Set(xi.map(x=>x[1][0])).size===11?{style:p.style,xi}:null}
  catch{return null}}

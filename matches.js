@@ -1,4 +1,4 @@
-/* Matches: scores and league tables. Supabase collects them (supabase/06_scores.sql) and this page only reads that copy.
+/* Matches: scores and league tables. Supabase collects them (supabase/08_scores.sql) and this page only reads that copy.
    The last copy stays on the device, so the page still opens without internet and says how old it is. */
 function OffsideMatches({$,t,num,DB,bn}){
 const KEY='offside-scores',TOP=10,OLD=30*6e4;
