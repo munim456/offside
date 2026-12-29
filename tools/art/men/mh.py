@@ -70,16 +70,16 @@ def curl(base, deg=26):
                 for q in range(j, 4):
                     for i, x in WT.get(f'finger{f}-{q}.{s}', []): w[int(i)] += x
                 along = t - h; palm = np.array([0, 0, 1.0]) if f > 1 else np.array([1.0 if s == 'L' else -1.0, 0, .6]); ax = palm - along * palm.dot(along) / along.dot(along); ax /= np.linalg.norm(ax)
-                a = np.radians(deg * (.45 if f == 1 else 1) * (1 if j > 1 else .7)) * (-1 if s == 'L' else 1); p = out - h
+                a = np.radians((deg[s] if isinstance(deg, dict) else deg) * ((deg.get('thumb', .45) if isinstance(deg, dict) else .45) if f == 1 else 1) * (1 if j > 1 else .7)) * (-1 if s == 'L' else 1); p = out - h
                 r = p * np.cos(a) + np.cross(ax, p) * np.sin(a) + ax * (p @ ax)[:, None] * (1 - np.cos(a)); out += (r + h - out) * w[:, None]
     return out
 def world(p): return np.stack([-p[..., 0], p[..., 2], p[..., 1]], -1) / 10
 RACE = lambda r: f'macrodetails/{r}-male-young'
-def man(race, muscle=.55, lean=.35, extra={}):
+def man(race, muscle=.55, lean=.35, extra={}, deg=26):
     p = {RACE(r): k for r, k in race.items()}; u = 'macrodetails/universal-male-young-'
     for m, a in (('maxmuscle', muscle), ('averagemuscle', 1 - muscle)):
         p[u + m + '-minweight'] = a * lean; p[u + m + '-averageweight'] = a * (1 - lean)
     for m, a in (('maxmuscle', muscle), ('averagemuscle', 1 - muscle)):
         q = f'macrodetails/proportions/male-young-{m}-averageweight-idealproportions'
         if os.path.exists(D + 'targets/' + q + '.target'): p[q] = .7 * a
-    p.update(extra); return curl(shape(p))
+    p.update(extra); return curl(shape(p), deg)

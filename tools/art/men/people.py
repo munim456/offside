@@ -20,7 +20,9 @@ def cut(p, F, FT, W, keep):
     return p[ids], [[m[i] for i in f] for f, k in zip(F, keep) if k], [t for t, k in zip(FT, keep) if k], W[ids]
 def flip(F, FT): return [f[::-1] for f in F], [f[::-1] for f in FT]
 def parts(look, low=False):
-    L = LOOKS[look]; b = man(L['race'], L['muscle'], L['lean'], L.get('extra', {})); w = world(b); w[:, 2] -= w[[i for f, g in zip(BASE[2], BASE[4]) if g == 'body' for i in f], 2].min()
+    L = LOOKS[look]; b = man(L['race'], L['muscle'], L['lean'], L.get('extra', {}), L.get('curl', 26))
+    if L.get('full') and not low: import faces; b = faces.express(faces.features(b, L.get('features', {})), L.get('face', 'calm'), L.get('gaze', (0, 0)))
+    w = world(b); w[:, 2] -= w[[i for f, g in zip(BASE[2], BASE[4]) if g == 'body' for i in f], 2].min()
     off = w[0] - world(b)[0]; J = world(joints(b)[0]) + off; j = dict(zip(NAMES, J)); out = {}
     def wear(folder, name, k=1.0):
         o = obj(D + f'{folder}/{name}/{name}.obj'); p, i, a = fit(D + f'{folder}/{name}/{name}' + ('.proxy' if folder == 'proxymeshes' else '.mhclo'), b, k); return world(p) + off, o, np.einsum('ijk,ij->ik', WB[i], np.clip(a, 0, None)) / np.clip(a, 0, None).sum(1, keepdims=True)
@@ -48,8 +50,10 @@ def parts(look, low=False):
     side = np.sign(q[:, 0]); k = np.clip((top - q[:, 2]) / (top - hem), 0, 1.1); cx = np.where(side < 0, mix(j['thighL'][0], j['shinL'][0], k), mix(j['thighR'][0], j['shinR'][0], k)); cy = mix(j['thighL'][1], j['shinL'][1], k)
     q[:, 0] = cx + (q[:, 0] - cx) * (1.03 + .30 * k); q[:, 1] = cy + (q[:, 1] - cy) * (1.03 + .24 * k); inner = (side * q[:, 0] < .006) & (k > .12); q[inner, 0] = side[inner] * .006; out['shorts'] = (q, s[1], s[2], s[3], o[1])
     p, o, cw = wear('clothes', 'shoes06'); half = o[0][:, 0]; keep = [max(o[0][i][1] for i in f) < -7.2 and not inside(o, f) for f in o[2]]; out['boots'] = (*cut(p, o[2], o[3], cw, keep), o[1])
-    p, o, cw = wear('eyes', 'low-poly'); out['eyes'] = (p, o[2], o[3], cw, o[1])
+    p, o, cw = wear('eyes', 'high-poly' if L.get('full') and not low else 'low-poly'); out['eyes'] = (p, o[2], o[3], cw, o[1])
     p, o, cw = wear('eyebrows', 'eyebrow001'); out['brows'] = (p, o[2], o[3], cw, o[1])
+    if L.get('full') and not low:
+        for n, a, k in (('teeth', 'teeth', 'teeth_base'), ('tongue', 'tongue', 'tongue01'), ('lashes', 'eyelashes', 'eyelashes01')): p, o, cw = wear(a, k); out[n] = (p, o[2], o[3], cw, o[1])
     if L['hair']: p, o, cw = wear('hair', L['hair']); out['hair'] = (p, o[2], o[3], cw, o[1])
     return out, dict(j=j, hem=hem, sock=sock, J=J)
 CUFF = {}
@@ -80,8 +84,8 @@ def trim(o, co, no, turn=0, side=0):
 def slim(o, ratio):
     if ratio >= 1: return
     m = o.modifiers.new('d', 'DECIMATE'); m.ratio = ratio; dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); o.modifiers.clear(); o.data = me; me.shade_smooth()
-def dress(look, mats={}, ratio={}):
-    P, I = parts(look); O = {n: mesh(look + '_' + n, q, mats.get(n)) for n, q in P.items()}; j = I['j']
+def dress(look, mats={}, ratio={}, low=False):
+    P, I = parts(look, low); I['P'] = P; O = {n: mesh(look + '_' + n, q, mats.get(n)) for n, q in P.items()}; j = I['j']
     bpy.context.view_layer.update()
     for n, r in ratio.items():
         if n in O: slim(O[n], r)
