@@ -144,7 +144,7 @@ function scene(cv,s,o={}){
 /* ---------- confetti ---------- */
 function confetti(){
  if(calm())return;const cv=document.createElement('canvas');cv.className='confetti';cv.width=innerWidth;cv.height=innerHeight;document.body.append(cv);
- const c=cv.getContext('2d'),col=['#f9c83a','#fff5ef','#c9365a','#e07a90','#ffe28a'],P=Array.from({length:130},(_,i)=>({x:innerWidth*(i%2?1.02:-.02),y:innerHeight*.55,vx:(i%2?-1:1)*(180+Math.random()*560),vy:-420-Math.random()*620,r:Math.random()*7,w:6+Math.random()*6,s:4+Math.random()*9,c:col[i%5]}));
+ const c=cv.getContext('2d'),col=['#741530','#ffffff','#9c2a4a','#d9cfcb','#3d0814'],P=Array.from({length:130},(_,i)=>({x:innerWidth*(i%2?1.02:-.02),y:innerHeight*.55,vx:(i%2?-1:1)*(180+Math.random()*560),vy:-420-Math.random()*620,r:Math.random()*7,w:6+Math.random()*6,s:4+Math.random()*9,c:col[i%5]}));
  let a=performance.now(),b=a;const go=n=>{
   const d=Math.min(.04,(n-b)/1000);b=n;const age=(n-a)/1000;c.clearRect(0,0,cv.width,cv.height);if(age>3.6)return cv.remove();
   for(const p of P){p.vy+=900*d;p.vx*=1-1.4*d;p.vy*=1-.9*d;p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.s*d;c.save();c.translate(p.x,p.y);c.rotate(p.r*.6);c.scale(1,Math.cos(p.r));c.globalAlpha=clamp((3.6-age)/.7);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.w/3,p.w,p.w*.66);c.restore()}

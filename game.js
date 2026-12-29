@@ -119,7 +119,7 @@ const full=p=>[p[2],p[1]].filter(Boolean).join(' ');
 const filled=()=>g.xi.filter(Boolean).length,ids=()=>g.xi.filter(Boolean).map(x=>who(x)[0]);
 const open=p=>slots().map((s,i)=>i).filter(i=>!g.xi[i]&&(!p||E.fits(slots()[i][0],p)));
 const eleven=()=>slots().map((s,i)=>[s[0],who(g.xi[i])]);
-let away=false; // the friend's team wears blue, as in the match
+let away=false; // the friend's team wears white, as in the match
 const shirt=(n,c)=>n===undefined?`<i class="kit empty"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M13 2C15 5.5 25 5.5 27 2L38 7.5 34.5 16 30.5 14.5V34H9.5V14.5L5.5 16 2 7.5Z"/><path class="plus" d="M20 14v10M15 19h10"/></svg></i>`:`<i class="kit">${img(!c===!away?'shirtus':'shirtgk','',132)}<em>${n?num(n):''}</em></i>`;
 /* places the held player could go: an open place, or a swap where both players fit */
 function targets(){

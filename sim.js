@@ -43,7 +43,7 @@ const KIND=n=>{n=n.replace('!','');const k=n.split('_')[1].replace(/\d+$/,'');re
 /* running: the recorded movement that fits the speed, moved on by how far the person has come */
 const GAITS=[['walk',2.3,1.43],['jog',4.4,2.31],['run',99,2.64]];
 function gait(far,v,big=1){const [clip,,step]=GAITS.find(g=>v<g[1]),m=Men.moves()[clip];return{clip,t:far/(step*Math.max(1,(v/(clip==='walk'?1.7:clip==='jog'?3.6:4.4))**.6)*big)*m.n/30}}
-const KIT={us:{shirt:'#f2b414',shorts:'#6d0d26',socks:'#f2b414',trim:'#6d0d26',ink:'#6d0d26',boots:'#e9e9e4'},them:{shirt:'#1c3fa8',shorts:'#eceff2',socks:'#1c3fa8',trim:'#eceff2',ink:'#f4f6f8',boots:'#1b1b1f'},gk:{shirt:'#0f9d6c',shorts:'#0b5f43',socks:'#0f9d6c',trim:'#0a3f2e',ink:'#f4f6f8',boots:'#e2571c',sleeves:true},ref:{shirt:'#15161a',shorts:'#15161a',socks:'#15161a',trim:'#e8e8e8',ink:'#e8e8e8',boots:'#0c0c0e'}};
+const KIT={us:{shirt:'#7c1030',shorts:'#eeebe6',socks:'#7c1030',trim:'#f3f0ec',ink:'#f6f3ef',boots:'#e9e9e4'},them:{shirt:'#e9e8e6',shorts:'#20232c',socks:'#e9e8e6',trim:'#20232c',ink:'#20232c',boots:'#1b1b1f'},gk:{shirt:'#0f9d6c',shorts:'#0b5f43',socks:'#0f9d6c',trim:'#0a3f2e',ink:'#f4f6f8',boots:'#e2571c',sleeves:true},ref:{shirt:'#15161a',shorts:'#15161a',socks:'#15161a',trim:'#e8e8e8',ink:'#e8e8e8',boots:'#0c0c0e'}};
 /* ---------- the stadium ---------- */
 function build(cv){
  const T=THREE,R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -122,7 +122,7 @@ function build(cv){
   for(const k of[-34,34]){rod([k,Y(0),0],[k,Y(0),1.5],.025,post);const f=new T.BufferGeometry;f.setAttribute('position',new T.Float32BufferAttribute([k,Y(0),1.5,k,Y(0),1.12,k+(k<0?.5:-.5),Y(0),1.31],3));f.computeVertexNormals();S.add(new T.Mesh(f,M('#f9c83a',{side:T.DoubleSide,emissive:'#f9c83a',emissiveIntensity:.35})))}}
  /* advertising boards, stands and the crowd */
  const word=(bg,ink)=>{const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,512,64);x.fillStyle=ink;x.font='800 46px "Anek Bangla",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('OFFSIDE',256,35);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshStandardMaterial({map:t,emissiveMap:t,emissive:'#fff',emissiveIntensity:.35,roughness:.4})};
- const red=word('#8a0f2b','#fff5ef'),gold=word('#f9c83a','#4a0a1b'),lamps=[],bg=new T.PlaneGeometry(7.6,.95);
+ const red=word('#5a0a22','#fbf3f1'),gold=word('#e6e2de','#5a0a22'),lamps=[],bg=new T.PlaneGeometry(7.6,.95);
  const board=(x,y,r,i)=>{const o=new T.Mesh(bg,i%4===2?gold:red);o.rotation.set(PI/2,r,0,'YXZ');o.rotation.set(PI/2,0,0);const h=new T.Group;h.add(o);h.rotation.z=r;h.position.set(x,y,.5);S.add(h)};
  for(let i=0;i<10;i++){board(-34.6+i*7.7,6.4,0,i);board(-34.6+i*7.7,-111.4,PI,i)}
  for(let i=0;i<14;i++){board(-39.5,-2-i*7.7,PI/2,i);board(39.5,-2-i*7.7,-PI/2,i)}

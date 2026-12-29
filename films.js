@@ -147,13 +147,13 @@ penalty:[
  a:[['us',[[0,30,19],[1.6,31.8,12.6]],{p:[[1.6,'us_back0'],[1.8,'us_kick0'],[2.8,'us_stand0']]}],['gk',[[0,34,.6],[.9,34,.6],[1.7,34,4]],{p:[[2,'!gk_dive']],slide:[2,-1.6]}],['ref',[[0,45,10]],{p:[[2.8,'ref_whistle',1]]}]],b:[[0,34,11],[1.8,34,11],[2.3,36,4.4,2],[3.1,41,10]],m:[['path',[[28,0],[40,0]],0,.6],['tag',['Too early','আগেই এগিয়েছে'],27,5,'bad',1.7,3],['tag',['Kick again','আবার কিক'],34,3,'bad',3.1]]}],
 throwin:[
 {z:[8,20,2],c:['When all of the ball goes over the touchline, the team that did not touch it last gets a throw-in.','পুরো বল টাচলাইন পেরোলে, যে দল শেষে ছোঁয়নি তারা থ্রো-ইন পায়।'],
- a:[['them',[[0,12,20]],{p:[[.6,'them_kick90',1],[1.3,'them_stand180']]}],['us',[[0,14,28],[2,14,28],[4.4,1,20]]],['as',[[0,-3,28]],{p:[[2,'as_side']]}]],b:[[0,10.4,19.4],[.7,10.4,19.4],[1.9,-3,16.4]],m:[['tag',['Yellow’s throw','হলুদ দলের থ্রো'],9,12,'gold',2.2]]},
+ a:[['them',[[0,12,20]],{p:[[.6,'them_kick90',1],[1.3,'them_stand180']]}],['us',[[0,14,28],[2,14,28],[4.4,1,20]]],['as',[[0,-3,28]],{p:[[2,'as_side']]}]],b:[[0,10.4,19.4],[.7,10.4,19.4],[1.9,-3,16.4]],m:[['tag',['Maroon’s throw','মেরুন দলের থ্রো'],9,12,'plain',2.2]]},
 {z:[4,20,2.8],c:['Face the pitch. Keep part of both feet on the line or behind it. Throw with both hands from behind and over your head.','মাঠের দিকে মুখ করুন। দুই পায়ের কিছু অংশ দাগে বা দাগের বাইরে রাখুন। দুই হাতে, মাথার পেছন থেকে ওপর দিয়ে ছুড়ুন।'],
  a:[['us',[[0,-.8,20]],{p:[[0,'us_throw90'],[2.4,'us_thrown90'],[3.2,'us_stand0']]}],['them',[[0,9,17]]]],b:[[0,.2,19.4,6.4],[2.4,.2,19.4,6.4],[3.7,16,13,0,2]],m:[['path',[[0,40],[0,0]],0,.5],['tag',['Both hands','দুই হাতে'],5,13.6,'good',.6],['tag',['Feet on or behind the line','পা দাগে বা বাইরে'],5,24.5,'good',1.4]]},
 {z:[4,20,2.8],c:['One foot in the air, or only one hand? That is a wrong throw, and the other team takes it instead.','এক পা শূন্যে, বা এক হাতে ছোড়া? সেটি ভুল থ্রো। তখন অন্য দল থ্রো নেয়।'],
  a:[['us',[[0,-.8,20]],{p:[[0,'us_throw90'],[1.4,'us_lift90']]}],['them',[[0,9,17]]],['as',[[0,-3,27]],{p:[[2.2,'as_side']]}]],b:[[0,.2,19.4,6.4],[1.4,.2,19.4,6.4],[2.6,14,14,0,2]],m:[['path',[[0,40],[0,0]],0,.5],['tag',['Foot lifted: wrong','পা উঠেছে: ভুল'],5,13.6,'bad',1.6]]},
 {z:[8,20,2],c:['If a team wastes time, the referee counts five seconds with a raised hand. After that the other team gets the throw.','সময় নষ্ট করলে রেফারি হাত তুলে পাঁচ সেকেন্ড গোনেন। এরপর থ্রো চলে যায় অন্য দলের কাছে।'],
- a:[['us',[[0,-.8,20]],{p:[[0,'us_throw90']]}],['ref',[[0,16,18]],{p:[[.4,'ref_card'],[4.6,'ref_side']]}],['them',[[0,10,26]]]],b:[[0,.2,19.4,6.4]],m:[['count',5,.4,4.4,16,11],['tag',['Blue’s throw','নীল দলের থ্রো'],12,9,'bad',4.6]]}],
+ a:[['us',[[0,-.8,20]],{p:[[0,'us_throw90']]}],['ref',[[0,16,18]],{p:[[.4,'ref_card'],[4.6,'ref_side']]}],['them',[[0,10,26]]]],b:[[0,.2,19.4,6.4]],m:[['count',5,.4,4.4,16,11],['tag',['White’s throw','সাদা দলের থ্রো'],12,9,'bad',4.6]]}],
 goalkick:[
 {z:[36,10,1.5],c:['An attacker shoots and misses. The ball goes over the goal line, not into the goal. The defending team gets a goal kick.','আক্রমণকারীর শট লক্ষ্যভ্রষ্ট। বল গোলে না ঢুকে গোললাইন পেরোল। রক্ষণকারী দল গোল কিক পায়।'],
  a:[['us',[[0,40,22]],{p:[[.7,'us_kick0'],[1.5,'us_stand0']]}],['gk',[[0,34,1.6]]],['them',[[0,31,14]]]],b:[[0,41.6,21],[.8,41.6,21],[2.2,44.6,-3,2]],m:[['tag',['Goal kick','গোল কিক'],45,6,'plain',2.4]]},
@@ -170,8 +170,8 @@ corner:[
  a:[['us',[[0,-1.4,1]],{p:[[.8,'us_kick90'],[1.5,'us_stand0']]}],['us',[[0,24,16],[2.3,31.6,6.4]],{p:[[2.2,'!us_head90'],[3,'us_cheer']]}],['them',[[0,30,9]]],['them',[[0,42,8]]],['gk',[[0,36,1.4]]]],b:[[0,.7,.9],[.9,.7,.9],[2.4,32.6,5.4,5.6,6],[2.9,33.4,-1.8,1]],m:[['tag',['Goal','গোল'],36,8,'gold',3]]},
 {z:[22,9,1.45],c:['A corner that curls straight in counts too. And you cannot be offside directly from a corner.','বাঁক খেয়ে কর্নার সরাসরি জালে ঢুকলেও গোল। আর কর্নার থেকে সরাসরি অফসাইড হয় না।'],
  a:[['us',[[0,-1.4,1]],{p:[[.8,'us_kick90'],[1.5,'us_stand0'],[3,'us_cheer']]}],['us',[[0,28,8]]],['them',[[0,31,9]]],['gk',[[0,35,2]],{p:[[2.2,'!gk_dive',1]]}]],b:[[0,.7,.9],[.9,.7,.9],[1.9,20,4.6,6],[2.7,33,-1.6,1.6]],m:[['tag',['Goal','গোল'],36,8,'gold',2.8]]}]};
-/* the offside rule is played at night, under the floodlights, like the film on the Home page */
-for(const s of FILMS.offside)s.night=1;
+/* every rule is played in the same evening match, under the floodlights, like the film on the Home page */
+for(const f of Object.values(FILMS))for(const s of f)s.night=1;
 const LEN=6;
 /* ---------- where someone is at a moment ---------- */
 function where(k,u){
@@ -273,7 +273,7 @@ tv(c,w,h,u,F0){room(c,w,h);const W=w*.8,H=W/1.62,x=(w-W)/2,y=h*.08;c.fillStyle='
 shootout(c,w,h,u){
  pitch(c,w,h,{z:[34,6,1.9],a:[['us',[[0,31.8,12.6]],{p:[[0,'us_back0'],[.5,'us_kick0']]}],['gk',[[0,34,.8]],{p:[[.6,'!gk_dive',Math.floor(u/1.2)%2]],slide:[.6,Math.floor(u/1.2)%2?-2.6:2.6]}]],b:[[0,34,11],[.5,34,11],[.95,Math.floor(u/1.2)%2?31.6:36.4,-1.8,1.4]]},u%1.2,null);
  const A=[1,1,0,1,1],B=[1,0,1,1,0],n=Math.floor(u/.62),s=clamp(w/17,20,38),x=w/2-s*2.7;c.fillStyle='#1c040be8';c.beginPath();c.roundRect(w/2-s*5,h-s*4.1,s*10,s*3.7,s*.5);c.fill();
- [[A,'#fbc62c',T(['Yellow','হলুদ'])],[B,'#7f9dff',T(['Blue','নীল'])]].forEach(([r,col,name],j)=>{const y=h-s*(j?1.25:2.95);big(c,name,x-s*.4,y,s*.62,col,'right');let g=0;r.forEach((v,i)=>{const on=i*2+j<n;if(on)g+=v;c.beginPath();c.arc(x+s*.6+i*s*1.05,y,s*.38,0,7);c.fillStyle=on?v?GOOD:RED:'#ffffff2e';c.fill()});big(c,N(g),w/2+s*4.15,y,s*.95)})}};
+ [[A,'#f2a9bb',T(['Maroon','মেরুন'])],[B,'#ffffff',T(['White','সাদা'])]].forEach(([r,col,name],j)=>{const y=h-s*(j?1.25:2.95);big(c,name,x-s*.4,y,s*.62,col,'right');let g=0;r.forEach((v,i)=>{const on=i*2+j<n;if(on)g+=v;c.beginPath();c.arc(x+s*.6+i*s*1.05,y,s*.38,0,7);c.fillStyle=on?v?GOOD:RED:'#ffffff2e';c.fill()});big(c,N(g),w/2+s*4.15,y,s*.95)})}};
 /* ---------- the pitch with its camera ---------- */
 const AR=1.42;
 function pitch(c,w,h,s,u,prev){
@@ -354,7 +354,7 @@ const still=(c,w,h,key,i,u)=>{const s=FILMS[key][i];s.o?DRAW[s.o](c,w,h,u):pitch
 /* the ten kicks of a shoot-out: a gold ball for a goal, a cross for a miss */
 function pips(c,w,h,[ta,tb],u,N){const r=clamp(w/44,8,13),x0=w/2-r*2.7*2,y=r*2.2,A=[1,0,1,1,u>ta?1:-1],B=[1,1,0,1,u>tb?0:-1];
  c.save();c.fillStyle='#17040ae0';c.beginPath();c.roundRect(x0-r*5.4,y-r*1.6,r*21.4,r*6.2,r);c.fill();
- [A,B].forEach((t,j)=>{const yy=y+j*r*2.9;c.beginPath();c.arc(x0-r*3.2,yy,r*.95,0,7);c.fillStyle=j?'#2a55e0':'#f9c83a';c.fill();
+ [A,B].forEach((t,j)=>{const yy=y+j*r*2.9;c.beginPath();c.arc(x0-r*3.2,yy,r*.95,0,7);c.fillStyle=j?'#fff':'#8a1a3c';c.fill();
   t.forEach((v,i)=>{const x=x0+i*r*2.7;c.beginPath();c.arc(x,yy,r*.95,0,7);if(v===1){c.fillStyle='#22a45d';c.fill()}else{c.strokeStyle=v?'#ffffff70':'#e0241c';c.lineWidth=2;if(v===0){c.fillStyle='#e0241c';c.fill();c.strokeStyle='#fff';c.beginPath();c.moveTo(x-r*.4,yy-r*.4);c.lineTo(x+r*.4,yy+r*.4);c.moveTo(x+r*.4,yy-r*.4);c.lineTo(x-r*.4,yy+r*.4)}c.stroke()}});
   c.fillStyle='#fff';c.font=`800 ${r*1.7}px "Anek Bangla",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(N(t.filter(v=>v===1).length),x0+r*14,yy+1)});c.restore()}
 return{FILMS,open,fromPlay,still,where,label,dial,squad,pips}})();
