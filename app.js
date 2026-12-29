@@ -129,6 +129,7 @@ const WIDE=matchMedia('(min-width:900px) and (min-height:501px)');
 /* the Android file on GitHub. Leave it empty to hide the download button. */
 const APK='https://github.com/munim456/offside/releases/latest/download/Offside.apk';
 const finder=()=>`<div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><label for="find">${t(['Search the rules','নিয়ম খুঁজুন'])}</label><input id="find" type="search" autocomplete="off" placeholder="${t(['Handball, red card, throw-in','হ্যান্ডবল, লাল কার্ড, থ্রো-ইন'])}"><div class="hits" id="hits" aria-live="polite" hidden></div></div>`;
+const checkCard=()=>`<section class="band ai"><div><h2>${t(['Was it offside? Ask the AI','অফসাইড ছিল কি? এআইকে জিজ্ঞাসা করুন'])}</h2><p class="lead">${t(['Give a clip from a match. The AI finds the players, draws the offside line and writes a report. The clip stays on your phone.','ম্যাচের একটি ভিডিও দিন। এআই খেলোয়াড় খুঁজে অফসাইড লাইন আঁকবে ও রিপোর্ট দেবে। ভিডিও আপনার ফোনেই থাকে।'])}</p><a class="btn go" href="#check">${t(['Check a video','ভিডিও যাচাই করুন'])}</a></div><a class="clip" href="#check" tabindex="-1" aria-hidden="true">${img('offside')}<i></i></a></section>`;
 function home(){
  const FAR={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&FAR[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
  const wide=matchMedia('(min-width:900px),(min-width:560px) and (max-height:500px)').matches,film='art/hero-'+(wide?'wide':'tall');
@@ -136,6 +137,7 @@ function home(){
  <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
  <div class="do"><a class="btn" href="#offside">${t(['Watch offside in 3D','৩ডি-তে অফসাইড দেখুন'])}</a><a class="btn line" href="#referee">${t(['Test yourself','নিজেকে যাচাই করুন'])}</a></div></section>
  <section class="band ask">${finder()}</section>
+ ${checkCard()}
  ${Scores.today()}
  <section class="band"><h2>${t(['See every rule happen','প্রতিটি নিয়ম চোখে দেখুন'])}</h2><div class="swipe shots">${[...new Set(['offside','penalty','fouls','freekick','goal','var',...ORDER()])].map(k=>`<a href="${to(k)}"><img src="art/see-${k}.webp" width="520" height="400" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>${t(LAW[k].t)}</span></a>`).join('')}</div></section>
  <section class="band pitchy"><div><h2>${t(['Tap the pitch to find a rule','মাঠে ট্যাপ করে নিয়ম খুঁজুন'])}</h2><p class="lead">${t(['Each name sits where that rule usually matters.','যে নিয়ম যেখানে বেশি লাগে, নামটি সেখানেই আছে।'])}</p></div>
@@ -183,7 +185,8 @@ function rules(){
  $('#find').addEventListener('input',search);
 }
 function news(){$('#app').innerHTML=`<section class="band"><h1>${t(['New this season','এই মৌসুমে নতুন'])}</h1><p class="lead">${t(['What changed in the 2026/27 rules.','২০২৬/২৭ সালের নিয়মে যা বদলেছে।'])}</p><ul class="list new">${NEW.map(n=>`<li><b>${num(n[0])}<small>${t(n[1])}</small></b><p>${t(n[2])}</p></li>`).join('')}</ul></section>
- <section class="band ai"><div><span class="soon">${t(['Coming soon','শিগগিরই আসছে'])}</span><h2>${t(['AI referee','এআই রেফারি'])}</h2><p class="lead">${t(['Add a short video of a foul or any other moment. You will get a simple report on how it should be handled in a real match.','ফাউল বা যেকোনো মুহূর্তের ছোট ভিডিও দিন। আসল ম্যাচে সেটি কীভাবে সামলানো উচিত, তার সহজ রিপোর্ট পাবেন।'])}</p>${li([['What happened','কী ঘটেছে'],['The likely decision and any card','সম্ভাব্য সিদ্ধান্ত ও কার্ড'],['How play restarts','খেলা কীভাবে আবার শুরু হবে'],['The rule behind it, and how sure the AI is','কোন নিয়মে, আর এআই কতটা নিশ্চিত']])}<button class="btn" disabled>${t(['Add a video (not active yet)','ভিডিও দিন (এখনো চালু হয়নি)'])}</button></div>
+ ${checkCard()}
+ <section class="band ai"><div><span class="soon">${t(['Coming soon','শিগগিরই আসছে'])}</span><h2>${t(['AI referee for fouls','ফাউলের জন্য এআই রেফারি'])}</h2><p class="lead">${t(['Add a short video of a foul or any other moment. You will get a simple report on how it should be handled in a real match.','ফাউল বা যেকোনো মুহূর্তের ছোট ভিডিও দিন। আসল ম্যাচে সেটি কীভাবে সামলানো উচিত, তার সহজ রিপোর্ট পাবেন।'])}</p>${li([['What happened','কী ঘটেছে'],['The likely decision and any card','সম্ভাব্য সিদ্ধান্ত ও কার্ড'],['How play restarts','খেলা কীভাবে আবার শুরু হবে'],['The rule behind it, and how sure the AI is','কোন নিয়মে, আর এআই কতটা নিশ্চিত']])}<button class="btn" disabled>${t(['Add a video (not active yet)','ভিডিও দিন (এখনো চালু হয়নি)'])}</button></div>
  <div class="clip" aria-hidden="true">${img('tackle')}<i></i></div></section>`}
 function referee(){
  $('#app').innerHTML=`<section class="band"><h1>${t(['You are the referee','এবার আপনি রেফারি'])}</h1><p class="lead">${t(['Watch each play and decide: offside, or play on?','খেলাটি দেখে সিদ্ধান্ত দিন: অফসাইড, নাকি খেলা চলবে?'])}</p><div class="prog" id="prog" aria-hidden="true"></div><div class="quiz" id="quiz"></div></section>`;
@@ -322,6 +325,7 @@ function offside(){
  const seg=(o,d)=>Object.entries(o).map(([k,v])=>`<button data-${d}="${k}">${t(v)}</button>`).join('');
  $('#app').innerHTML=`<section class="band rule"><div class="head"><h1>${t(['The offside rule','অফসাইডের নিয়ম'])}</h1><p class="lead">${t(['Six cameras. Drag the picture to look around.','ছয়টি ক্যামেরা। ছবি টেনে চারপাশ দেখুন।'])}</p></div>${film('offside')}
  <div class="read"><div class="words">${words('offside')}</div></div></section>
+ ${checkCard()}
  <section class="band"><h2>${t(['Move the players yourself','নিজে খেলোয়াড় সরিয়ে দেখুন'])}</h2><p class="lead">${t(['Drag the players or the ball. The red area is where the marked attacker would be in an offside position.','খেলোয়াড় বা বল টেনে সরান। লাল অংশে থাকলে চিহ্নিত আক্রমণকারী অফসাইড অবস্থানে।'])}</p>
  <div class="sim"><div><div id="field" class="field" role="group" aria-label="${t(['Offside pitch','অফসাইডের মাঠ'])}"><canvas aria-hidden="true"></canvas><span id="linelab"></span>${['t0','t1','t2','t3','a','b'].map(d=>`<button class="drag${d==='b'?' small':''}" data-d="${d}" aria-label="${d==='a'?t(['Attacker','আক্রমণকারী']):d==='b'?t(['Ball','বল']):d==='t0'?t(['Goalkeeper','গোলরক্ষক']):t(['Defender','ডিফেন্ডার'])+' '+num(d[1])}. ${t(['Drag, or use the arrow keys','টানুন, বা তীরচিহ্নের বোতাম চাপুন'])}"></button>`).join('')}</div><div class="key"><span><i style="background:var(--card)"></i>${t(['Attackers','আক্রমণকারী'])}</span><span><i style="background:#2246c4"></i>${t(['Defenders','ডিফেন্ডার'])}</span><span><i style="background:#f2549b"></i>${t(['Goalkeeper','গোলরক্ষক'])}</span></div></div>
  <div class="ctl"><div class="call" id="call" aria-live="polite"></div>
@@ -452,6 +456,7 @@ function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,
 const Seven=SevenWins({$,t,num,panel,toast,img,DB});
 const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),forget:()=>DO.forget()});
 const Scores=OffsideMatches({$,t,num,DB,bn:()=>L});
+const Check=OffsideCheck({$,$$,t,num,toast,bn:()=>L});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
@@ -460,6 +465,8 @@ game:[Seven.page,['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5
 news:[news,['New','নতুন']],
 /* opens from the Match scores card on Home */
 matches:[Scores.page],
+/* opens from Home, the offside page and the New page */
+check:[Check.page],
 /* every rule has its own address, such as #law-corner */
 law:[law],
 /* no icon: these open from the account button, not the menu */
@@ -479,7 +486,7 @@ function render(top){
  if(top){scrollTo(0,0);if(!Art.calm()){const o=Object.keys(PAGES),d=Math.sign(o.indexOf(page())-o.indexOf(was));$('#app').animate({opacity:[0,1],translate:[`${d*26}px 0`,'0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}}
  was=page()}
 /* marks the open page in the menu and slides the gold marker to it */
-const TAB={news:'home',matches:'home',law:'rules'};
+const TAB={news:'home',matches:'home',law:'rules',check:'offside'};
 function tabs(){
  const k=TAB[page()]||page();$$('#nav a').forEach(a=>{if(a.dataset.tab===k)a.setAttribute('aria-current',k===page()?'page':'true');else a.removeAttribute('aria-current')});
  const i=$('#nav [aria-current] i'),b=$('#nav b');b.hidden=!i;if(!i)return;

@@ -24,6 +24,7 @@ Offside is for new fans and players who want to understand the game without read
 |---|---|
 | **All the rules** | The 17 Laws and video review (VAR), each with a short 3D film and easy words. On phones without 3D, the films play as flat drawings. |
 | **The offside rule** | Watch it from six cameras, then drag the players yourself to see who is offside. |
+| **Offside video check** | Give a clip or a photo. AI on your own device finds the players, draws the offside line and writes a report. |
 | **What just happened?** | Pick what you saw in a match, such as a cancelled goal or a red card, and find out why. |
 | **You are the referee** | Watch a play and make the call. There are 7 easy, 10 medium and 15 hard questions. |
 | **Win all seven** | Draw past World Cup squads from 1970 to 2026, pick your eleven, and try to win seven matches. You can also play a friend with a six-digit room code. |
@@ -72,6 +73,7 @@ These need [Node.js](https://nodejs.org) and nothing else.
 ```sh
 node tools/test_game.mjs   # the game's rules and difficulty
 node tools/test_quiz.mjs   # question counts, and that every picture agrees with its answer
+node tools/test_check.mjs  # the offside sums of the video check
 ```
 
 ### Publishing a change
@@ -97,11 +99,12 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing. E
 - `men.js`, `art/men-data.js`, `art/man-*.webp`, `art/cloth.webp`, `art/crowd.webp`: the footballers in the 3D rules: three bodies with bones, and short recorded movements. `tools/art/men/` makes them.
 - `account.js`, `account.css`: optional accounts (log in, sign up, password, account page). Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
 - `matches.js`, `matches.css`: match scores and league tables for the top five European leagues and the Champions League. `supabase/08_scores.sql` collects them from [football-data.org](https://www.football-data.org) once a minute; the app only reads that copy. The steps to switch it on are at the top of that file. The page must keep the line "Football data provided by the Football-Data.org API", and must not show club badges, which need each club's consent.
+- `check.js`, `check.css`, `offside-ai.js`: the offside video check. `offside-ai.js` finds people with YOLOX-Nano, sorts them by shirt colour, finds the pitch lines and does the sums; `check.js` is the page. Nothing is uploaded. `vendor/ai/` holds the model and its engine, downloaded the first time somebody uses the check. `art/check-demo.mp4` is our own 3D example.
 - `sw.js`: keeps the app on the device for offline use.
 - `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed.
 - `privacy.html`: the privacy page.
 - `supabase/`: run the files in number order to create the tables, security rules and content.
-- `vendor/`, `fonts/`: supabase-js (MIT), three.js (MIT) and Anek Bangla (SIL Open Font License), served from here so nothing depends on another site.
+- `vendor/`, `fonts/`: supabase-js (MIT), three.js (MIT), ONNX Runtime Web (MIT), YOLOX-Nano (Apache 2.0) and Anek Bangla (SIL Open Font License), served from here so nothing depends on another site.
 - `docs/`: the pictures in this README.
 
 </details>
