@@ -62,3 +62,9 @@
 .sts i{grid-column:1/-1;display:flex;gap:4px;height:7px;justify-content:space-between}.sts u{background:#f9c83a;border-radius:4px}.sts u+u{background:#fff5ef}
 .sth span:before,.sth span+span:after{content:'';display:inline-block;width:12px;height:12px;border-radius:4px;background:#f9c83a;margin-inline-end:7px}.sth span+span:before{display:none}.sth span+span:after{background:#fff5ef;margin-inline:7px 0}
 .credit{margin-top:14px;font-size:13px;color:var(--soft)}
+/* other matches: under the details on phones, beside them on computers */
+.more6 .lg{margin-top:12px;max-width:none}.info .more6{margin-top:30px}.more6 h2{margin-bottom:0}.more6 h3{font-size:16px;color:var(--soft)}
+.info .none{padding:18px;border-radius:16px;background:var(--raise)}
+@media(min-width:1100px) and (min-height:501px){.info{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:56px;align-items:start}.info .more6{margin:0}.info :is(.facts2,.last,.vs,.evs,.sts,.sth){max-width:none}.info .two{gap:30px}}
+@media(min-width:900px) and (min-height:501px){#today .lg{max-width:none}#today .lg ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;background:none;border-radius:0}#today .lg li{border:0;border-radius:18px;background:var(--raise)}#today .lg li.on{background:var(--grass)}#today .lg li a{min-height:110px}}
+.soon6{margin-top:26px}

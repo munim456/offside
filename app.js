@@ -180,7 +180,7 @@ var:a=>`<div class="monitor" aria-live="polite">${a.map(([h,p],i)=>`<div class="
 const words=k=>{const a=(EXPLAIN[k]||[]).map(([h,p])=>[t(h),t(p)]);return a.length?(FORM[k]||(a=>a.map(([h,p])=>`<div class="qa"><h3>${h}</h3><p>${p}</p></div>`).join('')))(a):''};
 /* a fact that lists two or three cases is shown as that many cards. If its text is edited and no longer fits, it stays one line */
 const CASES={fouls:3,freekick:2};
-const sized=s=>s.replace(/[0-9০-৯]+(?:\.[0-9০-৯]+)?(?: (?:m(?![a-z])|মিটার))?/g,'<b>$&</b>');
+const sized=s=>s.replace(/[0-9০-৯]+(?:\.[0-9০-৯]+)?(?: (?:m(?![a-z])|মিটার),?)?/g,'<b>$&</b>');
 const gist=(k,f)=>{const n=CASES[k],one=n&&f[0]?t(f[0]).split(/(?<=[.।])\s+/):[],cut=n&&one.length===n;
  return(cut?`<ul class="cases">${one.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+`<ul class="facts">${(cut?f.slice(1):f).map(x=>`<li>${sized(t(x))}</li>`).join('')}</ul>`};
 const layout=()=>{
@@ -326,7 +326,7 @@ function level(n){qi=0;ans=[];DB?.newAttempt();useFresh();lv=n;asked=n===null?[]
 const many=n=>L?`${num(n)}টি প্রশ্ন`:`${n} questions`;
 function quiz(){
  const el=$('#quiz');if(!el)return;
- if(lv===null){$('#prog').innerHTML='';el.className='quiz levels';el.innerHTML=LEVELS.map((l,i)=>{const n=QUIZ.filter(q=>q.lv===i).length;return n?`<button class="level l${i}" data-quiz="l${i}"><i class="cards" aria-hidden="true"></i><span><b>${t(l)}</b><small>${t(l.slice(2))}</small></span><em>${many(n)}</em></button>`:''}).join('');return}
+ if(lv===null){$('#prog').innerHTML='';el.className='quiz levels';el.innerHTML=LEVELS.map((l,i)=>{const n=QUIZ.filter(q=>q.lv===i).length;return n?`<button class="level l${i}" data-quiz="l${i}"><i class="cards" aria-hidden="true"></i><span><b>${t(l)}</b><small>${t(l.slice(2))}</small></span><em>${many(n)}</em>${img(['offside','goalp','var'][i])}</button>`:''}).join('');return}
  el.className='quiz';const swap=`<button class="change" data-quiz="levels">${t(['Change level','লেভেল বদলান'])}</button>`;
  $('#prog').innerHTML=asked.map((q,i)=>`<i class="${ans[i]===undefined?i===qi?'now':'':ans[i]===q.off?'ok':'no'}"></i>`).join('');
  if(qi>=asked.length){const n=ans.filter((a,i)=>a===asked[i].off).length;el.innerHTML=`<div class="score">${img(n===asked.length?'trophy':'referee')}</div><div class="q"><h3>${L?`${num(asked.length)}টির মধ্যে ${num(n)}টি সঠিক`:`${n} of ${asked.length} calls correct`}</h3><p>${t(['Level:','লেভেল:'])} <b>${t(LEVELS[lv])}</b></p>${lv<2?`<button class="btn" data-quiz="l${lv+1}">${t([`Play ${LEVELS[lv+1][0]}`,`${LEVELS[lv+1][1]} লেভেল খেলুন`])}</button><button class="btn line" data-quiz="l${lv}">${t(['Start again','আবার শুরু করুন'])}</button>`:`<button class="btn" data-quiz="l${lv}">${t(['Start again','আবার শুরু করুন'])}</button>`}${swap}</div>`;if(!Art.calm())el.querySelector('img').animate({scale:[.5,1.06,1],opacity:[0,1,1]},{duration:520,easing:'ease-out'});if(n===asked.length)Art.confetti();return}

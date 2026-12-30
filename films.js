@@ -317,7 +317,7 @@ function open(root,key,t,num){
  T=t;N=num;const S=typeof key==='string'?FILMS[key]:key,mode=typeof key==='string'?'all':'few',cv=root.querySelector('.note'),steps=[...root.querySelectorAll('[data-step]')],btn=root.querySelector('.again'),eyes=[...root.querySelectorAll('[data-angle]')];
  let i=0,u=0,last=0,going=!calm(),from=null,sim=null;const len=s=>s.d||LEN,deep=()=>!!sim&&!sim.lost&&sim.owner===root&&(!S[i].o||!!S[i].m);let seen=0;
  const show=()=>{steps.forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'));btn.dataset.on=going?'1':'';btn.setAttribute('aria-label',going?t(['Pause','থামান']):t(['Play','চালান']));
-  root.querySelector('.cap').innerHTML=T(S[i].c);
+  root.querySelector('.cap').innerHTML=S.map((s,j)=>`<span${j===i?'':' class="off"'}>${T(s.c)}</span>`).join('');
   root.classList.toggle('flat',!deep());eyes.forEach(b=>{b.disabled=!sim||sim.lost;b.setAttribute('aria-pressed',!!sim&&kept[mode]===b.dataset.angle)})};
  const st=Art.stage(cv,'scene',(F,now)=>{
   const dt=clamp(now-last,0,.06);last=now;if(going)u+=dt;

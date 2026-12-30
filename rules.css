@@ -18,10 +18,11 @@
 .lay:is(.law-field,.law-referee,.law-goalkick,.law-offside,.law-time,.law-goal) .film :is(.screen,.angles){grid-column:1}
 .lay:is(.law-field,.law-referee,.law-goalkick,.law-offside,.law-time,.law-goal) .told{grid-column:2;grid-row:1/3;align-content:center}
 .lay:is(.law-field,.law-referee,.law-goalkick,.law-offside,.law-time,.law-goal) .gist{grid-column:1/-1}
-.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner)>.film{grid-column:1}
-.lay:is(.law-players,.law-officials,.law-inout,.law-fouls,.law-freekick,.law-throwin){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.lay:is(.law-players,.law-officials,.law-inout,.law-fouls,.law-freekick,.law-throwin)>.film{grid-column:2;grid-row:2}
-.lay:is(.law-players,.law-officials,.law-inout,.law-fouls,.law-freekick,.law-throwin) .gist{grid-column:1;grid-row:2}}
+/* the short answer and the steps fill the column beside the film */
+.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner,.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin){grid-template-rows:auto auto auto 1fr;row-gap:0}.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner,.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin)>.film{display:contents}.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner,.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin) .screen{grid-row:2/4;align-self:start}.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner,.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin) .angles{grid-row:4;align-self:start;margin-top:10px}.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner,.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin) .gist{grid-row:2;align-self:start}.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner,.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin) .told{grid-row:3/5;align-self:start;margin-top:20px}.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner,.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin) :is(.head,.long){margin-bottom:28px}.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner,.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin) .long{margin-top:36px}
+.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner) :is(.screen,.angles){grid-column:1}.lay:is(.law-ball,.law-kit,.law-var,.law-kickoff,.law-corner) :is(.gist,.told){grid-column:2}
+.lay:is(.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.lay:is(.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin) :is(.screen,.angles){grid-column:2}.lay:is(.law-players,.law-officials,.law-inout,.law-freekick,.law-throwin) :is(.gist,.told){grid-column:1}
+.law-fouls{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.law-fouls>.film{grid-column:2;grid-row:2}.law-fouls .gist{grid-column:1;grid-row:2;align-self:start}}
 
 /* the pitch: the words stand on the grass, and white lines mark the areas */
 .law-field .text{display:block;border:3px solid #fff;background:repeating-linear-gradient(#17743f 0 90px,#156a39 90px 180px)}
@@ -96,7 +97,7 @@
 
 /* penalty: everything in the middle, on the spot */
 .law-penalty :is(.head,.gist,.long){text-align:center;justify-items:center}.law-penalty .head .lead{margin-inline:auto}
-.law-penalty .facts{gap:18px;max-width:34ch;font-size:20px}.law-penalty .facts li:first-child{font-size:24px;font-weight:700;line-height:1.25}.law-penalty .facts li:first-child b{display:block;font-size:4.2em;line-height:.9;font-stretch:76%;color:var(--card)}
+.law-penalty .facts{gap:18px;max-width:34ch;font-size:20px}.law-penalty .facts li:first-child{font-size:24px;font-weight:700;line-height:1.25}.law-penalty .facts li:first-child b{display:block;font-size:clamp(3em,20vw,4.2em);line-height:.9;font-stretch:76%;color:var(--card)}
 .law-penalty .words{gap:0;max-width:52ch}.law-penalty .qa::before{content:"";justify-self:center;width:13px;height:13px;margin:20px 0 10px;border-radius:50%;background:#fff}
 
 /* throw-in: question and answer thrown from one side to the other */

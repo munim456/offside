@@ -107,6 +107,12 @@ function drawToday(){
  const list=matches().filter(m=>dayOf(m.at)===shift(0)).sort((a,b)=>ON.includes(b.s)-ON.includes(a.s)||(a.s==='FINISHED')-(b.s==='FINISHED')).slice(0,3);
  e.innerHTML=`<h2>${t(['Match scores','ম্যাচের স্কোর'])}</h2>${list.length?fresh()+`<div class="lg"><ul>${list.map(row).join('')}</ul></div>`:`<p class="lead">${t(['No matches today in the top leagues.','সেরা লিগগুলোতে আজ কোনো ম্যাচ নেই।'])}</p>`}<a class="btn" href="#matches">${t(['See all scores and tables','সব স্কোর ও তালিকা দেখুন'])}</a>`;e.hidden=false;e.onclick=x=>{if(x.target.closest('[data-refresh]'))refresh()};if(back)$(back)?.focus({preventScroll:true})}
 /* ---------- one match ---------- */
+/* under or beside a match: the ones closest to it in time, its own league first, so a short page is never empty */
+function others(m){
+ const at=m?Date.parse(m.at):now(),gap=x=>Math.abs(Date.parse(x.at)-at)+(m&&x.c!==m.c?36e5*6:0);
+ const l=matches().filter(x=>x!==m).sort((a,b)=>gap(a)-gap(b)).slice(0,6).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
+ if(!l.length)return'';
+ return`<aside class="more6"><h2>${t(['Other matches','অন্য ম্যাচ'])}</h2>${[...new Set(l.map(x=>dayOf(x.at)))].map(d=>`<div class="lg"><h3>${dayName(d)}</h3><ul>${l.filter(x=>dayOf(x.at)===d).map(row).join('')}</ul></div>`).join('')}</aside>`}
 const STAGE={FINAL:['Final','ফাইনাল'],SEMI_FINALS:['Semi-final','সেমিফাইনাল'],QUARTER_FINALS:['Quarter-final','কোয়ার্টার ফাইনাল'],LAST_16:['Round of 16','শেষ ষোলো'],PLAYOFFS:['Play-off','প্লে-অফ']};
 const PART={match:['Match','ম্যাচ'],line:['Lineups','একাদশ'],stats:['Stats','পরিসংখ্যান'],form:['Form','ফর্ম'],season:['Season','মৌসুম'],meet:['Past meetings','আগের দেখা']};
 const matchId=()=>+/^#match-(\d+)$/.exec(location.hash)?.[1];
@@ -151,14 +157,16 @@ function side(s,name,d){
 const STAT=[['Possession',['Possession','বল দখল'],v=>Math.round(v*100)+'%'],['Expected Goals',['Expected goals','সম্ভাব্য গোল'],v=>v.toFixed(2)],['shots',['Shots','শট']],['Shots on target',['Shots on target','লক্ষ্যে শট']],['Total passes',['Passes','পাস']],['acc',['Passes completed','সফল পাস'],v=>Math.round(v*100)+'%'],
  ['Corners',['Corners','কর্নার']],['Offsides',['Offsides','অফসাইড']],['Fouls',['Fouls','ফাউল']],['Tackles',['Tackles','ট্যাকল']],['Goalkeeper saves',['Saves','গোলকিপারের সেভ']],['Yellow cards',['Yellow cards','হলুদ কার্ড']],['Red cards',['Red cards','লাল কার্ড']]];
 const late=m=>extraState==='ok'?none(over(m)?['These are not available for this match.','এই ম্যাচের জন্য এগুলো পাওয়া যায়নি।']:['These are not in yet. Check again in a few minutes.','এগুলো এখনো আসেনি। কয়েক মিনিট পরে আবার দেখুন।']):waiting();
+/* before kick-off there is little to say, so the page also shows how both teams have been playing */
+const soon=m=>began(m)||!(m.hi&&m.ai)||!extra['form-'+m.c]?'':`<div class="soon6">${VIEW.form(m)}</div>`;
 const VIEW={
  line(m){
   const l=extra['line-'+m.id];
-  if(!l)return extraState==='ok'&&!began(m)?none(['The lineups appear here about half an hour before kick-off.','খেলা শুরুর প্রায় আধা ঘণ্টা আগে একাদশ এখানে আসে।']):late(m);
+  if(!l)return extraState==='ok'&&!began(m)?none(['The lineups appear here about half an hour before kick-off.','খেলা শুরুর প্রায় আধা ঘণ্টা আগে একাদশ এখানে আসে।'])+soon(m):late(m);
   const d=deeds(m.id);return`<div class="two">${side(l.h,m.h,d)}${side(l.a,m.a,d)}</div>`},
  stats(m){
   const s=extra['info-'+m.id]?.st;
-  if(!s)return extraState==='ok'&&!began(m)?none(['Match stats appear here once the match is under way.','খেলা শুরু হলে পরিসংখ্যান এখানে আসে।']):late(m);
+  if(!s)return extraState==='ok'&&!began(m)?none(['Match stats appear here once the match is under way.','খেলা শুরু হলে পরিসংখ্যান এখানে আসে।'])+soon(m):late(m);
   const v={...s};
   if(s['Shots on target']&&s['Shots off target']&&s['Blocked shots'])v.shots=[0,1].map(i=>s['Shots on target'][i]+s['Shots off target'][i]+s['Blocked shots'][i]);
   if(s['Successful passes']&&s['Total passes']?.every(x=>x>0))v.acc=[0,1].map(i=>s['Successful passes'][i]/s['Total passes'][i]);
@@ -171,7 +179,7 @@ const VIEW={
    [['Half-time score','বিরতির সময় স্কোর'],scored(m)&&Number.isFinite(m.hh)&&Number.isFinite(m.ha)&&!(m.s==='IN_PLAY'&&now()-Date.parse(m.at)<45*6e4)?num(m.hh)+'-'+num(m.ha):''],
    [['Referee','রেফারি'],m.ref?esc(m.ref):''],
    [['Stadium','স্টেডিয়াম'],[extra['info-'+m.id]?.v,extra['info-'+m.id]?.vc].filter(Boolean).map(esc).join(', ')]],ev=events(m);
-  return ev+`<dl class="facts2">${list.filter(x=>x[1]).map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`},
+  return ev+`<dl class="facts2">${list.filter(x=>x[1]).map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`+soon(m)},
  form(m){
   const f=extra['form-'+m.c];if(!f)return waiting();
   const one=(id,name)=>{
@@ -200,12 +208,12 @@ function match(){
 function drawMatch(){
  const e=$('#fx'),m=matches().find(x=>x.id===matchId()),back=held(e),roll=e.querySelector('.roll')?.scrollLeft;
  const bar=`<div class="bar2 fbar"><a class="back2" href="#matches">${t(['All matches','সব ম্যাচ'])}</a>${again()}</div>`;
- if(!m){e.innerHTML=bar+`<section class="band">${none(board?['This match is no longer on the list.','এই ম্যাচ আর তালিকায় নেই।']:state==='fail'?['The scores did not load. Check your internet and try again.','স্কোর আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:['Getting the scores…','স্কোর আনা হচ্ছে…'])}</section>`;return}
+ if(!m){e.innerHTML=bar+`<section class="band">${none(board?['This match is no longer on the list.','এই ম্যাচ আর তালিকায় নেই।']:state==='fail'?['The scores did not load. Check your internet and try again.','স্কোর আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:['Getting the scores…','স্কোর আনা হচ্ছে…'])}${board?others():''}</section>`;return}
  $('#fixture h1').innerHTML=`${team(m.h)} ${t(['v','বনাম'])} ${team(m.a)}`;$('#where').textContent=$('#fixture h1').textContent;
  const parts=Object.keys(PART).filter(k=>['match','line','stats'].includes(k)||(m.hi&&m.ai));if(!parts.includes(part))part='match';
  e.innerHTML=bar+`<div class="fx${ON.includes(m.s)&&!old()?' on':''}"><p>${t(LEAGUE[m.c])}</p><div class="fc">${face(m)}</div></div>
   <div class="parts" role="group" aria-label="${t(['Match details','ম্যাচের বিস্তারিত'])}">${pick('part',parts.map(k=>[k,t(PART[k])]),part)}</div>
-  <section class="band info">${part==='match'?told():''}${VIEW[part](m)}</section>`;
+  <section class="band info"><div>${part==='match'?told():''}${VIEW[part](m)}</div>${others(m)}</section>`;
  const r=e.querySelector('.roll');if(roll)r.scrollLeft=roll;const p=r.querySelector('[aria-pressed=true]');if(p.offsetLeft+p.offsetWidth>r.scrollLeft+r.clientWidth||p.offsetLeft<r.scrollLeft)r.scrollLeft=p.offsetLeft-20;
  if(back)$(back)?.focus({preventScroll:true})}
 async function details(quick){
