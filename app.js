@@ -414,7 +414,14 @@ const DB=(()=>{
   await idle();
   busy=true;clearTimeout(timer);
   try{return await run(await ready)}finally{busy=false;flush()}}
- return{content,client:()=>ready,
+ /* public rows, read directly: no login needed, so nothing waits for the account */
+ async function read(path){
+  const stop=new AbortController(),late=setTimeout(()=>stop.abort(),12e3);
+  try{
+   const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{apikey:SUPABASE_KEY},signal:stop.signal,cache:'no-store'}),data=await r.json();
+   if(!r.ok)throw Object.assign(Error(data.message||'Answer '+r.status),{code:data.code});return data}
+  finally{clearTimeout(late)}}
+ return{content,read,client:()=>ready,
   /* Without an account, a visitor may already have answers. A new account keeps them, because it is the same visitor. */
   signup:(email,password,data,emailRedirectTo)=>hold(async c=>{
    const{session}=must(await c.auth.getSession());
@@ -479,7 +486,7 @@ function render(top){
  reset();useFresh();document.documentElement.lang=L?'bn':'en';
  $('#brand').innerHTML=`<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2v24" stroke="#fff5ef" stroke-width="2.4" stroke-linecap="round"/><path d="M4 3h9v7H4zM13 10h9v7h-9z" fill="#d42a20"/><path d="M13 3h9v7h-9zM4 10h9v7H4z" fill="#f9c83a"/></svg>${t(['Offside','অফসাইড'])}`;
  $('#lang-en').setAttribute('aria-pressed',!L);$('#lang-bn').setAttribute('aria-pressed',!!L);
- $('#foot').innerHTML=`<p>${t(['A plain-language guide with original drawings, based on the Laws of the Game 2026/27. It is not an official publication. In a match, the official text and the referee decide.','ফুটবলের আইন ২০২৬/২৭ অবলম্বনে সহজ ভাষার গাইড, ছবিগুলো নিজস্ব। এটি অফিসিয়াল প্রকাশনা নয়। ম্যাচে অফিসিয়াল নিয়ম ও রেফারির সিদ্ধান্তই চলবে।'])}</p><p><a href="https://www.theifab.com/documents">${t(['Official rule books, this season and past years (IFAB)','অফিসিয়াল নিয়মের বই, এই মৌসুম ও আগের বছরগুলো (IFAB)'])}</a></p><div class="links"><a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a><button data-do="forget">${t(['Delete my saved data','আমার সংরক্ষিত তথ্য মুছুন'])}</button></div>`;
+ $('#foot').innerHTML=`<p>${t(['A plain-language guide with original drawings, based on the Laws of the Game 2026/27. It is not an official publication. In a match, the official text and the referee decide.','ফুটবলের আইন ২০২৬/২৭ অবলম্বনে সহজ ভাষার গাইড, ছবিগুলো নিজস্ব। এটি অফিসিয়াল প্রকাশনা নয়। ম্যাচে অফিসিয়াল নিয়ম ও রেফারির সিদ্ধান্তই চলবে।'])}</p><p><a href="https://www.theifab.com/documents">${t(['Official rule books, this season and past years (IFAB)','অফিসিয়াল নিয়মের বই, এই মৌসুম ও আগের বছরগুলো (IFAB)'])}</a></p><div class="links"><a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a><button data-do="forget">${t(['Delete my saved data','আমার সংরক্ষিত তথ্য মুছুন'])}</button></div><p class="credit">Football data provided by the Football-Data.org API. Lineups and match stats: Highlightly.</p>`;
  $('#nav').setAttribute('aria-label',t(['Main menu','মূল মেনু']));
  if($('#nav').dataset.lang!==String(L)){$('#nav').dataset.lang=L;$('#nav').innerHTML='<b aria-hidden="true"></b>'+Object.entries(PAGES).filter(([,p])=>p[2]).map(([k,p])=>`<a href="#${k}" data-tab="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></i><span>${t(p[1])}</span></a>`).join('')}
  tabs();
