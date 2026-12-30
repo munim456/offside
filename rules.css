@@ -1,10 +1,10 @@
 /* One layout for each rule page. Every page has the same parts: .film, .gist (In short), .long (In more detail).
    Each block below only arranges them, taking its form from the rule itself. */
-.lay{gap:22px}.lay .text{display:contents}
-.lay .gist,.lay .long{display:grid;gap:14px;align-content:start}
-.lay .end{display:grid;gap:10px}
-.lay .words{display:grid;gap:14px}.lay .words p,.lay .words h3{margin:0}.lay .words p{color:inherit}.lay .qa{display:grid;gap:6px;align-content:start}
-.lay .facts b{font-weight:800;white-space:nowrap}.lay .facts{font-size:18px;line-height:1.45}
+.lay{gap:16px}.lay .text{display:contents}
+.lay .gist,.lay .long{display:grid;gap:10px;align-content:start}
+.lay .end{display:grid;gap:8px}
+.lay .words{display:grid;gap:10px}.lay .words p,.lay .words h3{margin:0}.lay .words p{color:inherit}.lay .qa{display:grid;gap:6px;align-content:start}
+.lay .facts b{font-weight:800;white-space:nowrap}.lay .facts{font-size:15.5px;line-height:1.45}
 /* no marker in front of the facts, for the layouts that draw their own */
 .lay:where(.law-field,.law-ball,.law-players,.law-goal,.law-time,.law-penalty,.law-throwin,.law-inout,.law-kickoff,.law-corner,.law-officials) .facts li{padding:0}
 .lay:where(.law-field,.law-ball,.law-players,.law-goal,.law-time,.law-penalty,.law-throwin,.law-inout,.law-kickoff,.law-corner,.law-officials) .facts li::before{content:none}
@@ -12,9 +12,9 @@
 @media(max-width:899px),(max-height:500px){.lay:is(.law-players,.law-inout,.law-time)>.head{order:-2}.lay:is(.law-players,.law-inout,.law-time) .gist{order:-1}}
 /* computers: the film is wide with its steps beside it, or on the left, or on the right */
 @media(min-width:900px) and (min-height:501px){
-.lay{gap:28px 48px}.lay .film{position:static}.lay>.film,.lay .long,.lay .end{grid-column:1/-1}.lay .gist{align-self:center}
+.lay{gap:20px 35px}.lay .film{position:static}.lay>.film,.lay .long,.lay .end{grid-column:1/-1}.lay .gist{align-self:center}
 .lay .end{grid-template-columns:auto minmax(0,560px);justify-content:space-between;align-items:center}.law-offside .end{display:none}
-.lay:is(.law-field,.law-referee,.law-goalkick,.law-offside,.law-time,.law-goal)>.film{grid-template-columns:minmax(0,7fr) minmax(0,4fr);column-gap:32px}
+.lay:is(.law-field,.law-referee,.law-goalkick,.law-offside,.law-time,.law-goal)>.film{grid-template-columns:minmax(0,7fr) minmax(0,4fr);column-gap:23px}
 .lay:is(.law-field,.law-referee,.law-goalkick,.law-offside,.law-time,.law-goal) .film :is(.screen,.angles){grid-column:1}
 .lay:is(.law-field,.law-referee,.law-goalkick,.law-offside,.law-time,.law-goal) .told{grid-column:2;grid-row:1/3;align-content:center}
 .lay:is(.law-field,.law-referee,.law-goalkick,.law-offside,.law-time,.law-goal) .gist{grid-column:1/-1}
@@ -26,18 +26,18 @@
 
 /* the pitch: the words stand on the grass, and white lines mark the areas */
 .law-field .text{display:block;border:3px solid #fff;background:repeating-linear-gradient(#17743f 0 90px,#156a39 90px 180px)}
-.law-field .gist{padding:20px 18px;border-bottom:3px solid #fff}.law-field .facts{gap:14px}.law-field .facts b{font-size:1.5em;line-height:1;font-stretch:80%}
-.law-field .long{gap:0}.law-field .long>h2{padding:20px 18px 0}.law-field .words{gap:0}.law-field .qa{padding:18px}.law-field .qa+.qa{border-top:3px solid #fff}
+.law-field .gist{padding:14px 13px;border-bottom:3px solid #fff}.law-field .facts{gap:10px}.law-field .facts b{font-size:1.5em;line-height:1;font-stretch:80%}
+.law-field .long{gap:0}.law-field .long>h2{padding:14px 13px 0}.law-field .words{gap:0}.law-field .qa{padding:13px}.law-field .qa+.qa{border-top:3px solid #fff}
 
 /* the ball: big figures, then round cards that roll sideways */
-.law-ball .facts{gap:18px;font-size:21px;line-height:1.4}.law-ball .facts b{font-size:1.9em;line-height:1;font-stretch:78%;color:var(--card)}
-.law-ball .words{grid-auto-flow:column;grid-auto-columns:min(82%,340px);margin-inline:calc(var(--pad)*-1);padding:2px var(--pad) 10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}
+.law-ball .facts{gap:13px;font-size:17px;line-height:1.4}.law-ball .facts b{font-size:1.9em;line-height:1;font-stretch:78%;color:var(--card)}
+.law-ball .words{grid-auto-flow:column;grid-auto-columns:min(82%,340px);margin-inline:calc(var(--pad)*-1);padding:2px var(--pad) 8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}
 .law-ball .words::-webkit-scrollbar{display:none}
-.law-ball .qa{scroll-snap-align:start;align-content:center;padding:38px 28px;border-radius:64px;background:var(--ink);color:var(--on)}
+.law-ball .qa{scroll-snap-align:start;align-content:center;padding:27px 20px;border-radius:64px;background:var(--ink);color:var(--on)}
 
 /* players: the board for a change, then a team sheet whose rows open */
-.law-players .facts{gap:0;border-radius:14px;background:#1c0208;padding:4px 18px}.law-players .facts li{padding-block:14px}.law-players .facts li+li{border-top:2px dotted #ffffff40}.law-players .facts b{font-size:1.7em;line-height:1;font-stretch:78%;color:var(--card)}
-.law-players .words{gap:0;border-top:2px solid var(--ink)}.law-players .qa{display:block;border-bottom:1px solid var(--rule)}.law-players summary{padding-inline:0}.law-players .words .qa p{padding:0 0 18px}
+.law-players .facts{gap:0;border-radius:14px;background:#1c0208;padding:4px 13px}.law-players .facts li{padding-block:14px}.law-players .facts li+li{border-top:2px dotted #ffffff40}.law-players .facts b{font-size:1.7em;line-height:1;font-stretch:78%;color:var(--card)}
+.law-players .words{gap:0;border-top:2px solid var(--ink)}.law-players .qa{display:block;border-bottom:1px solid var(--rule)}.law-players summary{padding-inline:0}.law-players .words .qa p{padding:0 0 13px}
 
 /* kit: labels with a hole for the string */
 .law-kit .qa{position:relative;padding:22px 20px 22px 56px;background:#8f1f40;clip-path:polygon(26px 0,100% 0,100% 100%,26px 100%,0 calc(100% - 26px),0 26px)}
@@ -45,94 +45,94 @@
 .law-kit .qa:nth-child(even){background:#6d1230}
 
 /* the referee: a page from the notebook */
-.law-referee .text{--l:30px;display:block;padding:var(--l) 18px var(--l) 46px;border-radius:4px 18px 18px 4px;color:var(--on);background:linear-gradient(90deg,#0000 33px,#d42a2099 33px 35px,#0000 35px),repeating-linear-gradient(#0000 0 calc(var(--l) - 1px),#2b08111f calc(var(--l) - 1px) var(--l)),var(--ink)}
-.law-referee .text :is(.gist,.long,.words,.qa,.facts){gap:0}.law-referee .text :is(h2,h3,p,li){line-height:var(--l)}.law-referee .text h2{font-size:25px;margin-bottom:var(--l)}
-.law-referee .facts{font-size:17px}.law-referee .facts li::before{background:var(--red);top:8px}.law-referee .facts li{margin-bottom:var(--l)}.law-referee .qa+.qa{margin-top:var(--l)}
+.law-referee .text{--l:25px;display:block;padding:var(--l) 18px var(--l) 46px;border-radius:4px 18px 18px 4px;color:var(--on);background:linear-gradient(90deg,#0000 33px,#d42a2099 33px 35px,#0000 35px),repeating-linear-gradient(#0000 0 calc(var(--l) - 1px),#2b08111f calc(var(--l) - 1px) var(--l)),var(--ink)}
+.law-referee .text :is(.gist,.long,.words,.qa,.facts){gap:0}.law-referee .text :is(h2,h3,p,li){line-height:var(--l)}.law-referee .text h2{font-size:19px;margin-bottom:var(--l)}
+.law-referee .facts{font-size:15px}.law-referee .facts li::before{background:var(--red);top:6px}.law-referee .facts li{margin-bottom:var(--l)}.law-referee .qa+.qa{margin-top:var(--l)}
 
 /* assistant referees: one on each touchline, taking turns */
-.law-officials .facts{gap:16px;font-size:20px}.law-officials .facts li+li{padding-top:16px;border-top:1px solid var(--rule)}
-.law-officials .qa{padding:4px 0 4px 16px;margin-right:13%;border-left:6px solid var(--card)}.law-officials .qa:nth-child(even){padding:4px 16px 4px 0;margin:0 0 0 13%;border:0;border-right:6px solid #ee4a3e}.law-officials .words{gap:26px}
+.law-officials .facts{gap:12px;font-size:16.5px}.law-officials .facts li+li{padding-top:16px;border-top:1px solid var(--rule)}
+.law-officials .qa{padding:4px 0 4px 12px;margin-right:13%;border-left:6px solid var(--card)}.law-officials .qa:nth-child(even){padding:4px 12px 4px 0;margin:0 0 0 13%;border:0;border-right:6px solid #ee4a3e}.law-officials .words{gap:19px}
 
 /* video review: one answer on the screen, the questions are the clips below it */
-.law-var .monitor{display:grid;border-radius:10px;padding:30px 26px;background:linear-gradient(var(--card) 0 0) 0 0/28px 4px,linear-gradient(var(--card) 0 0) 0 0/4px 28px,linear-gradient(var(--card) 0 0) 100% 0/28px 4px,linear-gradient(var(--card) 0 0) 100% 0/4px 28px,linear-gradient(var(--card) 0 0) 0 100%/28px 4px,linear-gradient(var(--card) 0 0) 0 100%/4px 28px,linear-gradient(var(--card) 0 0) 100% 100%/28px 4px,linear-gradient(var(--card) 0 0) 100% 100%/4px 28px,#1c0208;background-repeat:no-repeat;border-radius:0}
-.law-var .monitor .qa{grid-area:1/1;visibility:hidden;align-content:center;gap:10px;font-size:18px}.law-var .monitor .qa[data-on]{visibility:visible}.law-var .monitor h3{font-size:24px}
-.law-var .clips{display:grid;grid-template-columns:1fr 1fr;gap:8px}.law-var .clips button{min-height:60px;padding:8px 12px;border-radius:6px;background:var(--raise);font-weight:600;line-height:1.25}.law-var .clips [aria-pressed=true]{background:var(--card);color:var(--on)}
+.law-var .monitor{display:grid;border-radius:10px;padding:22px 19px;background:linear-gradient(var(--card) 0 0) 0 0/28px 4px,linear-gradient(var(--card) 0 0) 0 0/4px 28px,linear-gradient(var(--card) 0 0) 100% 0/28px 4px,linear-gradient(var(--card) 0 0) 100% 0/4px 28px,linear-gradient(var(--card) 0 0) 0 100%/28px 4px,linear-gradient(var(--card) 0 0) 0 100%/4px 28px,linear-gradient(var(--card) 0 0) 100% 100%/28px 4px,linear-gradient(var(--card) 0 0) 100% 100%/4px 28px,#1c0208;background-repeat:no-repeat;border-radius:0}
+.law-var .monitor .qa{grid-area:1/1;visibility:hidden;align-content:center;gap:8px;font-size:15.5px}.law-var .monitor .qa[data-on]{visibility:visible}.law-var .monitor h3{font-size:19px}
+.law-var .clips{display:grid;grid-template-columns:1fr 1fr;gap:7px}.law-var .clips button{min-height:60px;padding:7px 10px;border-radius:6px;background:var(--raise);font-weight:600;line-height:1.25}.law-var .clips [aria-pressed=true]{background:var(--card);color:var(--on)}
 
 /* match time: everything hangs on one line that runs down the page */
-.law-time .facts b{font-size:2.1em;line-height:1;font-stretch:76%;color:var(--card)}.law-time .facts{gap:16px}
+.law-time .facts b{font-size:2.1em;line-height:1;font-stretch:76%;color:var(--card)}.law-time .facts{gap:12px}
 .law-time .words{gap:0}.law-time .qa{position:relative;padding:0 0 28px 30px}.law-time .qa::before{content:"";position:absolute;left:7px;top:14px;bottom:-14px;width:3px;background:#ffffff4d}.law-time .qa:last-child{padding-bottom:0}.law-time .qa:last-child::before{content:none}
 .law-time .qa::after{content:"";position:absolute;left:0;top:4px;width:17px;height:17px;border-radius:50%;background:var(--card);box-shadow:0 0 0 4px #4a0819}
 
 /* kick-off: cards that turn over, like the coin */
 .law-kickoff .facts{gap:0}.law-kickoff .facts li{padding:14px 0}.law-kickoff .facts li+li{border-top:3px solid #ffffff4d}
-.law-kickoff .words{perspective:1400px;gap:12px}
+.law-kickoff .words{perspective:1400px;gap:10px}
 .law-kickoff .qa{gap:0;width:100%;padding:0;transform-style:preserve-3d;transition:transform .6s var(--glide)}.law-kickoff .qa[aria-expanded=true]{transform:rotateX(180deg)}
-.law-kickoff .face{position:relative;grid-area:1/1;display:grid;align-content:center;height:100%;min-height:104px;padding:18px 20px;border-radius:26px;background:linear-gradient(#ffd760,#f7bd22);color:var(--on);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.law-kickoff .face b{padding-right:40px;font-size:24px;line-height:1.2;font-stretch:86%;font-weight:800}
+.law-kickoff .face{position:relative;grid-area:1/1;display:grid;align-content:center;height:100%;min-height:80px;padding:13px 14px;border-radius:26px;background:linear-gradient(#ffd760,#f7bd22);color:var(--on);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.law-kickoff .face b{padding-right:29px;font-size:19px;line-height:1.2;font-stretch:86%;font-weight:800}
 .law-kickoff .face:first-child::after{content:"";position:absolute;right:20px;top:50%;width:22px;height:22px;margin-top:-11px;border:3px solid;border-right-color:#0000;border-radius:50%;rotate:45deg}
 .law-kickoff .reply{transform:rotateX(180deg);background:var(--ink);line-height:1.45}
 
 /* ball in or out: the question is on the pitch, the answer is over the line */
-.law-inout .facts{gap:14px;font-size:22px;line-height:1.35;font-weight:600}.law-inout .facts li+li{color:var(--soft)}
+.law-inout .facts{gap:14px;font-size:18px;line-height:1.35;font-weight:600}.law-inout .facts li+li{color:var(--soft)}
 .law-inout .words{gap:0;margin-inline:calc(var(--pad)*-1)}.law-inout .qa{grid-template-columns:minmax(0,37fr) minmax(0,63fr);gap:0}
-.law-inout .qa h3{padding:18px 12px 18px var(--pad);background:#17743f;border-right:7px solid #fff;font-size:18px}.law-inout .qa:nth-child(even) h3{background:#156a39}.law-inout .qa p{padding:18px var(--pad) 18px 16px}
+.law-inout .qa h3{padding:18px 12px 18px var(--pad);background:#17743f;border-right:7px solid #fff;font-size:15.5px}.law-inout .qa:nth-child(even) h3{background:#156a39}.law-inout .qa p{padding:18px var(--pad) 18px 16px}
 
 /* goals: the short answer is inside the goal, then large questions */
-.law-goal .gist{padding:26px 22px 22px;border:9px solid #fff;border-bottom:0;background:repeating-linear-gradient(45deg,#ffffff12 0 1.5px,#0000 1.5px 16px),repeating-linear-gradient(-45deg,#ffffff12 0 1.5px,#0000 1.5px 16px),#2b0811}
-.law-goal .facts{gap:16px}.law-goal .words{gap:28px}.law-goal .long h3{font-size:30px;font-weight:800;font-stretch:80%;line-height:1.1;color:var(--card)}:lang(bn) .law-goal .long h3{font-size:26px;line-height:1.3}
+.law-goal .gist{padding:19px 16px 16px;border:9px solid #fff;border-bottom:0;background:repeating-linear-gradient(45deg,#ffffff12 0 1.5px,#0000 1.5px 16px),repeating-linear-gradient(-45deg,#ffffff12 0 1.5px,#0000 1.5px 16px),#2b0811}
+.law-goal .facts{gap:12px}.law-goal .words{gap:20px}.law-goal .long h3{font-size:22px;font-weight:800;font-stretch:80%;line-height:1.1;color:var(--card)}:lang(bn) .law-goal .long h3{font-size:20px;line-height:1.3}
 
 /* offside: the line runs between every question and its answer */
-.law-offside .words{gap:30px}.law-offside .qa{gap:0}.law-offside .qa h3{padding-bottom:12px;font-size:22px}
-.law-offside .qa p{position:relative;padding-top:16px}.law-offside .qa p::before{content:"";position:absolute;inset:0 calc(var(--pad)*-1) auto;height:4px;background:repeating-linear-gradient(90deg,#fff 0 14px,#ff3a2b 14px 28px)}
+.law-offside .words{gap:22px}.law-offside .qa{gap:0}.law-offside .qa h3{padding-bottom:10px;font-size:18px}
+.law-offside .qa p{position:relative;padding-top:12px}.law-offside .qa p::before{content:"";position:absolute;inset:0 calc(var(--pad)*-1) auto;height:4px;background:repeating-linear-gradient(90deg,#fff 0 14px,#ff3a2b 14px 28px)}
 
 /* fouls: no card, yellow card, red card */
-.cases{display:grid;gap:10px}
-.law-fouls .cases{grid-template-columns:repeat(3,minmax(0,1fr))}.law-fouls .cases li{display:grid;align-content:end;min-height:168px;padding:12px;border-radius:10px;background:var(--ink);color:var(--on);font-weight:700;line-height:1.25;font-size:16px}
+.cases{display:grid;gap:8px}
+.law-fouls .cases{grid-template-columns:repeat(3,minmax(0,1fr))}.law-fouls .cases li{display:grid;align-content:end;min-height:112px;padding:10px;border-radius:10px;background:var(--ink);color:var(--on);font-weight:700;line-height:1.25;font-size:14px}
 .law-fouls .cases li:nth-child(2){background:var(--card)}.law-fouls .cases li:nth-child(3){background:var(--red);color:#fff}
-.law-fouls .words{gap:0}.law-fouls .qa{padding:20px 0;gap:10px;justify-items:start}.law-fouls .qa h3{padding:6px 12px;border-radius:5px;background:var(--ink);color:var(--on);rotate:-1.2deg}.law-fouls .qa:nth-child(even) h3{rotate:1deg}
+.law-fouls .words{gap:0}.law-fouls .qa{padding:14px 0;gap:8px;justify-items:start}.law-fouls .qa h3{padding:6px 10px;border-radius:5px;background:var(--ink);color:var(--on);rotate:-1.2deg}.law-fouls .qa:nth-child(even) h3{rotate:1deg}
 
 /* free kicks: direct and indirect side by side, then a wall */
-.law-freekick .cases{grid-template-columns:1fr 1fr;gap:0}.law-freekick .cases li{padding:4px 14px 4px 0;font-size:20px;font-weight:700;line-height:1.3}.law-freekick .cases li+li{padding:4px 0 4px 14px;border-left:4px solid var(--card)}
-.law-freekick .words{gap:4px}.law-freekick .qa{padding:18px;border-radius:3px;background:#93213f}.law-freekick .qa:nth-child(3n+2){background:#7b1735}.law-freekick .qa:nth-child(3n){background:#861c3a}
+.law-freekick .cases{grid-template-columns:1fr 1fr;gap:0}.law-freekick .cases li{padding:4px 10px 4px 0;font-size:16.5px;font-weight:700;line-height:1.3}.law-freekick .cases li+li{padding:4px 0 4px 10px;border-left:4px solid var(--card)}
+.law-freekick .words{gap:4px}.law-freekick .qa{padding:13px;border-radius:3px;background:#93213f}.law-freekick .qa:nth-child(3n+2){background:#7b1735}.law-freekick .qa:nth-child(3n){background:#861c3a}
 
 /* penalty: everything in the middle, on the spot */
 .law-penalty :is(.head,.gist,.long){text-align:center;justify-items:center}.law-penalty .head .lead{margin-inline:auto}
-.law-penalty .facts{gap:18px;max-width:34ch;font-size:20px}.law-penalty .facts li:first-child{font-size:24px;font-weight:700;line-height:1.25}.law-penalty .facts li:first-child b{display:block;font-size:clamp(3em,20vw,4.2em);line-height:.9;font-stretch:76%;color:var(--card)}
+.law-penalty .facts{gap:13px;max-width:34ch;font-size:16.5px}.law-penalty .facts li:first-child{font-size:19px;font-weight:700;line-height:1.25}.law-penalty .facts li:first-child b{display:block;font-size:clamp(2.4em,14vw,3.2em);line-height:.9;font-stretch:76%;color:var(--card)}
 .law-penalty .words{gap:0;max-width:52ch}.law-penalty .qa::before{content:"";justify-self:center;width:13px;height:13px;margin:20px 0 10px;border-radius:50%;background:#fff}
 
 /* throw-in: question and answer thrown from one side to the other */
-.law-throwin .facts{gap:10px}.law-throwin .facts li{padding:14px 16px;border-radius:14px;background:var(--raise)}
-.law-throwin .words{gap:22px}.law-throwin .qa{gap:8px}.law-throwin .qa h3{justify-self:end;max-width:82%;padding:11px 16px;border-radius:22px 22px 5px 22px;background:var(--card);color:var(--on)}.law-throwin .qa p{justify-self:start;max-width:90%;padding:13px 17px;border-radius:22px 22px 22px 5px;background:#7d1938}
+.law-throwin .facts{gap:8px}.law-throwin .facts li{padding:14px 16px;border-radius:14px;background:var(--raise)}
+.law-throwin .words{gap:16px}.law-throwin .qa{gap:7px}.law-throwin .qa h3{justify-self:end;max-width:82%;padding:9px 12px;border-radius:22px 22px 5px 22px;background:var(--card);color:var(--on)}.law-throwin .qa p{justify-self:start;max-width:90%;padding:11px 12px;border-radius:22px 22px 22px 5px;background:#7d1938}
 
 /* goal kick: the small box inside the big box, both open at the goal line */
-.law-goalkick .text{display:grid;gap:22px;border:3px solid #fff;border-top:0;padding:0 14px 24px;background:#17743f}
-.law-goalkick .gist{margin-inline:12px;padding:20px 16px;border:3px solid #fff;border-top:0;background:#125f33}.law-goalkick .words{gap:22px}
+.law-goalkick .text{display:grid;gap:16px;border:3px solid #fff;border-top:0;padding:0 10px 17px;background:#17743f}
+.law-goalkick .gist{margin-inline:10px;padding:14px 12px;border:3px solid #fff;border-top:0;background:#125f33}.law-goalkick .words{gap:16px}
 
 /* corner: every block has the quarter circle in another corner */
-.law-corner .facts{gap:14px;font-size:20px}.law-corner .facts li+li{padding-top:14px;border-top:1px solid var(--rule)}
-.law-corner .words{gap:10px}.law-corner .qa{padding:24px;background:#7d1938;border-radius:4px}
+.law-corner .facts{gap:10px;font-size:16.5px}.law-corner .facts li+li{padding-top:14px;border-top:1px solid var(--rule)}
+.law-corner .words{gap:8px}.law-corner .qa{padding:24px;background:#7d1938;border-radius:4px}
 .law-corner .qa:nth-child(4n+1){border-top-left-radius:92px;padding:34px 24px 24px 44px}.law-corner .qa:nth-child(4n+2){border-top-right-radius:92px;padding:34px 44px 24px 24px;background:#93213f}
 .law-corner .qa:nth-child(4n+3){border-bottom-left-radius:92px;padding:24px 24px 34px 44px;background:#93213f}.law-corner .qa:nth-child(4n){border-bottom-right-radius:92px;padding:24px 44px 34px 24px}
 
 @media(min-width:900px) and (min-height:501px){
-.law-field .gist{padding:28px 32px}.law-field .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.law-field .long>h2{padding:28px 32px 0}.law-field .words{grid-template-columns:1fr 1fr}.law-field .qa{padding:26px 32px 32px}.law-field .qa+.qa{border-top:0}.law-field .qa:nth-child(even){border-left:3px solid #fff}.law-field .qa:nth-child(n+3){border-top:3px solid #fff}
-.law-ball .words{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin:0;padding:0;overflow:visible;gap:18px}.law-ball .qa{padding:40px 56px;border-radius:110px}
+.law-field .gist{padding:20px 23px}.law-field .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.law-field .long>h2{padding:20px 23px 0}.law-field .words{grid-template-columns:1fr 1fr}.law-field .qa{padding:19px 23px 23px}.law-field .qa+.qa{border-top:0}.law-field .qa:nth-child(even){border-left:3px solid #fff}.law-field .qa:nth-child(n+3){border-top:3px solid #fff}
+.law-ball .words{grid-auto-flow:row;grid-template-columns:1fr 1fr;margin:0;padding:0;overflow:visible;gap:13px}.law-ball .qa{padding:29px 40px;border-radius:110px}
 .law-players .long,.law-throwin .long{width:100%;max-width:860px;justify-self:center}
 .law-kit .words{grid-template-columns:repeat(6,minmax(0,1fr))}.law-kit .qa{grid-column:span 2;align-content:center}.law-kit .qa:nth-child(-n+2){grid-column:span 3}
 .law-referee .text{padding:calc(var(--l)*2) 48px calc(var(--l)*2) 84px;background:linear-gradient(90deg,#0000 59px,#d42a2099 59px 61px,#0000 61px),repeating-linear-gradient(#0000 0 calc(var(--l) - 1px),#2b08111f calc(var(--l) - 1px) var(--l)),var(--ink)}.law-referee .text .words{columns:2;column-gap:60px;display:block}.law-referee .qa{break-inside:avoid;padding-bottom:var(--l)}.law-referee .qa+.qa{margin-top:0}.law-referee .facts{max-width:76ch}
-.law-officials .words{gap:0;background:linear-gradient(#fff,#fff) 50% 0/4px 100% no-repeat}.law-officials .qa{width:calc(50% - 36px);margin:0;padding:14px 0 14px 20px}.law-officials .qa:nth-child(even){margin-left:calc(50% + 36px);padding:14px 20px 14px 0}
-.law-var .words{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px}.law-var .monitor{min-height:300px;padding:44px 48px}.law-var .monitor .qa{font-size:21px;gap:14px}.law-var .monitor h3{font-size:32px}.law-var .clips{grid-template-columns:1fr}
-.law-time .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;align-items:end}.law-time .words{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;margin-top:8px}.law-time .qa{padding:36px 26px 0 0}.law-time .qa::before,.law-time .qa:last-child::before{content:"";left:0;right:0;top:7px;bottom:auto;width:auto;height:3px}.law-time .qa::after{top:0}
-.law-kickoff .words{grid-template-columns:1fr 1fr;gap:18px}.law-kickoff .face{min-height:190px;padding:26px 32px;border-radius:34px}.law-kickoff .face b{font-size:30px}
-.law-inout .words{margin:0}.law-inout .qa h3{padding:26px 32px;font-size:24px}.law-inout .qa p{padding:26px 32px;max-width:75ch}
-.law-goal .gist{padding:44px 48px 36px;border-width:12px;border-bottom:0}.law-goal .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}.law-goal .qa{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px}.law-goal .long h3,:lang(bn) .law-goal .long h3{font-size:38px}
-.law-offside .words{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;gap:0 28px}.law-offside .qa{display:grid;grid-row:span 2;grid-template-rows:subgrid}.law-offside .qa h3{align-self:end}.law-offside .qa p::before{inset-inline:-14px}
-.law-fouls .cases li{min-height:220px;padding:16px;font-size:18px}.law-fouls .words{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 40px}.law-fouls .qa{grid-column:span 2}.law-fouls .qa:nth-child(-n+2){grid-column:span 3}
-.law-freekick .words{grid-template-columns:repeat(6,minmax(0,1fr))}.law-freekick .qa{grid-column:span 2;padding:26px}.law-freekick .qa:nth-child(-n+2){grid-column:span 3}
-.law-penalty>.film{width:100%;max-width:860px;justify-self:center}.law-penalty .gist{grid-column:1/-1}.law-penalty .facts{max-width:52ch}
-.law-goalkick .text{padding:0 40px 40px;gap:32px;grid-column:1/-1}.law-goalkick .gist{width:62%;margin-inline:auto;padding:26px 32px 30px}.law-goalkick .words{grid-template-columns:1fr 1fr;gap:28px 48px}
+.law-officials .words{gap:0;background:linear-gradient(#fff,#fff) 50% 0/4px 100% no-repeat}.law-officials .qa{width:calc(50% - 36px);margin:0;padding:10px 0 10px 14px}.law-officials .qa:nth-child(even){margin-left:calc(50% + 36px);padding:10px 14px 10px 0}
+.law-var .words{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px}.law-var .monitor{min-height:220px;padding:32px 35px}.law-var .monitor .qa{font-size:17px;gap:10px}.law-var .monitor h3{font-size:24px}.law-var .clips{grid-template-columns:1fr}
+.law-time .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:29px;align-items:end}.law-time .words{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;margin-top:7px}.law-time .qa{padding:36px 26px 0 0}.law-time .qa::before,.law-time .qa:last-child::before{content:"";left:0;right:0;top:7px;bottom:auto;width:auto;height:3px}.law-time .qa::after{top:0}
+.law-kickoff .words{grid-template-columns:1fr 1fr;gap:13px}.law-kickoff .face{min-height:120px;padding:19px 23px;border-radius:34px}.law-kickoff .face b{font-size:22px}
+.law-inout .words{margin:0}.law-inout .qa h3{padding:26px 32px;font-size:19px}.law-inout .qa p{padding:26px 32px;max-width:75ch}
+.law-goal .gist{padding:32px 35px 26px;border-width:12px;border-bottom:0}.law-goal .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:29px}.law-goal .qa{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:35px}.law-goal .long h3,:lang(bn) .law-goal .long h3{font-size:28px}
+.law-offside .words{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto;gap:0 20px}.law-offside .qa{display:grid;grid-row:span 2;grid-template-rows:subgrid}.law-offside .qa h3{align-self:end}.law-offside .qa p::before{inset-inline:-14px}
+.law-fouls .cases li{min-height:130px;padding:12px;font-size:15.5px}.law-fouls .words{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 29px}.law-fouls .qa{grid-column:span 2}.law-fouls .qa:nth-child(-n+2){grid-column:span 3}
+.law-freekick .words{grid-template-columns:repeat(6,minmax(0,1fr))}.law-freekick .qa{grid-column:span 2;padding:19px}.law-freekick .qa:nth-child(-n+2){grid-column:span 3}
+.law-penalty>.film{width:100%;max-width:860px;justify-self:center}.law-penalty .gist{grid-column:1/-1}.law-penalty .long{width:100%}.law-penalty .words{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 40px;width:100%;max-width:none}.law-penalty .qa{width:calc(33% - 27px)}.law-penalty .facts{max-width:52ch}
+.law-goalkick .text{padding:0 29px 29px;gap:23px;grid-column:1/-1}.law-goalkick .gist{width:62%;margin-inline:auto;padding:19px 23px 22px}.law-goalkick .words{grid-template-columns:1fr 1fr;gap:20px 35px}
 :is(.law-field,.law-referee) .text{grid-column:1/-1}
-.law-corner .words{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.law-corner .qa{grid-column:span 2}.law-corner .qa:nth-child(-n+2){grid-column:span 3}}
+.law-corner .words{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.law-corner .qa{grid-column:span 2}.law-corner .qa:nth-child(-n+2){grid-column:span 3}}
 /* on computers a rule can have more or fewer sections and still leave no hole */
 @media(min-width:900px) and (min-height:501px){
 :is(.law-field,.law-ball,.law-kickoff,.law-goalkick) .words .qa:last-child:nth-child(odd){grid-column:1/-1}
