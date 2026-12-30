@@ -136,7 +136,7 @@ function home(){
  $('#app').innerHTML=`<section class="open"><video muted playsinline loop${Art.calm()?'':' autoplay'} preload="auto" poster="${film}.webp" src="${film}.mp4" aria-hidden="true" tabindex="-1"></video><button class="again hold" aria-label="${t(['Pause the film','ভিডিও থামান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.5v13l11-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button><button class="again redo" aria-label="${t(['Play the film from the start','ভিডিও শুরু থেকে চালান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg></button>
  <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
  <div class="do"><a class="btn" href="#offside">${t(['Watch offside in 3D','৩ডি-তে অফসাইড দেখুন'])}</a><a class="btn line" href="#referee">${t(['Test yourself','নিজেকে যাচাই করুন'])}</a></div></section>
- <section class="band ask">${finder()}</section>
+ <section class="band ask">${finder()}<a class="btn line home-ask" href="#ask">${BUBBLE}<span>${t(['Ask the referee in your own words','নিজের ভাষায় রেফারিকে জিজ্ঞাসা করুন'])}</span></a></section>
  ${checkCard()}
  ${Scores.today()}
  <section class="band"><h2>${t(['See every rule happen','প্রতিটি নিয়ম চোখে দেখুন'])}</h2><div class="swipe shots">${[...new Set(['offside','penalty','fouls','freekick','goal','var',...ORDER()])].map(k=>`<a href="${to(k)}"><img src="art/see-${k}.webp" width="520" height="400" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>${t(LAW[k].t)}</span></a>`).join('')}</div></section>
@@ -217,13 +217,14 @@ function news(){$('#app').innerHTML=`<section class="band"><h1>${t(['New this se
 function referee(){
  $('#app').innerHTML=`<section class="band"><h1>${t(['You are the referee','এবার আপনি রেফারি'])}</h1><p class="lead">${t(['Watch each play and decide: offside, or play on?','খেলাটি দেখে সিদ্ধান্ত দিন: অফসাইড, নাকি খেলা চলবে?'])}</p><div class="prog" id="prog" aria-hidden="true"></div><div class="quiz" id="quiz"></div></section>`;
  quiz()}
+const BUBBLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8.5L7 20v-4H4z"/><path d="M8 9.3h8M8 12.3h5"/></svg>';
 const strip=s=>s.toLowerCase().replace(/[-\s]+/g,' ').trim();
 const buildIndex=()=>[...Object.entries(LAW).map(([k,l])=>({a:`data-law="${k}"`,o:l})),...Q.map((q,i)=>({a:`data-q="${i}"`,o:q}))].map(e=>({...e,h:strip([...e.o.t,e.o.k].join(' ')),b:strip(e.o.f.flat().join(' ')+(e.o===LAW.offside?DET.flat(2).join(' '):''))}));
 let IDX=buildIndex();
 function search(){
  const w=strip($('#find').value).split(' ').filter(Boolean),h=$('#hits');h.hidden=!w.length;if(!w.length)return;
  const r=IDX.map(e=>({e,s:w.every(x=>e.h.includes(x))?2:w.every(x=>(e.h+' '+e.b).includes(x))?1:0})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,6);
- h.innerHTML=r.length?r.map(({e})=>`<button ${e.a}>${t(e.o.t)}<small>${t(e.o.f[0]).slice(0,90)}…</small></button>`).join(''):`<p>${t(['No rule matches that. Try one word, such as "corner" or "card".','মিলছে না। একটি শব্দ লিখে দেখুন, যেমন "কর্নার" বা "কার্ড"।'])}</p>`;
+ h.innerHTML=(r.length?r.map(({e})=>`<button ${e.a}>${t(e.o.t)}<small>${t(e.o.f[0]).slice(0,90)}…</small></button>`).join(''):`<p>${t(['No rule matches that. Try one word, such as "corner" or "card".','মিলছে না। একটি শব্দ লিখে দেখুন, যেমন "কর্নার" বা "কার্ড"।'])}</p>`)+`<button class="toask" data-toask>${BUBBLE}<span>${t(['Ask the referee this','রেফারিকে এটি জিজ্ঞাসা করুন'])}</span></button>`;
  /* on a phone the keyboard and the menu cover the lower half, so the search box moves to the top */
  const y=$('.search').getBoundingClientRect().top-$('.top').offsetHeight-22;if(!WIDE.matches&&y>4)scrollBy({top:y,behavior:Art.calm()?'auto':'smooth'})}
 function panel(label,title,body,top=''){
@@ -490,6 +491,7 @@ const Seven=SevenWins({$,t,num,panel,toast,img,DB});
 const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),forget:()=>DO.forget()});
 const Scores=OffsideMatches({$,t,num,DB,toast,bn:()=>L});
 const Check=OffsideCheck({$,$$,t,num,toast,bn:()=>L});
+const Ask=OffsideAsk({$,$$,t,num,to,lawName,wide:()=>WIDE.matches,calm:()=>Art.calm(),data:()=>({LAW,Q,NEW,DET,ALSO,OPTIONAL,EXPLAIN})});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
@@ -502,6 +504,8 @@ matches:[Scores.page],
 match:[Scores.match],
 /* opens from Home, the offside page and the New page */
 check:[Check.page],
+/* opens from the button on the rule pages, and from the search */
+ask:[Ask.page],
 /* every rule has its own address, such as #law-corner */
 law:[law],
 /* no icon: these open from the account button, not the menu */
@@ -517,11 +521,12 @@ function render(top){
  if($('#nav').dataset.lang!==String(L)){$('#nav').dataset.lang=L;$('#nav').innerHTML='<b aria-hidden="true"></b>'+Object.entries(PAGES).filter(([,p])=>p[2]).map(([k,p])=>`<a href="#${k}" data-tab="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></i><span>${t(p[1])}</span></a>`).join('')}
  tabs();
  Account.button();$('#foot').hidden=page()!=='home';
+ {const a=$('#askref');a.hidden=!['rules','offside','law','news'].includes(page());a.innerHTML=BUBBLE+`<span>${t(['Ask the referee','রেফারিকে জিজ্ঞাসা'])}</span>`}
  PAGES[page()][0]();{const h=$('#app h1');h.tabIndex=-1;$('#where').textContent=h.textContent;document.title=page()==='home'?t(['Offside: football rules made simple','অফসাইড: সহজ ভাষায় ফুটবলের নিয়ম']):h.textContent+' | '+t(['Offside','অফসাইড']);if(top)h.focus({preventScroll:true})}past();
  if(top){scrollTo(0,0);if(!Art.calm()){const o=Object.keys(PAGES),d=Math.sign(o.indexOf(page())-o.indexOf(was));$('#app').animate({opacity:[0,1],translate:[`${d*26}px 0`,'0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}}
- was=page()}
+ Ask.land();was=page()}
 /* marks the open page in the menu and slides the gold marker to it */
-const TAB={news:'home',matches:'home',match:'home',law:'rules',check:'offside'};
+const TAB={news:'home',matches:'home',match:'home',law:'rules',ask:'rules',check:'offside'};
 function tabs(){
  const k=TAB[page()]||page();$$('#nav a').forEach(a=>{if(a.dataset.tab===k)a.setAttribute('aria-current',k===page()?'page':'true');else a.removeAttribute('aria-current')});
  const i=$('#nav [aria-current] i'),b=$('#nav b');b.hidden=!i;if(!i)return;
@@ -546,7 +551,8 @@ $('#nav').addEventListener('click',e=>{if(e.target.closest('[aria-current=page]'
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.again){SCENES.has(d.again)&&b.previousElementSibling._stage?.restart();return}
- if(d.law)location.hash=to(d.law).slice(1);
+ if('toask'in d){Ask.ask($('#find').value);location.hash='ask'}
+ else if(d.law)location.hash=to(d.law).slice(1);
  else if(d.q)sheet(Q[d.q]);
  else if(d.pre){reset();load(d.pre);src='pass';drawSim()}
  else if(d.src){reset();src=d.src;if(shown)shown.b=[...ballPos()];drawSim()}

@@ -1,0 +1,34 @@
+/* Ask the referee */
+.askref{display:flex;flex-direction:column;min-height:calc(100svh - 56px - var(--tabs));padding-bottom:12px}
+#talk{display:grid;gap:14px;align-content:start;flex:1;max-width:760px;width:100%;margin:18px auto 20px}
+#talk .me{justify-self:end;max-width:82%;padding:10px 16px;border-radius:20px 20px 6px 20px;background:var(--ink);color:var(--on);font-weight:600;line-height:1.35;overflow-wrap:anywhere;scroll-margin-top:12px}
+#talk .ref{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:start}
+#talk .ref>img{width:44px;height:44px;filter:drop-shadow(0 3px 3px #1c020870)}
+#talk .ref>div{display:grid;gap:10px;justify-self:start;width:fit-content;max-width:100%;padding:13px 16px 15px;border-radius:6px 20px 20px 20px;background:var(--raise)}
+#talk .ref small{font-size:15px;color:var(--soft)}
+#talk .ref h2{font-size:22px;line-height:1.2}:lang(bn) #talk .ref h2{line-height:1.35}
+#talk .row{display:flex;flex-wrap:wrap;gap:8px}#talk .row .btn{text-decoration:none;min-height:48px}
+#talk .or{font-size:15px;color:var(--soft);margin-top:4px}
+#talk .chips{display:flex;flex-wrap:wrap;gap:8px}
+#talk .chips button{min-height:44px;padding:8px 14px;border-radius:14px;background:var(--press);font-weight:600;font-size:16px;line-height:1.25}
+#talk .chips small{display:block;font-size:14px;font-weight:400}
+#talk .chips button:active{background:#ffffff40}
+@media(hover:hover){#talk .chips button:hover{background:#ffffff36}}
+#askform{position:sticky;bottom:calc(var(--tabs) + 10px);z-index:3;display:flex;gap:8px;max-width:760px;width:100%;margin-inline:auto;padding:6px;border-radius:20px;background:var(--ink);box-shadow:0 8px 26px #1c0208b3}
+#askform label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#askform input{flex:1;height:48px;border:0;border-radius:14px;padding:0 12px;background:none;color:var(--on);font-size:17px;color-scheme:light}
+#askform input::placeholder{color:#7a4551;opacity:1}#askform input:focus{outline:0}#askform:focus-within{outline:3px solid var(--card);outline-offset:2px}
+#askform .btn{flex:none;width:48px;min-height:48px;padding:0;border-radius:14px}
+#askform svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:900px) and (min-height:501px){.askref{min-height:calc(100svh - 56px)}.askref>h1,.askref>.lead{width:100%;max-width:760px;margin-inline:auto}#askform{bottom:20px}}
+/* the button that opens the chat from the rule pages */
+#askref{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right));bottom:calc(var(--tabs) + 14px);display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 18px 4px 14px;border-radius:26px;background:var(--ink);color:var(--on);font-weight:700;text-decoration:none;box-shadow:0 6px 20px #1c0208a6}
+#askref[hidden]{display:none}#askref svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:900px) and (min-height:501px){#askref{bottom:22px;right:22px}}
+/* the same button under the search on Home */
+.ask .home-ask{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;text-decoration:none}.home-ask svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:900px) and (min-height:501px){.ask .home-ask{max-width:620px}}
+/* in the search results */
+.hits .toask{display:flex;align-items:center;gap:10px;border-bottom:0;background:#f8e6df}.hits .toask svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hits .toask span{overflow-wrap:anywhere}
+/* the words an answer came from */
+.found{outline:3px solid var(--card);outline-offset:8px;border-radius:8px}
