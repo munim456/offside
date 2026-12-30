@@ -105,7 +105,11 @@ function touches(shots,people,ball){
   r.s=(turn===null?(r.b-r.a<3&&r.a?.2:.55):Math.min(1,turn/big))+Math.min(.5,long*.8)-r.d*.8;if(r.s>.35)out.push({...r,vin,vout,j0:J[r.a].j,j1:J[r.b].j,at:J[r.k]})}
  /* two people at the ball at the same time: the closer one has it */
  out.sort((p,q)=>q.s-p.s);const keep=[];for(const r of out)if(!keep.some(q=>Math.min(q.b,r.b)-Math.max(q.a,r.a)>=Math.min(q.b-q.a,r.b-r.a)*.5))keep.push(r);
- keep.sort((p,q)=>p.a-q.a);keep.J=J;return keep}
+ keep.sort((p,q)=>p.a-q.a);
+ /* a ball that has just been kicked flies past somebody standing next to the passer. That is not a touch unless it changes the way */
+ for(let i=1;i<keep.length;i++){const p=keep[i-1],r=keep[i];if(r.b-r.a>2||p.b-p.a<3||r.a-p.b>w+1||p.tr===r.tr)continue;
+  const m=r.a-p.b>1?speed(J[p.b],J[r.a]):null,o=r.vout;if(m&&o&&Math.hypot(m[0]-o[0],m[1]-o[1])>.6*Math.max(4,Math.hypot(...m)))continue;keep.splice(i--,1)}
+ keep.J=J;return keep}
 /* passes: somebody plays the ball, and the next to touch it is someone else, some way off. team(tr) is 0, 1 or -1 */
 function passes(shots,people,ball,team){
  const T=touches(shots,people,ball),J=T.J||[],out=[],metres=(i,j,y)=>{const p=carry(shots,J[i].j,J[j].j,J[i].p);return p?Math.hypot(J[j].p[0]-p[0],(J[j].p[1]-p[1])*FLAT)*1.8/y:0};
@@ -125,8 +129,11 @@ function passes(shots,people,ball,team){
 const major=(tr,k)=>{let n=0;for(const p of tr.at.values())if(p.kind===k)n+=1;return n/tr.at.size};
 /* shirt colours of everyone the clip shows, so one blurred picture does not matter */
 function sides(people){
- const long=people.filter(tr=>{tr.col=[0,1,2].map(k=>med([...tr.at.values()].filter(p=>p.col).map(p=>p.col[k])));if(tr.col.some(Number.isNaN))tr.col=null;tr.ref=major(tr,3)>.5;tr.gk=major(tr,1)>.4;tr.team=-1;return tr.col&&tr.at.size>=4&&!tr.ref&&!tr.gk});
- const T=AI.teams(long.map(tr=>tr.col));long.forEach((tr,i)=>tr.team=T.team[i]);
+ const long=people.filter(tr=>{tr.col=[0,1,2].map(k=>med([...tr.at.values()].filter(p=>p.col).map(p=>p.col[k])));if(tr.col.some(Number.isNaN))tr.col=null;tr.ref=major(tr,3)>.5;tr.gk=major(tr,1)>.4;tr.team=-1;return tr.col&&tr.at.size>=4&&!tr.gk}),top=Math.max(0,...long.map(tr=>tr.at.size));
+ /* a match has few referees in one picture. More than two means a team that plays in black */
+ if(long.filter(tr=>tr.ref&&tr.at.size>top*.4).length>2)long.forEach(tr=>tr.ref=false);
+ long.splice(0,long.length,...long.filter(tr=>!tr.ref));
+ const T=AI.teams(long.map(tr=>tr.col),long.map(tr=>tr.at.size));long.forEach((tr,i)=>tr.team=T.team[i]);
  for(const tr of people)if(tr.team<0&&tr.col&&T.pair&&!tr.ref&&!tr.gk)tr.team=T.near(tr.col);
  return T}
 /* key(j) gives {im,found} for picture j in full: its RGBA and what the big finder saw. */
@@ -146,29 +153,40 @@ async function moment(shots,people,T,pass,key){
  const g=AI.guide(AI.lines(im,all),all,W,H),cam=g&&AI.camera(g.g,all,W,H),out={j:pass.j,W,H,people:all,who,g:g?.g||null,lines:g?.n||0,cam,pass,lost,from:all.findIndex(p=>p.tr===pass.from.tr)};
  if(!cam)return out;
  /* which way they attack: their opponents stand nearer the goal than they do, and a goalkeeper in the picture is at that goal */
- const ok=all.filter(p=>p.y1>cam.v[1]+1),X=p=>AI.ahead(cam,AI.foot(all[who],1),AI.foot(p,1),1),avg=l=>l.length?l.reduce((s,p)=>s+X(p),0)/l.length:0,a=ok.filter(p=>p.team===mine),d=ok.filter(p=>p.team===1-mine&&!p.ref);
+ const ok=all.filter(p=>p.y1>cam.v[1]+1),X=p=>AI.ahead(cam,AI.foot(all[who],1),AI.foot(p,1),1),avg=l=>l.length?(l.reduce((s,p)=>s+X(p),0)/l.length+med(l.map(X)))/2:0,a=ok.filter(p=>p.team===mine),d=ok.filter(p=>p.team===1-mine&&!p.ref);
  out.order=a.length&&d.length?avg(d)-avg(a):0;
  const xs=ok.filter(p=>p.team>=0).map(X).sort((p,q)=>p-q),keeper=ok.filter(p=>p.gk);out.side=0;
  for(const k of keeper){const x=X(k);if(x>xs[xs.length-2])out.side=1;else if(x<xs[1])out.side=-1}
  if(!out.side){const odd=ok.filter(p=>p.team<0&&!p.ref).map(X);if(odd.some(x=>x>xs.at(-1)+4))out.side=.4;if(odd.some(x=>x<xs[0]-4))out.side-=.4}
  /* a pass worth checking goes forward, which settles it when the rest does not say much */
  const go1=pass.ball&&pass.ball[1]>cam.v[1]+1?AI.ahead(cam,pass.ball,AI.foot(all[who],1),1):0;
- out.lean=out.order/4+out.side*1.6+Math.max(-.4,Math.min(.4,go1/12));out.dir=out.lean>=0?1:-1;
+ /* a goalkeeper who is only in the picture earlier or later still shows where the goal is */
+ if(Math.abs(out.side)<1&&xs.length>3){let g=0;for(const tr of people){if(tr.here||tr.at.size<4||tr.team>=0||tr.ref&&!tr.gk)continue;let k=null;for(const j of tr.at.keys())if(k===null||Math.abs(j-pass.j)<Math.abs(k-pass.j))k=j;const p=tr.at.get(k),q=carry(shots,k,pass.j,[(p.x0+p.x1)/2,p.y1]);if(!q||q[1]<cam.v[1]+1||Math.abs(shots[k].t-shots[pass.j].t)>4)continue;const x=AI.ahead(cam,AI.foot(all[who],1),q,1),v=(tr.gk?1:.4)*Math.min(1,tr.at.size/8);if(x>xs.at(-1)+2)g+=v;else if(x<xs[0]-2)g-=v}out.side=Math.max(-1,Math.min(1,out.side+g))}
+ out.lean=out.order/4+out.side*1.6+Math.max(-.4,Math.min(.4,go1/12));out.mine=mine;out.ok=ok;out.b=pass.ball;return turn(out,out.lean)}
+/* the roles and the sums, once it is known which way they attack */
+function turn(out,lean){
+ const{people:all,who,cam,mine,ok,b}=out;out.lean=lean;out.dir=lean>=0?1:-1;
  for(const p of all)p.role=p.ref?'out':p.team===mine?'att':p.team===1-mine?'def':p.gk?'gk':'out';
  const far=ok.filter(p=>p.role!=='att'&&!p.ref).sort((p,q)=>AI.ahead(cam,AI.foot(p,out.dir),AI.foot(q,out.dir),out.dir))[0];
  for(const p of all)if(p.role==='gk'&&p!==far)p.role='out';if(far&&far.team<0)far.role='gk';
  out.keeper=all.some(p=>p.role==='gk');
- const b=pass.ball;out.ball=b?[b[0],b[1]]:null;
+ out.ball=b?[b[0],b[1]]:null;
  out.call=AI.judge({people:all,who,ball:out.ball,dir:out.dir,cam,lines:out.lines,keeper:out.keeper});
  /* too little to go on */
- out.why=out.call.need?'teams':Math.abs(out.lean)<.35?'way':a.length+d.length<5?'people':null;return out}
+ out.why=out.call.need?'teams':Math.abs(out.lean)<.35?'way':ok.filter(p=>p.team>=0).length<5?'people':null;return out}
+/* goalposts, flags and corners of lines can look a bit like a person. They never move and the finder is never sure of them */
+function alive(shots,tr){
+ if(tr.at.size<8)return true;const J=[...tr.at.keys()],b=J[J.length>>1],P=J.map(j=>{const p=tr.at.get(j);return carry(shots,j,b,[(p.x0+p.x1)/2,p.y1])}).filter(Boolean),h=tallOf(tr.at.get(b)),s=med([...tr.at.values()].map(p=>p.s)),wide=k=>{const l=P.map(p=>p[k]).sort((x,y)=>x-y);return(l[l.length*.9|0]-l[l.length*.1|0])/h},m=Math.max(wide(0),wide(1));
+ return!(s<.42&&m<.5||s<.5&&m<.2&&J.length>15)}
 /* watches everything and picks the pass that matters: the first one to an offside player, or else the one that came closest */
 async function decide(shots,key,step=()=>{}){
- const people=follow(shots),T=sides(people),tall=med(shots.flatMap(s=>s.people.map(tallOf)))||50,ball=path(shots,tall),P=passes(shots,people,ball,tr=>tr.team),J=P.touches.J||[];
+ const people=follow(shots).filter(tr=>alive(shots,tr)),T=sides(people),tall=med(shots.flatMap(s=>s.people.map(tallOf)))||50,ball=path(shots,tall),P=passes(shots,people,ball,tr=>tr.team),J=P.touches.J||[];
  const good=P.passes.filter(p=>p.same!==false&&!p.to.tr.ref&&!p.from.tr.ref);
  for(const p of good){const e=J.find(e=>e.j===p.j);p.ball=e?.p}
  const out={people,T,ball,...P,looked:[]};good.sort((a,b)=>b.far-a.far);
  for(const[i,p]of good.slice(0,5).entries()){step(i/Math.min(5,good.length));const m=await moment(shots,people,T,p,key);if(m)out.looked.push(m)}
+ /* both teams keep to their own goal for the whole clip, so all the passes together say it best */
+ const w=out.looked.filter(m=>m.cam),all=w.reduce((s,m)=>s+(m.mine?-1:1)*Math.max(-3,Math.min(3,m.lean)),0);if(w.length>1)for(const m of w)turn(m,(m.mine?-1:1)*all);
  const l=out.looked.filter(m=>m.call&&!m.why).sort((a,b)=>a.j-b.j);
  out.best=l.find(m=>m.call.call==='off')||l.find(m=>m.call.call==='close')||l.sort((a,b)=>b.call.margin-a.call.margin)[0]||null;
  /* why there is no answer, and the picture that came closest to one */

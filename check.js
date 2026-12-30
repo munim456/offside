@@ -68,10 +68,12 @@ const shut=v=>{if(!v)return;v.onerror=null;v.removeAttribute('src');v.load();v.r
 function film(){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';if(S.link)v.crossOrigin='anonymous';v.className='film';document.body.append(v);return v}
 const open=v=>new Promise((ok,no)=>{const z=setTimeout(()=>no(Error('video')),20000);v.onloadedmetadata=()=>{clearTimeout(z);ok()};v.onerror=()=>{clearTimeout(z);no(Error('video'))};v.src=url;v.load()});
 /* Safari says it has jumped a little before the new picture is there */
-const jump=(v,at)=>new Promise((ok,no)=>{const late=v.requestVideoFrameCallback&&!window.chrome,z=setTimeout(()=>no(Error('video')),12000);let shown=false,came=false;const end=()=>{clearTimeout(z);v.onseeked=null;ok()};if(late)v.requestVideoFrameCallback(()=>{shown=true;if(came)end()});v.onseeked=()=>{came=true;if(!late||shown)end();else setTimeout(end,90)};v.currentTime=at});
+const jump=(v,at)=>new Promise((ok,no)=>{const late=v.requestVideoFrameCallback&&!window.chrome,z=setTimeout(()=>no(Error('video')),12000);let shown=false,came=false,done=false;const end=()=>{if(done)return;done=true;clearTimeout(z);v.onseeked=null;ok()};if(late)v.requestVideoFrameCallback(()=>{shown=true;if(came)end()});v.onseeked=()=>{came=true;if(!late||shown)end();else setTimeout(end,90)};v.currentTime=at});
 const cutter=c=>{const[s,y]=canvas(AI.SIZE,AI.SIZE);y.imageSmoothingQuality='high';return(a,b,pw,ph)=>{const z=Math.min(AI.SIZE/pw,AI.SIZE/ph);y.fillStyle='rgb(114,114,114)';y.fillRect(0,0,AI.SIZE,AI.SIZE);y.drawImage(c,a,b,pw,ph,0,0,Math.floor(pw*z),Math.floor(ph*z));return y.getImageData(0,0,AI.SIZE,AI.SIZE).data}};
 const STEP=[['Getting the AI ready…','এআই প্রস্তুত হচ্ছে…'],['Watching the clip…','ভিডিও দেখা হচ্ছে…'],['Finding the pass and the offside line…','পাস ও অফসাইড লাইন খোঁজা হচ্ছে…']];
-function watching(e){e.innerHTML=`<div class="pic"><canvas id="live" role="img" aria-label="${t(['Your clip','আপনার ভিডিও'])}"></canvas></div><div class="vc"><div class="say" role="status">${t(STEP[S.step||0])}</div><progress max="1" value="${part}" aria-label="${t(['Progress','অগ্রগতি'])}"></progress><button class="btn line" data-vc="new">${t(['Stop','থামান'])}</button></div>`}
+function watching(e){e.innerHTML=`<div class="pic"><canvas id="live" role="img" aria-label="${t(['Your clip','আপনার ভিডিও'])}"></canvas></div><div class="vc"><div class="say" role="status">${t(STEP[S.step||0])}</div><progress max="1" value="${part}" aria-label="${t(['Progress','অগ্রগতি'])}"></progress><p class="fine" id="left">${left()}</p><button class="btn line" data-vc="new">${t(['Stop','থামান'])}</button></div>`}
+/* how long it still takes on this phone, once a few pictures are done */
+const left=()=>S.left>0?t([`About ${S.left} seconds left. Keep this page open.`,`আর প্রায় ${num(S.left)} সেকেন্ড লাগবে। পেজটি খোলা রাখুন।`]):t(['Keep this page open. Short clips are quicker.','পেজটি খোলা রাখুন। ছোট ভিডিও তাড়াতাড়ি শেষ হয়।']);
 function tell(step,p){part=p;if(S.step!==step){S.step=step;const b=$('#vc .say');if(b&&S.stage==='watching')b.textContent=t(STEP[step])}const b=$('#vc progress');if(b)b.value=p}
 async function watch(){
  const me=++job,on=()=>me===job;busy='';mode='';zoom=1;S.stage='watching';S.step=0;part=.02;draw();const v=film();let W,H;
@@ -88,17 +90,18 @@ async function watch(){
   let tall=0;for(const f of[.02,.35,.7]){await look(from+(till-from)*f);if(!on())return;live();const im=x.getImageData(0,0,W,H),p=(await AI.find(W,H,part_)).filter(q=>!q.ball&&AI.onPitch(im,q));if(!on())return;if(p.length>3){tall=AI.median(p.map(q=>q.y1-q.y0));break}}
   if(!tall){S.stage='unsure';S.why='people';return draw()}
   const size=()=>{const[w,h]=OW.fit(W,H,tall);if(b.width!==w||b.height!==h){b.width=w;b.height=h;bx.imageSmoothingQuality='high'}};size();
-  const n=Math.max(1,Math.floor((till-from-.03)*RATE));tell(1,.08);
+  const n=Math.max(1,Math.floor((till-from-.03)*RATE)),began=performance.now();tell(1,.08);
   for(let i=0;i<=n;i++){
    const at=from+.01+i/RATE;await look(at);if(!on())return;ax.drawImage(c,0,0,a.width,a.height);bx.drawImage(c,0,0,b.width,b.height);
    const s=await OW.add(shots,at,ax.getImageData(0,0,a.width,a.height),bx.getImageData(0,0,b.width,b.height),W,H);if(!on())return;live(s);tell(1,.08+.77*i/n);
+   if(i>4){const s=Math.ceil((performance.now()-began)/1e3/(i+1)*(n-i+4)/5)*5;if(s<(S.left||1/0)){S.left=s;const e=$('#left');if(e)e.textContent=left()}}
    const l=shots.slice(-6).flatMap(q=>q.people.map(p=>p.y1-p.y0));if(l.length>12){const h=AI.median(l);if(h/tall>1.25||h/tall<.8){tall=h;size()}}
    await new Promise(f=>setTimeout(f))}
   tell(2,.86);
   const r=await OW.decide(shots,async j=>{await look(shots[j].t);live();const im=x.getImageData(0,0,W,H);return{im,found:await AI.find(W,H,part_)}},p=>{if(on())tell(2,.86+.13*p)});if(!on())return;
-  if(!r.best||r.why){S.stage='unsure';S.why=r.why||'pass';S.at=r.best?shots[r.best.j].t:from;return draw()}
+  if(!r.best){S.stage='unsure';S.why=r.why||'pass';S.at=r.near?shots[r.near.j].t:from;return draw()}
   const m=r.best;await look(shots[m.j].t);if(!on())return;
-  S={...fresh({stage:'report',at:shots[m.j].t,demo:S.demo,link:S.link,start:S.start,auto:true,count:r.looked.length}),W,H,pic:c,mask:grass(x.getImageData(0,0,W,H)),people:m.people,who:m.who,dir:m.dir,balls:[],ball:m.ball,g:m.g,lines:m.lines,from:'pass',then:'plays',half:'opp',keeper:m.keeper?'yes':'no'};
+  S={...fresh({stage:'report',at:shots[m.j].t,demo:S.demo,link:S.link,start:S.start,auto:true,count:r.looked.length}),W,H,pic:c,mask:grass(x.getImageData(0,0,W,H)),people:m.people,who:m.who,dir:m.dir,balls:[],ball:m.ball,guess:!!(m.lost||m.pass.to.guess||m.pass.to.shared),g:m.g,lines:m.lines,from:'pass',then:'plays',half:'opp',keeper:m.keeper?'yes':'no'};
   zoom=innerWidth<900?2:1;draw();centre()
  }catch(err){if(!on())return;console.warn('Offside check',err);if(err.message==='video'){if(S.link)return stuck();return fail(['This phone or browser cannot open that video. Try another clip, or a screenshot of the moment.','এই ফোন বা ব্রাউজার ভিডিওটি খুলতে পারছে না। অন্য ভিডিও বা ওই মুহূর্তের স্ক্রিনশট দিন।'])}
   fail(err.message==='load'||!navigator.onLine?['The AI did not download. Check your internet and try again.','এআই ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:['The check stopped. Close other apps and try again.','যাচাই থেমে গেছে। অন্য অ্যাপ বন্ধ করে আবার চেষ্টা করুন।'])
@@ -115,6 +118,7 @@ const WHY={
 people:['The AI could not find enough players on grass.','এআই ঘাসের ওপর যথেষ্ট খেলোয়াড় পায়নি।'],
 pass:['The AI could not follow the ball from the player who passed to the player who got it.','যে পাস দিয়েছে তার কাছ থেকে যে পাস পেয়েছে তার কাছে বল যাওয়া এআই পুরো দেখতে পায়নি।'],
 lines:['The AI could not see enough pitch lines to measure the distance.','দূরত্ব মাপার মতো যথেষ্ট মাঠের দাগ এআই দেখতে পায়নি।'],
+way:['The AI could not tell which goal the team was attacking.','দলটি কোন গোলের দিকে আক্রমণ করছিল, এআই বুঝতে পারেনি।'],
 teams:['The AI could not tell which player belongs to which team.','কোন খেলোয়াড় কোন দলের, এআই নিশ্চিত হতে পারেনি।']};
 function unsure(e){
  e.innerHTML=`<div class="call warn" role="status"><strong>${t(['This clip is not clear enough','এই ভিডিও যথেষ্ট পরিষ্কার নয়'])}</strong><p>${t(WHY[S.why]||WHY.pass)} ${t(['So it will not guess.','তাই আন্দাজে সিদ্ধান্ত দেবে না।'])}</p></div>
@@ -162,7 +166,7 @@ function tap(e){
  else if(k==='step'){v.pause();v.currentTime=Math.min(Math.max(0,v.currentTime+a/25),v.duration||60)}
  else if(k==='play'){if(v.paused){if(v.ended||v.currentTime>=v.duration-.05)v.currentTime=0;v.playbackRate=.25;v.play().catch(()=>{})}else v.pause()}
  else if(k==='go'){v.pause();if(v.readyState<2||v.seeking)return toast(t(['The clip is still opening. Try again in a moment.','ভিডিও এখনো খুলছে। একটু পরে আবার চাপুন।']));S.at=v.currentTime;look(v,v.videoWidth,v.videoHeight)}
- else if(k==='mode'){mode=a;if(a==='lines')zoom=1;draw();if(a==='lines')centre();const p=$('#vc .pic'),y=p.getBoundingClientRect().top-$('.top').offsetHeight-10;if(y<0)scrollBy({top:y,behavior:'smooth'})}
+ else if(k==='mode'){mode=a||'';if(a==='lines')zoom=1;draw();if(a==='lines')centre();const p=$('#vc .pic'),y=p.getBoundingClientRect().top-$('.top').offsetHeight-10;if(y<0)scrollBy({top:y,behavior:'smooth'})}
  else if(k==='zoom'){zoom=Math.min(5,Math.max(1,zoom+ +a));size();centre()}
  else if(k==='next'){const l=S.people.map((p,i)=>i).sort((x,y)=>S.people[x].x0-S.people[y].x0);choose(l[(l.indexOf(S.who)+ +a+l.length)%l.length])}
  else if(k==='turn'){S.dir*=-1;S.people.forEach(p=>{p.at=null});roles();draw()}
@@ -189,7 +193,8 @@ async function look(src,w,h){
   const lines=AI.lines(im,people),g=AI.guide(lines,people,W,H),mask=grass(im);
   const balls=all.filter(p=>p.ball),old=S;
   S={...fresh({stage:'report',at:old.at,photo:old.photo,demo:old.demo,link:old.link}),W,H,pic:c,mask,people,who:-1,dir:1,balls,ball:AI.ballNear(balls,people)?.at||null,g:g?g.g.map(l=>l.map(p=>[...p])):[[[W*.35,H*.35],[W*.3,H*.8]],[[W*.65,H*.35],[W*.7,H*.8]]],lines:g?g.n:0,from:'pass',then:'plays',half:'opp',keeper:'no'};
-  mode=g?'who':'lines';zoom=innerWidth<900?2:1;busy='';draw();centre()
+  if(g)alone();
+  mode=S.auto?'':g?'who':'lines';zoom=innerWidth<900?2:1;busy='';draw();centre()
  }catch(err){if(me!==job)return;console.warn('Offside check',err);busy='';S=url?fresh({stage:'moment',at:S.at,demo:S.demo,link:S.link}):fresh();draw();toast(t(err.message==='load'||!navigator.onLine?['The AI did not download. Check your internet and try again.','এআই ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:['The check stopped. Close other apps and try again.','যাচাই থেমে গেছে। অন্য অ্যাপ বন্ধ করে আবার চেষ্টা করুন।']))}}
 /* ---------- who is who ---------- */
 const cam=()=>AI.camera(S.g,S.people,S.W,S.H);
@@ -207,6 +212,13 @@ function roles(){
 function choose(i){
  const c=cam();S.people.forEach(p=>{p.at=null});S.who=i;if(c&&!S.dirSet)S.dir=AI.towards(c,S.people.map(p=>({...p,role:p.team<0&&!p.fixed?'':p.role==='out'&&p.fixed?'out':''})),i);
  roles();draw();centre()}
+/* a picture without a clip: the one at the ball passes, and the team-mate nearest the goal is the one to check */
+function alone(){
+ const c=cam(),b=AI.ballNear(S.balls,S.people.filter(p=>p.team>=0));if(!c||!b)return;
+ const me=b.by,ok=S.people.filter(p=>p.y1>c.v[1]+1),x=p=>AI.ahead(c,AI.foot(me,1),AI.foot(p,1),1),avg=l=>l.reduce((s,p)=>s+x(p),0)/l.length,a=ok.filter(p=>p.team===me.team),d=ok.filter(p=>p.team===1-me.team);
+ if(a.length<2||d.length<2)return;const gap=avg(d)-avg(a),xs=ok.filter(p=>p.team>=0).map(x),odd=ok.filter(p=>p.team<0).map(x),lean=gap/4+(odd.some(v=>v>Math.max(...xs)+3)?.8:0)-(odd.some(v=>v<Math.min(...xs)-3)?.8:0);if(Math.abs(lean)<.5)return;
+ S.dir=lean>0?1:-1;const w=a.filter(p=>p!==me).sort((p,q)=>AI.ahead(c,AI.foot(p,S.dir),AI.foot(q,S.dir),S.dir))[0];
+ S.who=S.people.indexOf(w);roles();S.auto=true;if(result().need){S.who=-1;S.auto=false;S.people.forEach(p=>p.role='out')}}
 /* ---------- the decision ---------- */
 function result(){
  const c=cam();if(!c)return{need:'lines'};if(S.who<0)return{need:'who'};
@@ -216,6 +228,7 @@ function result(){
  const doubt=[];
  if(!S.ball)doubt.push(['The ball was not found, so the report cannot check it.','বল পাওয়া যায়নি, তাই বলের অবস্থান যাচাই হয়নি।']);
  if(j.odd)doubt.push(['Someone near the line has no team. If they are a defender, choose “Teams” and tap them.','লাইনের কাছে একজনের দল জানা যায়নি। সে ডিফেন্ডার হলে “দল” বেছে তার ওপর ট্যাপ করুন।']);
+ if(S.guess)doubt.push(['The clip does not clearly show who the pass was for.','পাসটি কার জন্য ছিল, ভিডিওতে তা পরিষ্কার নয়।']);
  if(S.lines===1)doubt.push(['Only one pitch line was clear.','মাঠের মাত্র একটি দাগ পরিষ্কার ছিল।']);
  if(S.lines===3)doubt.push(['You placed the pitch lines by hand.','মাঠের দাগ আপনি হাতে বসিয়েছেন।']);
  if(S.people[S.who].y1-S.people[S.who].y0<45)doubt.push(['The players are very small in this picture.','ছবিতে খেলোয়াড়েরা খুব ছোট।']);
@@ -239,26 +252,28 @@ function rows(r,flat){
  [['How sure','কতটা নিশ্চিত'],`<b>${t([['Low','কম'],['Medium','মাঝারি'],['Good','ভালো']][r.sure])}</b>${r.doubt.map(d=>'<br>'+t(d)).join('')}`],
  [['What the AI saw','এআই যা দেখেছে'],t([`${n('att')} attackers, ${n('def')} defenders, ${n('gk')} goalkeeper, ${S.ball?'the ball':'no ball'}`,`${n('att')} জন আক্রমণকারী, ${n('def')} জন ডিফেন্ডার, ${n('gk')} জন গোলরক্ষক, ${S.ball?'বল':'বল নেই'}`])],
  ...(S.photo?[]:[[['Moment checked','যাচাই করা মুহূর্ত'],secs(S.at)]])]}
-const HINT={team:['Tap a player to change them: attacker, defender, goalkeeper, not playing. Tap empty grass to add someone the AI missed.','খেলোয়াড়ের ওপর ট্যাপ করে বদলান: আক্রমণকারী, ডিফেন্ডার, গোলরক্ষক, খেলোয়াড় নয়। এআই কাউকে বাদ দিলে ফাঁকা ঘাসে ট্যাপ করে যোগ করুন।'],ball:['Tap the ball, where it touches the grass.','বল যেখানে ঘাস ছুঁয়েছে, সেখানে ট্যাপ করুন।'],feet:['Drag the two dots to the foot closest to the goal.','বিন্দু দুটি টেনে গোলের সবচেয়ে কাছের পায়ে বসান।'],lines:['Drag the red lines onto two pitch lines or grass stripes that run side to side, like the halfway line.','লাল দাগ দুটি টেনে মাঠের আড়াআড়ি দুটি দাগ বা ঘাসের ডোরার ওপর বসান, যেমন মাঝরেখা।']};
-function report(e){
- const r=result(),s=SAY[r.v],old=$('#vc .pic'),at=old&&[old.scrollLeft,old.scrollTop];
- e.innerHTML=`<div class="vc"><div class="pic${mode==='lines'||mode==='feet'?' hold':''}" tabindex="-1"><canvas role="img" aria-label="${t(['The moment, with the players and the offside line marked','মুহূর্তটি, খেলোয়াড় ও অফসাইড লাইন চিহ্নিত'])}"></canvas></div>
- <div class="near"><div class="seg">${mode==='who'?`<button data-vc="next:-1">${t(['Previous','আগের জন'])}</button><button data-vc="next:1">${t(['Next','পরের জন'])}</button>`:`<button data-vc="mode:who">${t(['Done','হয়ে গেছে'])}</button>`}<button data-vc="zoom:-1" aria-label="${t(['Zoom out','ছোট করুন'])}">−</button><button data-vc="zoom:1" aria-label="${t(['Zoom in','বড় করুন'])}">+</button></div>
- ${mode==='who'?'':`<p class="say">${t(HINT[mode])}</p>`}
- ${S.who<0?'':`<div class="key">${[['att',['Attackers','আক্রমণকারী']],['def',['Defenders','ডিফেন্ডার']],['gk',['Goalkeeper','গোলরক্ষক']]].map(([k,l])=>`<span><i style="background:${COL[k]}"></i>${t(l)}</span>`).join('')}</div>`}</div>
- ${r.need?`<div class="call warn" role="status"><strong>${t(r.need==='lines'?['Set the pitch lines','মাঠের দাগ বসান']:r.need==='who'?['Tap the player to check','যাকে যাচাই করবেন, তাকে ট্যাপ করুন']:['Mark a defender','একজন ডিফেন্ডার চিহ্নিত করুন'])}</strong><p>${t(r.need==='lines'?['The AI is not sure which way the pitch runs. Drag the two red lines onto pitch lines or grass stripes that run side to side.','মাঠ কোন দিকে গেছে, এআই নিশ্চিত নয়। লাল দাগ দুটি টেনে মাঠের আড়াআড়ি দাগ বা ঘাসের ডোরার ওপর বসান।']:r.need==='who'?['That is the one who gets the pass. The AI then writes the report.','অর্থাৎ যে পাস পেয়েছে। তারপর এআই রিপোর্ট লিখবে।']:['Choose “Teams” and tap the defenders until their boxes are blue.','“দল” বেছে ডিফেন্ডারদের ওপর ট্যাপ করুন, যতক্ষণ না বক্স নীল হয়।'])}</p></div>`
- :`<div class="call ${s[0]}" role="status"><strong>${t(s[1])}</strong><p>${t(s[2])}</p></div>`}
- <div class="fix"><fieldset><legend>${t(['Something wrong? Fix it here','কিছু ভুল? এখানে ঠিক করুন'])}</legend>${pressed('mode',[['who',['Player','খেলোয়াড়']],['team',['Teams','দল']],['ball',['Ball','বল']],['feet',['Feet','পা']],['lines',['Pitch lines','মাঠের দাগ']]],mode)}</fieldset></div></div>
- <div class="rep">${r.need?'':`<h2>${t(['Report','রিপোর্ট'])}</h2><table>${rows(r).map(([h,v])=>`<tr><th scope="row">${t(h)}</th><td>${v}</td></tr>`).join('')}</table>
- <button class="btn" data-vc="share">${t(['Share the report','রিপোর্ট শেয়ার করুন'])}</button>`}
- ${S.who<0?'':`<button class="btn line" data-vc="turn">${t(['The goal is on the other side','গোল উল্টো দিকে'])}</button>
+const HINT={who:['Tap the player to check.','যাকে যাচাই করবেন, তার ওপর ট্যাপ করুন।'],team:['Tap a player to change them: attacker, defender, goalkeeper, not playing. Tap empty grass to add someone the AI missed.','খেলোয়াড়ের ওপর ট্যাপ করে বদলান: আক্রমণকারী, ডিফেন্ডার, গোলরক্ষক, খেলোয়াড় নয়। এআই কাউকে বাদ দিলে ফাঁকা ঘাসে ট্যাপ করে যোগ করুন।'],ball:['Tap the ball, where it touches the grass.','বল যেখানে ঘাস ছুঁয়েছে, সেখানে ট্যাপ করুন।'],feet:['Drag the two dots to the foot closest to the goal.','বিন্দু দুটি টেনে গোলের সবচেয়ে কাছের পায়ে বসান।'],lines:['Drag the red lines onto two pitch lines or grass stripes that run side to side, like the halfway line.','লাল দাগ দুটি টেনে মাঠের আড়াআড়ি দুটি দাগ বা ঘাসের ডোরার ওপর বসান, যেমন মাঝরেখা।']};
+const tools=()=>`${pressed('mode',[['who',['Player','খেলোয়াড়']],['team',['Teams','দল']],['ball',['Ball','বল']],['feet',['Feet','পা']],['lines',['Pitch lines','মাঠের দাগ']]],mode)}`;
+const more=()=>`${S.who<0?'':`<button class="btn line" data-vc="turn">${t(['The goal is on the other side','গোল উল্টো দিকে'])}</button>
  ${[['from',['The ball came from','বল এসেছে'],[['pass',['A team-mate','সতীর্থের কাছ থেকে']],['throwin',['Throw-in','থ্রো-ইন']],['corner',['Corner','কর্নার']],['goalkick',['Goal kick','গোল কিক']],['defender',['A defender, on purpose','ডিফেন্ডার ইচ্ছা করে খেলেছে']]]],
  ['then',['Then the player','তারপর খেলোয়াড়'],[['plays',['Played the ball or affected an opponent','বল খেলেছে বা প্রতিপক্ষকে প্রভাবিত করেছে']],['leaves',['Left it alone','ছেড়ে দিয়েছে']]]],
  ['half',['The player was in','খেলোয়াড় ছিল'],[['opp',['The opponents’ half','প্রতিপক্ষের অর্ধে']],['own',['Their own half','নিজের অর্ধে']]]],
- ['keeper',['Is the goalkeeper in the picture?','গোলরক্ষক কি ছবিতে আছে?'],[['yes',['Yes','হ্যাঁ']],['no',['No','না']]]]].map(([k,l,o])=>`<fieldset><legend>${t(l)}</legend>${pressed(k,o,S[k])}</fieldset>`).join('')}`}
+ ['keeper',['Is the goalkeeper in the picture?','গোলরক্ষক কি ছবিতে আছে?'],[['yes',['Yes','হ্যাঁ']],['no',['No','না']]]]].map(([k,l,o])=>`<fieldset><legend>${t(l)}</legend>${pressed(k,o,S[k])}</fieldset>`).join('')}`}`;
+function report(e){
+ e.classList.toggle('auto',!!S.auto);const r=result(),s=SAY[r.v],old=$('#vc .pic'),at=old&&[old.scrollLeft,old.scrollTop];
+ e.innerHTML=`<div class="vc"><div class="pic${mode==='lines'||mode==='feet'?' hold':''}" tabindex="-1"><canvas role="img" aria-label="${t(['The moment, with the players and the offside line marked','মুহূর্তটি, খেলোয়াড় ও অফসাইড লাইন চিহ্নিত'])}"></canvas></div>
+ <div class="near"><div class="seg">${!mode?'':mode==='who'?`<button data-vc="next:-1">${t(['Previous','আগের জন'])}</button><button data-vc="next:1">${t(['Next','পরের জন'])}</button>`:`<button data-vc="mode:${S.auto?'':'who'}">${t(['Done','হয়ে গেছে'])}</button>`}<button data-vc="zoom:-1" aria-label="${t(['Zoom out','ছোট করুন'])}">−</button><button data-vc="zoom:1" aria-label="${t(['Zoom in','বড় করুন'])}">+</button></div>
+ ${!mode||mode==='who'&&!S.auto?'':`<p class="say">${t(HINT[mode])}</p>`}
+ ${S.who<0?'':`<div class="key">${[['att',['Attackers','আক্রমণকারী']],['def',['Defenders','ডিফেন্ডার']],['gk',['Goalkeeper','গোলরক্ষক']]].map(([k,l])=>`<span><i style="background:${COL[k]}"></i>${t(l)}</span>`).join('')}</div>`}</div>
+ ${r.need?`<div class="call warn" role="status"><strong>${t(r.need==='lines'?['Set the pitch lines','মাঠের দাগ বসান']:r.need==='who'?['Tap the player to check','যাকে যাচাই করবেন, তাকে ট্যাপ করুন']:['Mark a defender','একজন ডিফেন্ডার চিহ্নিত করুন'])}</strong><p>${t(r.need==='lines'?['The AI is not sure which way the pitch runs. Drag the two red lines onto pitch lines or grass stripes that run side to side.','মাঠ কোন দিকে গেছে, এআই নিশ্চিত নয়। লাল দাগ দুটি টেনে মাঠের আড়াআড়ি দাগ বা ঘাসের ডোরার ওপর বসান।']:r.need==='who'?['That is the one who gets the pass. The AI then writes the report.','অর্থাৎ যে পাস পেয়েছে। তারপর এআই রিপোর্ট লিখবে।']:['Choose “Teams” and tap the defenders until their boxes are blue.','“দল” বেছে ডিফেন্ডারদের ওপর ট্যাপ করুন, যতক্ষণ না বক্স নীল হয়।'])}</p></div>`
+ :`<div class="call ${s[0]}" role="status"><strong>${t(s[1])}</strong><p>${t(s[2])}</p></div>`}
+ ${S.auto?'':`<div class="fix"><fieldset><legend>${t(['Something wrong? Fix it here','কিছু ভুল? এখানে ঠিক করুন'])}</legend>${tools()}</fieldset></div>`}</div>
+ <div class="rep">${r.need?'':`<h2>${t(['Report','রিপোর্ট'])}</h2><table>${rows(r).map(([h,v])=>`<tr><th scope="row">${t(h)}</th><td>${v}</td></tr>`).join('')}</table>
+ <button class="btn" data-vc="share">${t(['Share the report','রিপোর্ট শেয়ার করুন'])}</button>`}
+ ${S.auto?`<details class="mend"${S.mend?' open':''}><summary>${t(['Something wrong? Fix it here','কিছু ভুল? এখানে ঠিক করুন'])}</summary><div class="fix"><fieldset><legend>${t(['Fix in the picture','ছবিতে ঠিক করুন'])}</legend>${tools()}</fieldset></div>${more()}</details>`:more()}
  <div class="row">${S.photo?'':`<button class="btn line" data-vc="back">${t(['Pick another moment','অন্য মুহূর্ত বেছে নিন'])}</button>`}<button class="btn line" data-vc="new">${t(['Choose another clip','অন্য ভিডিও বেছে নিন'])}</button></div>
  <p class="fine">${t(['This is a learning tool, not an official decision. The AI can be wrong, and one camera cannot measure like VAR. Check that the boxes, colours and lines look right.','এটি শেখার জন্য, অফিসিয়াল সিদ্ধান্ত নয়। এআই ভুল করতে পারে, আর একটি ক্যামেরা দিয়ে VAR-এর মতো মাপা যায় না। বক্স, রং ও দাগ ঠিক আছে কি না দেখে নিন।'])}</p></div>`;
- size();const p=$('#vc .pic');if(at){p.scrollLeft=at[0];p.scrollTop=at[1]}hands($('#vc canvas'))}
+ size();const p=$('#vc .pic');if(at){p.scrollLeft=at[0];p.scrollTop=at[1]}hands($('#vc canvas'));const d=$('#vc .mend');if(d)d.ontoggle=()=>S.mend=d.open}
 /* ---------- the picture ---------- */
 function size(){const c=$('#vc .pic canvas');if(!c||!S.pic)return;c.style.width=zoom*100+'%';if(c.width!==S.W){c.width=S.W;c.height=S.H}paint(c.getContext('2d'),S.W/Math.max(1,c.clientWidth))}
 function centre(){
@@ -294,7 +309,7 @@ function hands(cv){
   const p=at(e);if(mode==='lines'||mode==='feet')return;
   if(mode==='ball'){S.ball=p;S.ballSet=true;return draw()}
   const d=o=>Math.hypot(Math.max(o.x0-p[0],0,p[0]-o.x1),Math.max(o.y0-p[1],0,p[1]-o.y1))+near(p,[(o.x0+o.x1)/2,(o.y0+o.y1)/2])*.05,i=S.people.map((o,n)=>n).sort((a,b)=>d(S.people[a])-d(S.people[b]))[0],o=S.people[i],hit=o&&d(o)<22*u();
-  if(mode==='who'){if(hit)choose(i);return}
+  if(!mode)return;if(mode==='who'){if(hit)choose(i);return}
   if(hit){if(i===S.who)return toast(t(['This is the player being checked.','এই খেলোয়াড়কেই যাচাই করা হচ্ছে।']));const all=['att','def','gk','out'];o.role=all[(all.indexOf(o.role)+1)%4];o.fixed=true}
   else{const c=cam(),h=c?1.8*(p[1]-c.v[1])/c.up:AI.median(S.people.map(q=>q.y1-q.y0));if(!(h>4))return;S.people.push({x0:p[0]-h*.2,x1:p[0]+h*.2,y0:p[1]-h,y1:p[1],team:-1,role:'def',fixed:true,s:1})}
   if(!S.keeperSet)S.keeper=S.people.some(q=>q.role==='gk')?'yes':'no';draw()}}

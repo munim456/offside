@@ -66,11 +66,11 @@ function shirt(im,p){
  return all[0].length>5?all.map(median):null}
 const apart=(a,b)=>Math.hypot((a[0]-b[0])*.55,a[1]-b[1],a[2]-b[2]);
 /* two shirt colours that explain the most people. Anyone in neither is a referee or a goalkeeper */
-function teams(colours){
- const c=colours.map((v,i)=>[v,i]).filter(([v])=>v),far=26,team=colours.map(()=>-1);let best=1/0,pair=null;
+function teams(colours,weight){
+ const c=colours.map((v,i)=>[v,i,weight?weight[i]:1]).filter(([v])=>v),far=26,team=colours.map(()=>-1);let best=1/0,pair=null;
  for(let a=0;a<c.length;a++)for(let b=a+1;b<c.length;b++){
   if(apart(c[a][0],c[b][0])<14)continue;
-  const cost=c.reduce((s,[v])=>s+Math.min(far,apart(v,c[a][0]),apart(v,c[b][0])),0);if(cost<best){best=cost;pair=[c[a][0],c[b][0]]}}
+  const cost=c.reduce((s,[v,,w])=>s+w*Math.min(far,apart(v,c[a][0]),apart(v,c[b][0])),0);if(cost<best){best=cost;pair=[c[a][0],c[b][0]]}}
  if(!pair)return{team,pair:null,near:()=>-1};
  const near=v=>{const x=apart(v,pair[0]),y=apart(v,pair[1]);return Math.min(x,y)>far?-1:x<=y?0:1};
  for(let n=0;n<4;n++)pair=pair.map((m,k)=>{const l=c.filter(([v])=>near(v)===k).map(([v])=>v);return l.length?[0,1,2].map(j=>median(l.map(v=>v[j]))):m});
