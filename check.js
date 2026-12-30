@@ -65,7 +65,7 @@ const stuck=()=>{const l=S.link;drop();S=fresh({stage:'help',link:l});draw()};
 /* ---------- the AI watches the clip by itself ---------- */
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
 const shut=v=>{if(!v)return;v.onerror=null;v.removeAttribute('src');v.load();v.remove()};
-function film(){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';if(S.link)v.crossOrigin='anonymous';v.className='film';document.body.append(v);return v}
+function film(){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';if(S.link)v.crossOrigin='anonymous';v.className='unseen';document.body.append(v);return v}
 const open=v=>new Promise((ok,no)=>{const z=setTimeout(()=>no(Error('video')),20000);v.onloadedmetadata=()=>{clearTimeout(z);ok()};v.onerror=()=>{clearTimeout(z);no(Error('video'))};v.src=url;v.load()});
 /* Safari says it has jumped a little before the new picture is there */
 const jump=(v,at)=>new Promise((ok,no)=>{const late=v.requestVideoFrameCallback&&!window.chrome,z=setTimeout(()=>no(Error('video')),12000);let shown=false,came=false,done=false;const end=()=>{if(done)return;done=true;clearTimeout(z);v.onseeked=null;ok()};if(late)v.requestVideoFrameCallback(()=>{shown=true;if(came)end()});v.onseeked=()=>{came=true;if(!late||shown)end();else setTimeout(end,90)};v.currentTime=at});
