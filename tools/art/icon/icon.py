@@ -1,5 +1,6 @@
 """blender -b --factory-startup --python icon.py -- flag|ball|light SIZE SAMPLES OUT.png [ROOM] : the app icon in 3D, white and maroon, on the graphics card.
-ROOM (1 = the normal icon) shows more background round the same picture: 1.28 keeps everything inside the circle that Android cuts"""
+The live icon is flag: sizes 180, 192 and 512 with ROOM 1, and icon-maskable-512 with ROOM 1.44.
+ROOM (1 = the normal icon) shows more background round the same picture: 1.44 keeps everything inside the circle that Android cuts"""
 import bpy, bmesh, sys, os, math, numpy as np
 from mathutils import Vector, Matrix
 A = sys.argv[sys.argv.index('--') + 1:]; KIND, SIZE, SPP, OUT = A[0], int(A[1]), int(A[2]), os.path.abspath(A[3]); ROOM = float(A[4]) if len(A) > 4 else 1.0

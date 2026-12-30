@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icon-192.png" width="88" alt="Offside icon: a red and yellow flag on a green pitch">
+<img src="icon-192.png" width="88" alt="Offside icon: a white and maroon referee flag on maroon">
 
 # Offside
 
@@ -105,7 +105,7 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing. E
 - `check.js`, `check.css`, `offside-ai.js`, `offside-watch.js`: the offside video check. `offside-watch.js` watches the clip: it follows the players, the ball and the camera with our own small finder (`vendor/ai/pitch.onnx`), and picks the pass, the player who gets it and the direction of attack. `offside-ai.js` finds people in that one picture with YOLOX-Nano, sorts them by shirt colour, finds the pitch lines and does the sums. `check.js` is the page. When the clip does not show enough, it says so and does not guess. Nothing is uploaded. `vendor/ai/` holds the model and its engine, downloaded the first time somebody uses the check. `art/check-demo.mp4` is our own 3D example.
 - `ask.js`, `ask.css`, `ask-brain.js`: Ask the referee. `ask-brain.js` turns the words of a question into ideas and compares them with example questions for every part of the rules. It is not a language model: it runs on the device, sends nothing, and only shows text that is already in the app. When you add or reorder explanations in `explain.js`, update `PLACES` there too.
 - `sw.js`: keeps the app on the device for offline use.
-- `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed.
+- `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed. `tools/art/icon/icon.py` makes the icon in 3D with Blender.
 - `privacy.html`: the privacy page.
 - `supabase/`: run the files in number order to create the tables, security rules and content.
 - `vendor/`, `fonts/`: supabase-js (MIT), three.js (MIT), ONNX Runtime Web (MIT), YOLOX-Nano (Apache 2.0) and Anek Bangla (SIL Open Font License), served from here so nothing depends on another site.
