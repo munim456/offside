@@ -133,3 +133,8 @@
 .law-goalkick .text{padding:0 40px 40px;gap:32px;grid-column:1/-1}.law-goalkick .gist{width:62%;margin-inline:auto;padding:26px 32px 30px}.law-goalkick .words{grid-template-columns:1fr 1fr;gap:28px 48px}
 :is(.law-field,.law-referee) .text{grid-column:1/-1}
 .law-corner .words{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.law-corner .qa{grid-column:span 2}.law-corner .qa:nth-child(-n+2){grid-column:span 3}}
+/* on computers a rule can have more or fewer sections and still leave no hole */
+@media(min-width:900px) and (min-height:501px){
+:is(.law-field,.law-ball,.law-kickoff,.law-goalkick) .words .qa:last-child:nth-child(odd){grid-column:1/-1}
+:is(.law-kit,.law-fouls,.law-freekick,.law-corner) .words:has(.qa:last-child:nth-child(3n)) .qa{grid-column:span 2}
+:is(.law-kit,.law-fouls,.law-freekick,.law-corner) .words:has(.qa:last-child:nth-child(4)) .qa{grid-column:span 3}}
