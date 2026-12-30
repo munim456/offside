@@ -1,9 +1,10 @@
-/* Offside video check: choose a clip, stop at the pass, tap the player, read the report. offside-ai.js does the finding and the sums.
+/* Offside video check: choose a clip and read the report. offside-watch.js finds the pass and who is who, offside-ai.js does the finding and the sums.
+   Everything can still be put right by hand on the report.
    The clip never leaves the device: it is opened from the phone's memory and is gone when the page closes.
    A link is opened by the phone straight from its website, never through a server of ours. The browser only lets the AI read it when
    that website allows it, which YouTube, Facebook and the like do not. For those the page explains the screenshot way instead. */
 function OffsideCheck({$,$$,t,num,toast,bn}){
-const AI=OffsideAI,MAX=1920,DEMO='art/check-demo.mp4';
+const AI=OffsideAI,OW=OffsideWatch,MAX=1920,RATE=12.5,LONG=20,DEMO='art/check-demo.mp4';
 const COL={att:'#f9c83a',def:'#5b86ff',gk:'#f2549b',out:'#ffffff80'};
 let S=null,url='',busy='',part=0,job=0,mode='who',zoom=1;
 const fresh=(o={})=>({stage:'pick',name:'',demo:false,at:0,...o});
@@ -13,14 +14,14 @@ const metres=v=>t([`about ${m1(v)} m`,`প্রায় ${m1(v)} মিটা�
 const secs=v=>num(v.toFixed(2))+t([' s',' সে.']);
 /* ---------- the page ---------- */
 function page(){
- $('#app').innerHTML=`<section class="band"><div class="vhead"><a href="#offside">${t(['The offside rule','অফসাইডের নিয়ম'])}</a><h1>${t(['Offside video check','অফসাইড ভিডিও চেক'])}</h1><p class="lead">${t(['Give a clip. The AI finds the players, draws the offside line and writes a report.','একটি ভিডিও দিন। এআই খেলোয়াড় খুঁজে অফসাইড লাইন আঁকবে আর রিপোর্ট দেবে।'])}</p></div><div class="vc" id="vc"></div></section>`;
+ $('#app').innerHTML=`<section class="band"><div class="vhead"><a href="#offside">${t(['The offside rule','অফসাইডের নিয়ম'])}</a><h1>${t(['Offside video check','অফসাইড ভিডিও চেক'])}</h1><p class="lead">${t(['Give a clip. The AI watches it, finds the pass, draws the offside line and writes a report.','একটি ভিডিও দিন। এআই ভিডিও দেখে পাস খুঁজবে, অফসাইড লাইন আঁকবে আর রিপোর্ট দেবে।'])}</p></div><div class="vc" id="vc"></div></section>`;
  draw()}
 const pressed=(name,items,on)=>`<div class="seg">${items.map(([k,l])=>`<button data-vc="${name}:${k}" aria-pressed="${k===on}">${t(l)}</button>`).join('')}</div>`;
 const list=a=>`<ul class="facts">${a.map(x=>`<li>${t(x)}</li>`).join('')}</ul>`;
 function draw(){
  const e=$('#vc');if(!e)return;e.className='vc'+(S.stage==='pick'||S.stage==='help'?'':' wide');
  if(busy)e.innerHTML=`<div class="say" role="status">${t(busy)}</div><progress max="1" value="${part}" aria-label="${t(['Progress','অগ্রগতি'])}"></progress>`;
- else({pick,moment,report,help})[S.stage](e);
+ else({pick,watching,trim,moment,report,help,unsure})[S.stage](e);
  e.onclick=tap;e.onchange=chosen}
 const box=(shot)=>`<label class="drop"><input type="file" id="clip" accept="video/*,image/*"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5zM9 9.5v5M6.5 12h5"/></svg><b>${t(shot?['Choose your screenshot','স্ক্রিনশট বেছে নিন']:['Choose a video','ভিডিও বেছে নিন'])}</b><span>${t(shot?['Or the video, if you have saved it','অথবা ভিডিওটি, যদি সেভ করা থাকে']:['Or a photo or screenshot of the moment','অথবা ওই মুহূর্তের ছবি বা স্ক্রিনশট'])}</span></label>`;
 const TYPED={v:''};
@@ -30,7 +31,7 @@ function pick(e){
  e.innerHTML=`${box()}
  ${linkBox()}
  <button class="btn line" data-vc="demo">${t(['Try it with an example clip','নমুনা ভিডিও দিয়ে দেখুন'])}</button>
- ${list([['Best: a clip from the side of the pitch, like on TV, where you can see pitch lines or grass stripes.','সবচেয়ে ভালো: টিভির মতো মাঠের পাশ থেকে তোলা ভিডিও, যেখানে মাঠের দাগ বা ঘাসের ডোরা দেখা যায়।'],['We never upload or save your clip. The AI works on your device.','ভিডিও আপনার ডিভাইসেই থাকে। আমরা আপলোড বা সেভ করি না।'],['The first check downloads the AI, about 8 MB.','প্রথমবার এআই ডাউনলোড হবে, প্রায় ৮ এমবি।']])}`;keys(e)}
+ ${list([['Best: a clip from the side of the pitch, like on TV, where you can see pitch lines or grass stripes.','সবচেয়ে ভালো: টিভির মতো মাঠের পাশ থেকে তোলা ভিডিও, যেখানে মাঠের দাগ বা ঘাসের ডোরা দেখা যায়।'],['We never upload or save your clip. The AI works on your device.','ভিডিও আপনার ডিভাইসেই থাকে। আমরা আপলোড বা সেভ করি না।'],['The first check downloads the AI, about 9 MB.','প্রথমবার এআই ডাউনলোড হবে, প্রায় ৯ এমবি।']])}`;keys(e)}
 /* ---------- links ---------- */
 const SITES=[[/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/,['YouTube','ইউটিউব']],[/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/,['Facebook','ফেসবুক']],[/(^|\.)instagram\.com$/,['Instagram','ইনস্টাগ্রাম']],[/(^|\.)tiktok\.com$/,['TikTok','টিকটক']],[/(^|\.)(x\.com|twitter\.com|t\.co)$/,['X','এক্স']],[/(^|\.)(vimeo\.com)$/,['Vimeo','ভিমিও']],[/(^|\.)(dailymotion\.com|dai\.ly)$/,['Dailymotion','ডেইলিমোশন']],[/(^|\.)(reddit\.com|redd\.it)$/,['Reddit','রেডিট']],[/(^|\.)twitch\.tv$/,['Twitch','টুইচ']]];
 const CLOUD=[[/^(drive|docs)\.google\.com$/,['Google Drive','গুগল ড্রাইভ']],[/^photos\.(google\.com|app\.goo\.gl)$/,['Google Photos','গুগল ফটোজ']],[/(^|\.)icloud\.com$/,['iCloud','আইক্লাউড']],[/(^|\.)(1drv\.ms|onedrive\.live\.com|sharepoint\.com)$/,['OneDrive','ওয়ানড্রাইভ']]];
@@ -46,7 +47,7 @@ function sort(text){
  return{kind:'file',url:u.href,name:[h.replace(/^www\./,''),h.replace(/^www\./,'')]}}
 function link(){
  const l=sort(TYPED.v);if(l.kind==='bad'){toast(t(['That is not a link. Copy the whole address, starting with https://','এটি লিংক নয়। https:// সহ পুরো ঠিকানাটি কপি করুন।']));return $('#link')?.focus()}
- drop();if(l.kind==='file'){url=l.url;S=fresh({stage:'moment',link:l})}else S=fresh({stage:'help',link:l});draw()}
+ drop();if(l.kind==='file'){url=l.url;S=fresh({link:l});watch()}else{S=fresh({stage:'help',link:l});draw()}}
 function help(e){
  const l=S.link,n=t(l.name).replace(/[&<]/g,''),site=l.kind==='site',save=l.kind==='cloud';
  const why=site?t([`The AI cannot open ${n} videos directly`,`এআই সরাসরি ${n} ভিডিও খুলতে পারে না`]):save?t([`Save the video from ${n} first`,`আগে ${n} থেকে ভিডিওটি সেভ করুন`]):t(['The AI cannot open this link','এআই এই লিংক খুলতে পারছে না']);
@@ -61,6 +62,64 @@ function help(e){
  $('#out').href=l.url;keys(e)}
 /* a link that does not open turns into the help page */
 const stuck=()=>{const l=S.link;drop();S=fresh({stage:'help',link:l});draw()};
+/* ---------- the AI watches the clip by itself ---------- */
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
+const shut=v=>{if(!v)return;v.onerror=null;v.removeAttribute('src');v.load();v.remove()};
+function film(){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';if(S.link)v.crossOrigin='anonymous';v.className='film';document.body.append(v);return v}
+const open=v=>new Promise((ok,no)=>{const z=setTimeout(()=>no(Error('video')),20000);v.onloadedmetadata=()=>{clearTimeout(z);ok()};v.onerror=()=>{clearTimeout(z);no(Error('video'))};v.src=url;v.load()});
+/* Safari says it has jumped a little before the new picture is there */
+const jump=(v,at)=>new Promise((ok,no)=>{const late=v.requestVideoFrameCallback&&!window.chrome,z=setTimeout(()=>no(Error('video')),12000);let shown=false,came=false;const end=()=>{clearTimeout(z);v.onseeked=null;ok()};if(late)v.requestVideoFrameCallback(()=>{shown=true;if(came)end()});v.onseeked=()=>{came=true;if(!late||shown)end();else setTimeout(end,90)};v.currentTime=at});
+const cutter=c=>{const[s,y]=canvas(AI.SIZE,AI.SIZE);y.imageSmoothingQuality='high';return(a,b,pw,ph)=>{const z=Math.min(AI.SIZE/pw,AI.SIZE/ph);y.fillStyle='rgb(114,114,114)';y.fillRect(0,0,AI.SIZE,AI.SIZE);y.drawImage(c,a,b,pw,ph,0,0,Math.floor(pw*z),Math.floor(ph*z));return y.getImageData(0,0,AI.SIZE,AI.SIZE).data}};
+const STEP=[['Getting the AI ready…','এআই প্রস্তুত হচ্ছে…'],['Watching the clip…','ভিডিও দেখা হচ্ছে…'],['Finding the pass and the offside line…','পাস ও অফসাইড লাইন খোঁজা হচ্ছে…']];
+function watching(e){e.innerHTML=`<div class="pic"><canvas id="live" role="img" aria-label="${t(['Your clip','আপনার ভিডিও'])}"></canvas></div><div class="vc"><div class="say" role="status">${t(STEP[S.step||0])}</div><progress max="1" value="${part}" aria-label="${t(['Progress','অগ্রগতি'])}"></progress><button class="btn line" data-vc="new">${t(['Stop','থামান'])}</button></div>`}
+function tell(step,p){part=p;if(S.step!==step){S.step=step;const b=$('#vc .say');if(b&&S.stage==='watching')b.textContent=t(STEP[step])}const b=$('#vc progress');if(b)b.value=p}
+async function watch(){
+ const me=++job,on=()=>me===job;busy='';mode='';zoom=1;S.stage='watching';S.step=0;part=.02;draw();const v=film();let W,H;
+ try{
+  await open(v);if(!on())return;if(S.link&&(!v.videoWidth||!v.seekable.length||!v.seekable.end(v.seekable.length-1)))return stuck();if(!v.videoWidth)throw Error('video');
+  const all=Number.isFinite(v.duration)?v.duration:LONG;S.length=all;
+  if(all>LONG+4&&S.start===undefined){S.stage='trim';return draw()}
+  try{await v.play();v.pause()}catch{}
+  const k=Math.min(1,MAX/Math.max(v.videoWidth,v.videoHeight)),from=S.start||0,till=Math.min(all,from+LONG);W=Math.round(v.videoWidth*k);H=Math.round(v.videoHeight*k);
+  await OW.load();if(!on())return;
+  const[c,x]=canvas(W,H),[a,ax]=canvas(480,Math.round(480*H/W)),[b,bx]=canvas(8,8),part_=cutter(c),shots=[];ax.imageSmoothingQuality=bx.imageSmoothingQuality='high';
+  const look=async at=>{await jump(v,at);x.drawImage(v,0,0,W,H)},live=s=>{const l=$('#live');if(!l)return;const w=Math.min(960,W),q=w/W;if(l.width!==w){l.width=w;l.height=Math.round(H*q)}const y=l.getContext('2d');y.drawImage(c,0,0,l.width,l.height);if(!s)return;y.lineWidth=1.5;y.strokeStyle='#fff';for(const p of s.people)y.strokeRect(p.x0*q,p.y0*q,(p.x1-p.x0)*q,(p.y1-p.y0)*q);const o=s.balls[0];if(o&&o.s>.4){y.strokeStyle='#f9c83a';y.lineWidth=2.5;y.beginPath();y.arc(o.x*q,o.y*q,8,0,7);y.stroke()}};
+  /* how tall people are in this clip decides the size the pictures are read at */
+  let tall=0;for(const f of[.02,.35,.7]){await look(from+(till-from)*f);if(!on())return;live();const im=x.getImageData(0,0,W,H),p=(await AI.find(W,H,part_)).filter(q=>!q.ball&&AI.onPitch(im,q));if(!on())return;if(p.length>3){tall=AI.median(p.map(q=>q.y1-q.y0));break}}
+  if(!tall){S.stage='unsure';S.why='people';return draw()}
+  const size=()=>{const[w,h]=OW.fit(W,H,tall);if(b.width!==w||b.height!==h){b.width=w;b.height=h;bx.imageSmoothingQuality='high'}};size();
+  const n=Math.max(1,Math.floor((till-from-.03)*RATE));tell(1,.08);
+  for(let i=0;i<=n;i++){
+   const at=from+.01+i/RATE;await look(at);if(!on())return;ax.drawImage(c,0,0,a.width,a.height);bx.drawImage(c,0,0,b.width,b.height);
+   const s=await OW.add(shots,at,ax.getImageData(0,0,a.width,a.height),bx.getImageData(0,0,b.width,b.height),W,H);if(!on())return;live(s);tell(1,.08+.77*i/n);
+   const l=shots.slice(-6).flatMap(q=>q.people.map(p=>p.y1-p.y0));if(l.length>12){const h=AI.median(l);if(h/tall>1.25||h/tall<.8){tall=h;size()}}
+   await new Promise(f=>setTimeout(f))}
+  tell(2,.86);
+  const r=await OW.decide(shots,async j=>{await look(shots[j].t);live();const im=x.getImageData(0,0,W,H);return{im,found:await AI.find(W,H,part_)}},p=>{if(on())tell(2,.86+.13*p)});if(!on())return;
+  if(!r.best||r.why){S.stage='unsure';S.why=r.why||'pass';S.at=r.best?shots[r.best.j].t:from;return draw()}
+  const m=r.best;await look(shots[m.j].t);if(!on())return;
+  S={...fresh({stage:'report',at:shots[m.j].t,demo:S.demo,link:S.link,start:S.start,auto:true,count:r.looked.length}),W,H,pic:c,mask:grass(x.getImageData(0,0,W,H)),people:m.people,who:m.who,dir:m.dir,balls:[],ball:m.ball,g:m.g,lines:m.lines,from:'pass',then:'plays',half:'opp',keeper:m.keeper?'yes':'no'};
+  zoom=innerWidth<900?2:1;draw();centre()
+ }catch(err){if(!on())return;console.warn('Offside check',err);if(err.message==='video'){if(S.link)return stuck();return fail(['This phone or browser cannot open that video. Try another clip, or a screenshot of the moment.','এই ফোন বা ব্রাউজার ভিডিওটি খুলতে পারছে না। অন্য ভিডিও বা ওই মুহূর্তের স্ক্রিনশট দিন।'])}
+  fail(err.message==='load'||!navigator.onLine?['The AI did not download. Check your internet and try again.','এআই ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:['The check stopped. Close other apps and try again.','যাচাই থেমে গেছে। অন্য অ্যাপ বন্ধ করে আবার চেষ্টা করুন।'])
+ }finally{shut(v)}}
+/* a long clip: which part has the pass? */
+function trim(e){
+ e.innerHTML=`<div class="pic"><video muted playsinline preload="auto" aria-label="${t(['Your clip','আপনার ভিডিও'])}"></video></div>
+ <div class="vc"><p class="say">${t([`This clip is long. Move to just before the pass. The AI watches ${LONG} seconds from there.`,`ভিডিওটি বড়। পাসের ঠিক আগে নিয়ে যান। সেখান থেকে এআই ${num(LONG)} সেকেন্ড দেখবে।`])}</p>
+ <input type="range" id="seek" min="0" max="${Math.max(0,S.length-2)}" step="0.1" value="${S.at||0}" aria-label="${t(['Start of the part to check','যে অংশ যাচাই হবে তার শুরু'])}"><span class="slow" id="clock">${secs(S.at||0)}</span>
+ <button class="btn" data-vc="here">${t(['Check from here','এখান থেকে যাচাই করুন'])}</button><button class="btn line" data-vc="new">${t(['Choose another clip','অন্য ভিডিও বেছে নিন'])}</button></div>`;
+ const v=$('#vc video'),r=$('#seek');if(S.link)v.crossOrigin='anonymous';v.muted=true;v.src=url;v.onloadedmetadata=()=>v.currentTime=S.at||.01;r.oninput=()=>{S.at=+r.value;v.currentTime=S.at;$('#clock').textContent=secs(S.at)}}
+/* the clip does not show enough. Saying so is better than guessing */
+const WHY={
+people:['The AI could not find enough players on grass.','এআই ঘাসের ওপর যথেষ্ট খেলোয়াড় পায়নি।'],
+pass:['The AI could not follow the ball from the player who passed to the player who got it.','যে পাস দিয়েছে তার কাছ থেকে যে পাস পেয়েছে তার কাছে বল যাওয়া এআই পুরো দেখতে পায়নি।'],
+lines:['The AI could not see enough pitch lines to measure the distance.','দূরত্ব মাপার মতো যথেষ্ট মাঠের দাগ এআই দেখতে পায়নি।'],
+teams:['The AI could not tell which player belongs to which team.','কোন খেলোয়াড় কোন দলের, এআই নিশ্চিত হতে পারেনি।']};
+function unsure(e){
+ e.innerHTML=`<div class="call warn" role="status"><strong>${t(['This clip is not clear enough','এই ভিডিও যথেষ্ট পরিষ্কার নয়'])}</strong><p>${t(WHY[S.why]||WHY.pass)} ${t(['So it will not guess.','তাই আন্দাজে সিদ্ধান্ত দেবে না।'])}</p></div>
+ <div class="vc">${list([['Use a clip that starts before the pass and ends when the player gets the ball.','এমন ভিডিও দিন, যা পাসের আগে শুরু আর খেলোয়াড় বল পেলে শেষ।'],['Film from the side of the pitch, with the ball, the last defenders and some pitch lines in the picture.','মাঠের পাশ থেকে তোলা ভিডিও দিন, যেখানে বল, শেষ ডিফেন্ডাররা ও মাঠের কিছু দাগ দেখা যায়।'],['One camera from start to end works best, without replays or cuts.','শুরু থেকে শেষ পর্যন্ত এক ক্যামেরার ভিডিও সবচেয়ে ভালো, রিপ্লে বা কাট ছাড়া।']])}
+ <button class="btn" data-vc="new">${t(['Choose another clip','অন্য ভিডিও বেছে নিন'])}</button><button class="btn line" data-vc="back">${t(['Pick the moment yourself','মুহূর্তটি নিজে বেছে নিন'])}</button></div>`}
 function moment(e){
  e.innerHTML=`<div class="pic"><video muted playsinline preload="auto" aria-label="${t(['Your clip','আপনার ভিডিও'])}"></video></div>
  <div class="vc"><p class="say">${t(['Stop at the exact moment the pass is kicked.','পাসে পা লাগার ঠিক মুহূর্তে থামান।'])}</p>
@@ -81,7 +140,7 @@ function moment(e){
  v.muted=true;if(S.link)v.crossOrigin='anonymous';v.src=url;v.load()}
 async function demo(){
  drop();const me=job;busy=['Opening the example…','নমুনা খোলা হচ্ছে…'];part=.3;draw();
- try{const f=await fetch(DEMO);if(!f.ok)throw 0;const b=await f.blob();if(me!==job)return;busy='';url=URL.createObjectURL(b);S=fresh({stage:'moment',demo:true,at:1});draw()}
+ try{const f=await fetch(DEMO);if(!f.ok)throw 0;const b=await f.blob();if(me!==job)return;busy='';url=URL.createObjectURL(b);S=fresh({demo:true});watch()}
  catch{if(me===job)fail(['The example did not load. Check your internet and try again.','নমুনা আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'])}}
 function fail(m){busy='';S=fresh();draw();toast(t(m))}
 /* ---------- choosing ---------- */
@@ -93,12 +152,13 @@ async function take(f){
  if(f.type.startsWith('image/')){
   try{const b=await createImageBitmap(f);S=fresh({stage:'report',photo:true});await look(b,b.width,b.height)}
   catch{fail(['That picture did not open. Try another one.','ছবিটি খোলা গেল না। অন্য একটি দিন।'])}return}
- url=URL.createObjectURL(f);S=fresh({stage:'moment'});draw()}
+ url=URL.createObjectURL(f);S=fresh();watch()}
 function tap(e){
  const b=e.target.closest('[data-vc]');if(!b)return;const[k,a]=b.dataset.vc.split(':'),v=$('#vc video');
  if(k==='demo')demo();else if(k==='link')link()
+ else if(k==='here'){S.start=S.at||0;watch()}
  else if(k==='new'){drop();S=fresh();draw()}
- else if(k==='back'){job++;S=fresh({stage:'moment',at:S.at,demo:S.demo,link:S.link});mode='who';draw()}
+ else if(k==='back'){job++;S=fresh({stage:'moment',at:S.at,demo:S.demo,link:S.link,start:S.start});mode='who';draw()}
  else if(k==='step'){v.pause();v.currentTime=Math.min(Math.max(0,v.currentTime+a/25),v.duration||60)}
  else if(k==='play'){if(v.paused){if(v.ended||v.currentTime>=v.duration-.05)v.currentTime=0;v.playbackRate=.25;v.play().catch(()=>{})}else v.pause()}
  else if(k==='go'){v.pause();if(v.readyState<2||v.seeking)return toast(t(['The clip is still opening. Try again in a moment.','ভিডিও এখনো খুলছে। একটু পরে আবার চাপুন।']));S.at=v.currentTime;look(v,v.videoWidth,v.videoHeight)}
@@ -111,6 +171,8 @@ function tap(e){
  if(['mode','turn','from','then','half','keeper'].includes(k))$(`[data-vc="${b.dataset.vc}"]`)?.focus({preventScroll:true})}
 /* ---------- the AI looks at one picture ---------- */
 const settle=()=>new Promise(r=>setTimeout(r,30));
+/* the offside line is drawn on the grass only, so that players stand on top of it */
+function grass(im){const[c,x]=canvas(im.width,im.height),d=im.data,m=new ImageData(im.width,im.height);for(let i=0;i<d.length;i+=4)m.data[i+3]=AI.green(d,i)||d[i]+d[i+1]+d[i+2]>560?255:0;x.putImageData(m,0,0);return c}
 async function look(src,w,h){
  const me=++job,k=Math.min(1,MAX/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k),c=document.createElement('canvas');c.width=W;c.height=H;
  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,W,H);
@@ -124,9 +186,7 @@ async function look(src,w,h){
   const im=x.getImageData(0,0,W,H),people=all.filter(p=>!p.ball&&AI.onPitch(im,p));
   if(people.length<2)return fail(['The AI could not find enough players on grass. Try a clearer clip from the side of the pitch.','এআই ঘাসের ওপর যথেষ্ট খেলোয়াড় পায়নি। মাঠের পাশ থেকে তোলা আরও পরিষ্কার ভিডিও দিন।']);
   const tm=AI.teams(people.map(p=>AI.shirt(im,p)));people.forEach((p,i)=>{p.team=tm.team[i];p.role='out'});
-  const lines=AI.lines(im,people),g=AI.guide(lines,people,W,H),mask=document.createElement('canvas');mask.width=W;mask.height=H;
-  /* the offside line is drawn on the grass only, so that players stand on top of it */
-  const md=new ImageData(W,H);for(let i=0;i<W*H*4;i+=4)md.data[i+3]=AI.green(im.data,i)||im.data[i]+im.data[i+1]+im.data[i+2]>560?255:0;mask.getContext('2d').putImageData(md,0,0);
+  const lines=AI.lines(im,people),g=AI.guide(lines,people,W,H),mask=grass(im);
   const balls=all.filter(p=>p.ball),old=S;
   S={...fresh({stage:'report',at:old.at,photo:old.photo,demo:old.demo,link:old.link}),W,H,pic:c,mask,people,who:-1,dir:1,balls,ball:AI.ballNear(balls,people)?.at||null,g:g?g.g.map(l=>l.map(p=>[...p])):[[[W*.35,H*.35],[W*.3,H*.8]],[[W*.65,H*.35],[W*.7,H*.8]]],lines:g?g.n:0,from:'pass',then:'plays',half:'opp',keeper:'no'};
   mode=g?'who':'lines';zoom=innerWidth<900?2:1;busy='';draw();centre()

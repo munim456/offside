@@ -71,10 +71,10 @@ function teams(colours){
  for(let a=0;a<c.length;a++)for(let b=a+1;b<c.length;b++){
   if(apart(c[a][0],c[b][0])<14)continue;
   const cost=c.reduce((s,[v])=>s+Math.min(far,apart(v,c[a][0]),apart(v,c[b][0])),0);if(cost<best){best=cost;pair=[c[a][0],c[b][0]]}}
- if(!pair)return{team,pair:null};
+ if(!pair)return{team,pair:null,near:()=>-1};
  const near=v=>{const x=apart(v,pair[0]),y=apart(v,pair[1]);return Math.min(x,y)>far?-1:x<=y?0:1};
  for(let n=0;n<4;n++)pair=pair.map((m,k)=>{const l=c.filter(([v])=>near(v)===k).map(([v])=>v);return l.length?[0,1,2].map(j=>median(l.map(v=>v[j]))):m});
- c.forEach(([v,i])=>team[i]=near(v));return{team,pair}}
+ c.forEach(([v,i])=>team[i]=near(v));return{team,pair,near}}
 /* the horizon, from how people get smaller with distance */
 function horizon(people){
  const s=[];
@@ -120,12 +120,13 @@ function guide(list,people,W,H){
  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
   const a=list[i],b=list[j],v=meet(a.p,b.p),s=Math.min(steep(a.p),steep(b.p));if(!ok(v)||s<.2)continue;
   if(hz!==null&&Math.abs(v[1]-hz)>H*.45)continue;
-  const score=(Math.min(a.len,b.len)+.3*Math.max(a.len,b.len))*s;
+  /* the camera looks across the pitch, so the right lines meet not too far to one side. Other lines through the same point are votes for it */
+  const aside=(v[0]-W/2)/W;let votes=0;for(const c of list)if(c!==a&&c!==b&&steep(c.p)>.15){const[p,q]=c.p,m=[(p[0]+q[0])/2,(p[1]+q[1])/2],w=Math.abs(Math.sin(Math.atan2(q[1]-p[1],q[0]-p[0])-Math.atan2(v[1]-m[1],v[0]-m[0])));if(w<.012)votes+=c.len}
+  const score=(Math.min(a.len,b.len)+.3*Math.max(a.len,b.len)+.5*votes)*s/(1+aside*aside*.6);
   if(!best||score>best.score)best={score,g:[a.p,b.p],n:2}}
- if(best)return best;
  /* one line is enough when the players' sizes show where the horizon is */
  const one=list.filter(l=>steep(l.p)>.3).sort((a,b)=>b.len*steep(b.p)-a.len*steep(a.p))[0];
- if(!one||hz===null||hz>top-tall*.4)return null;
+ if(!one||hz===null||hz>top-tall*.4||best&&best.score>one.len*steep(one.p)*.24)return best;
  const[p,q]=one.p,x=p[0]+(q[0]-p[0])*(hz-p[1])/(q[1]-p[1]),mid=[(p[0]+q[0])/2,(p[1]+q[1])/2],side=mid[0]<W/2?1:-1,m=[mid[0]+side*W*.25,mid[1]],e=[m[0]+(x-m[0])*.25,m[1]+(hz-m[1])*.25];
  return{g:[one.p,[m,e]],n:1}}
 /* ---------- the camera and the sums ---------- */
@@ -160,5 +161,5 @@ function ballNear(balls,people){
  for(const b of balls){const x=(b.x0+b.x1)/2,y=b.y1;
   for(const p of people){const h=p.y1-p.y0,d=Math.hypot(x-(p.x0+p.x1)/2,y-p.y1)/h,size=(b.y1-b.y0)/h;if(d>1.1||size>.35||y<p.y1-h*.7)continue;const s=b.s*(1.3-d);if(!best||s>best.score)best={score:s,at:[x,y],by:p}}}
  return best}
-return{SIZE,ballNear,load,tiles,find,onPitch,shirt,teams,horizon,lines,guide,camera,ahead,foot,judge,towards,meet,median,green}
+return{SIZE,apart,ballNear,load,tiles,find,onPitch,shirt,teams,horizon,lines,guide,camera,ahead,foot,judge,towards,meet,median,green}
 })();
