@@ -25,6 +25,7 @@ Offside is for new fans and players who want to understand the game without read
 | **All the rules** | The 17 Laws and video review (VAR), each with a short 3D film and easy words. On phones without 3D, the films play as flat drawings. |
 | **The offside rule** | Watch it from six cameras, then drag the players yourself to see who is offside. |
 | **Offside video check** | Give a clip, a photo or a direct video link. AI on your own device finds the players, draws the offside line and writes a report. |
+| **Ask the referee** | Ask about any rule in your own words, in English, Bangla or Banglish. It answers from the app's own rules and opens the exact part. |
 | **What just happened?** | Pick what you saw in a match, such as a cancelled goal or a red card, and find out why. |
 | **You are the referee** | Watch a play and make the call. There are 7 easy, 10 medium and 15 hard questions. |
 | **Win all seven** | Draw past World Cup squads from 1970 to 2026, pick your eleven, and try to win seven matches. You can also play a friend with a six-digit room code. |
@@ -72,6 +73,7 @@ These need [Node.js](https://nodejs.org) and nothing else.
 
 ```sh
 node tools/test_game.mjs   # the game's rules and difficulty
+node tools/test_ask.mjs    # Ask the referee finds the right rule for 325 questions
 node tools/test_quiz.mjs   # question counts, and that every picture agrees with its answer
 node tools/test_check.mjs  # the offside sums of the video check
 node tools/test_watch.mjs  # the video check finds the pass in made-up scenes
@@ -101,6 +103,7 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing. E
 - `account.js`, `account.css`: optional accounts (log in, sign up, password, account page). Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
 - `matches.js`, `matches.css`: match scores and league tables for the top five European leagues and the Champions League. `supabase/08_scores.sql` collects them from [football-data.org](https://www.football-data.org) once a minute; the app only reads that copy. The steps to switch it on are at the top of that file. Every match has its own page with the referee, recent form, league position, top scorers and past meetings, collected by `supabase/09_match_details.sql`. Lineups, goals, cards, substitutions and match statistics come from Highlightly's free plan, collected by `supabase/10_lineups.sql`; its key is saved in the Vault as `highlightly_key`. The page must keep the line "Football data provided by the Football-Data.org API", and must not show club badges, which need each club's consent.
 - `check.js`, `check.css`, `offside-ai.js`, `offside-watch.js`: the offside video check. `offside-watch.js` watches the clip: it follows the players, the ball and the camera with our own small finder (`vendor/ai/pitch.onnx`), and picks the pass, the player who gets it and the direction of attack. `offside-ai.js` finds people in that one picture with YOLOX-Nano, sorts them by shirt colour, finds the pitch lines and does the sums. `offside-angles.js` works out where everyone stood and shows the moment from three more angles with `sim.js`; it is a drawing and says so. `check.js` is the page. When the clip does not show enough, it says so and does not guess. Nothing is uploaded. `vendor/ai/` holds the model and its engine, downloaded the first time somebody uses the check. `art/check-demo.mp4` is our own 3D example.
+- `ask.js`, `ask.css`, `ask-brain.js`: Ask the referee. `ask-brain.js` turns the words of a question into ideas and compares them with example questions for every part of the rules. It is not a language model: it runs on the device, sends nothing, and only shows text that is already in the app. When you add or reorder explanations in `explain.js`, update `PLACES` there too.
 - `sw.js`: keeps the app on the device for offline use.
 - `manifest.webmanifest`, `icon-*.png`, `screens/`: what phones show when the app is installed.
 - `privacy.html`: the privacy page.

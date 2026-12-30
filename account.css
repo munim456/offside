@@ -4,42 +4,42 @@
 #me path{fill:var(--grass);stroke:#fff;stroke-width:1.6;stroke-linejoin:round}#me .who path{fill:none;stroke:currentColor;stroke-width:2}
 #me text{fill:#fff;font-weight:800;font-size:15px}#me span{display:none}
 #me[aria-current]{background:var(--card);color:var(--on)}#me:active{background:var(--press)}#me[aria-current]:active{background:var(--card)}
-@media(min-width:900px) and (min-height:501px){#me:not(.on){display:flex;gap:8px;width:auto;padding:0 16px 0 12px}#me span{display:inline}}
+@media(min-width:900px) and (min-height:501px){#me:not(.on){display:flex;gap:7px;width:auto;padding:0 12px 0 10px}#me span{display:inline}}
 @media(max-width:350px){.top{gap:8px}}
 /* Log in, sign up, password and account pages: the shirt hangs over the grass, the form sits below or beside it */
 .auth{display:grid}
 .jersey{display:grid;place-items:end center;height:186px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--grass) 0 44px,var(--grass2) 44px 88px)}
 .jersey .shirt{width:212px;height:212px;margin-bottom:-44px;filter:drop-shadow(0 8px 10px #0b3d2080)}
 .shirt text{text-anchor:middle;fill:var(--ink);font-weight:800;font-stretch:84%}.shirt .no{font-size:92px;font-stretch:78%}
-.auth .in{display:grid;align-content:start;gap:16px;width:100%;max-width:452px;margin-inline:auto;padding:22px 16px 32px}
+.auth .in{display:grid;align-content:start;gap:12px;width:100%;max-width:452px;margin-inline:auto;padding:16px 12px 23px}
 .auth .lead{margin-top:-10px;overflow-wrap:anywhere}
-.auth form,.auth-f{display:grid;gap:14px}
+.auth form,.auth-f{display:grid;gap:10px}
 .fld{display:grid;gap:6px;align-content:start}.fld label{font-weight:600}
-.fld input{width:100%;height:52px;border:0;border-radius:14px;padding:0 15px;background:var(--ink);color:var(--on);font-size:17px;color-scheme:light;appearance:none;-webkit-appearance:none}
+.fld input{width:100%;height:52px;border:0;border-radius:14px;padding:0 11px;background:var(--ink);color:var(--on);font-size:15px;color-scheme:light;appearance:none;-webkit-appearance:none}
 .fld input[aria-invalid]{box-shadow:inset 0 0 0 3px #ff6a5c}
 .fld input:-webkit-autofill{-webkit-text-fill-color:var(--on);box-shadow:inset 0 0 0 60px #fff0c2}
 .eye{position:relative}.eye input{padding-inline-end:84px}
-.eye button{position:absolute;inset:4px 4px 4px auto;min-width:68px;padding:0 10px;border-radius:11px;color:var(--bg);font-weight:700;font-size:15px;text-align:center}.eye button:focus-visible{outline-color:var(--bg);outline-offset:-3px}
-.hint,.auth .fine{margin:0;color:var(--soft);font-size:15px;line-height:1.4}
-.err{color:#ffb3aa;font-weight:600;font-size:15px;line-height:1.4}.err:empty{display:none}
-.err.all{padding:12px 15px;border-radius:14px;background:var(--ink);color:#a3140c}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px}
+.eye button{position:absolute;inset:4px 4px 4px auto;min-width:68px;padding:0 10px;border-radius:11px;color:var(--bg);font-weight:700;font-size:13.5px;text-align:center}.eye button:focus-visible{outline-color:var(--bg);outline-offset:-3px}
+.hint,.auth .fine{margin:0;color:var(--soft);font-size:13.5px;line-height:1.4}
+.err{color:#ffb3aa;font-weight:600;font-size:13.5px;line-height:1.4}.err:empty{display:none}
+.err.all{padding:10px 11px;border-radius:14px;background:var(--ink);color:#a3140c}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px}
 .wide{width:100%}.btn[aria-busy]{opacity:.75;cursor:progress}
 .forgot{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin:-8px 0}
 .swap{text-align:center}.swap a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}.swap+.swap{margin-top:-14px}.swap .skip{font-weight:400;color:var(--soft)}
-.mail{padding:14px 16px;border-radius:14px;background:var(--raise);font-weight:700;overflow-wrap:anywhere}
+.mail{padding:10px 12px;border-radius:14px;background:var(--raise);font-weight:700;overflow-wrap:anywhere}
 .gone{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.auth .sub{font-size:21px}.auth .power{margin-top:-6px}
-.none{display:grid;gap:14px;justify-items:start;padding:16px;border-radius:16px;background:var(--raise)}
-.rows>*{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 16px;color:inherit;font-weight:600;text-decoration:none}
+.auth .sub{font-size:17px}.auth .power{margin-top:-6px}
+.none{display:grid;gap:10px;justify-items:start;padding:12px;border-radius:16px;background:var(--raise)}
+.rows>*{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:7px 12px;color:inherit;font-weight:600;text-decoration:none}
 .rows>*::after{content:"";width:8px;height:8px;flex:none;margin-inline-start:auto;border:solid var(--soft);border-width:2px 2px 0 0;rotate:45deg}
 .rows>*:hover{background:var(--raise)}.rows>*:active{background:var(--press)}
 .auth .quiet{justify-self:center}
-.join{display:flex;align-items:center;gap:16px;padding:16px;border-radius:22px;background:var(--raise);color:inherit;text-decoration:none}.join:active{background:var(--press)}.join h2{font-size:21px}.join p{color:var(--soft)}
+.join{display:flex;align-items:center;gap:12px;padding:12px;border-radius:22px;background:var(--raise);color:inherit;text-decoration:none}.join:active{background:var(--press)}.join h2{font-size:17px}.join p{color:var(--soft)}
 .join .shirt{width:76px;height:76px;flex:none;margin:-4px 0}.join .shirt .no{font-size:104px}
 @media(min-width:900px) and (min-height:501px){
  .auth{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:calc(100svh - 56px)}
  .jersey{height:auto;place-items:center;background-size:auto}.jersey .shirt{width:min(68%,440px);height:auto;margin:0}
- .auth .in{align-content:center;padding:40px 24px}}
+ .auth .in{align-content:center;padding:29px 17px}}
 @media(max-height:640px) and (max-width:899px){.jersey{height:128px}.jersey .shirt{width:152px;height:152px;margin-bottom:-32px}}
-@media(max-height:500px) and (min-width:560px){.jersey{display:none}.auth .in{padding-top:14px}}
+@media(max-height:500px) and (min-width:560px){.jersey{display:none}.auth .in{padding-top:10px}}
