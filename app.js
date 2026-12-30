@@ -171,15 +171,30 @@ const REELS=new Map,short=(id,steps,name,cls='')=>{REELS.set(id,steps);return re
 const reel=(steps,name,data,angles,cls='')=>`<div class="film ${cls}" ${data}><div class="screen"><canvas class="note" role="img" aria-label="${name}"></canvas><button class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="wait" d="M8 5v14M16 5v14"/></svg></button></div>
  <ol class="told">${steps.map(s=>`<li><button data-step><span>${t(s.c)}</span></button></li>`).join('')}</ol><p class="cap" aria-hidden="true"></p>
  <div class="angles" role="group" aria-label="${t(['Camera','ক্যামেরা'])}">${angles.map(([a,n])=>`<button data-angle="${a}" aria-pressed="false">${t(n)}</button>`).join('')}</div></div>`;
-const words=k=>(EXPLAIN[k]||[]).map(([h,p])=>`<h3>${t(h)}</h3><p>${t(p)}</p>`).join('');
+/* Every rule has its own layout (rules.css). The words are the same everywhere, only their form changes.
+   players: rows that open. kickoff: cards that turn over, like the coin. var: one answer at a time on a screen. */
+const FORM={
+players:a=>a.map(([h,p],i)=>`<details class="qa" name="qa"${i?'':' open'}><summary><h3>${h}</h3></summary><p>${p}</p></details>`).join(''),
+kickoff:a=>a.map(([h,p])=>`<button class="qa" data-flip aria-expanded="false"><span class="face"><b>${h}</b></span><span class="face reply" aria-hidden="true">${p}</span></button>`).join(''),
+var:a=>`<div class="monitor" aria-live="polite">${a.map(([h,p],i)=>`<div class="qa"${i?'':' data-on'}><h3>${h}</h3><p>${p}</p></div>`).join('')}</div><div class="clips">${a.map(([h],i)=>`<button data-clip="${i}" aria-pressed="${!i}">${h}</button>`).join('')}</div>`};
+const words=k=>{const a=(EXPLAIN[k]||[]).map(([h,p])=>[t(h),t(p)]);return a.length?(FORM[k]||(a=>a.map(([h,p])=>`<div class="qa"><h3>${h}</h3><p>${p}</p></div>`).join('')))(a):''};
+/* a fact that lists two or three cases is shown as that many cards. If its text is edited and no longer fits, it stays one line */
+const CASES={fouls:3,freekick:2};
+const sized=s=>s.replace(/[0-9০-৯]+(?:\.[0-9০-৯]+)?(?: (?:m(?![a-z])|মিটার))?/g,'<b>$&</b>');
+const gist=(k,f)=>{const n=CASES[k],one=n&&f[0]?t(f[0]).split(/(?<=[.।])\s+/):[],cut=n&&one.length===n;
+ return(cut?`<ul class="cases">${one.map(x=>`<li>${x}</li>`).join('')}</ul>`:'')+`<ul class="facts">${(cut?f.slice(1):f).map(x=>`<li>${sized(t(x))}</li>`).join('')}</ul>`};
+const layout=()=>{
+ $$('#app [data-flip]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',on);b.children[0].setAttribute('aria-hidden',on);b.children[1].setAttribute('aria-hidden',!on)});
+ $$('#app [data-clip]').forEach((b,i,all)=>b.onclick=()=>{all.forEach(x=>x.setAttribute('aria-pressed',x===b));$$('#app .monitor .qa').forEach((q,j)=>q.toggleAttribute('data-on',i===j))})};
 const start=()=>{$$('[data-film]').forEach(e=>Film.open(e,e.dataset.film,t,num));$$('[data-reel]').forEach(e=>e._film||Film.open(e,REELS.get(e.dataset.reel),t,num))};
 const ORDER=()=>GROUPS.flatMap(g=>g[1].split(' ')),to=k=>k==='offside'?'#offside':'#law-'+k;
 const lawName=k=>LAW[k].n==='VAR'?t(['VAR protocol','VAR প্রটোকল']):t(['Law ','আইন '])+num(LAW[k].n);
 const beside=k=>{const o=ORDER(),i=o.indexOf(k),a=(j,c,n)=>o[j]?`<a class="${c}" href="${to(o[j])}"><small>${t(n)}</small>${t(LAW[o[j]].t)}</a>`:'<span></span>';return`<nav class="beside" aria-label="${t(['Other rules','অন্য নিয়ম'])}">${a(i-1,'back',['Previous rule','আগের নিয়ম'])}${a(i+1,'next',['Next rule','পরের নিয়ম'])}</nav>`};
 function law(){
  const k=location.hash.slice(5),l=LAW[k];
- $('#app').innerHTML=`<section class="band rule"><div class="head"><a href="#rules">${t(['All the rules','সব নিয়ম'])}</a><h1>${t(l.t)}</h1><p class="lead">${lawName(k)}. ${t(['Six cameras. Drag the picture to look around.','ছয়টি ক্যামেরা। ছবি টেনে চারপাশ দেখুন।'])}</p></div>${film(k)}
- <div class="read"><h2>${t(['In short','সংক্ষেপে'])}</h2>${li(l.f)}${words(k)&&`<h2>${t(['In more detail','বিস্তারিত'])}</h2><div class="words">${words(k)}</div>`}<p><a href="${IF}${l.u}/">${t(['Read the official wording','অফিসিয়াল নিয়ম পড়ুন (ইংরেজি)'])}</a></p>${beside(k)}</div></section>`;start()}
+ $('#app').innerHTML=`<section class="band rule lay law-${k}"><div class="head"><a href="#rules">${t(['All the rules','সব নিয়ম'])}</a><h1>${t(l.t)}</h1><p class="lead">${lawName(k)}. ${t(['Six cameras. Drag the picture to look around.','ছয়টি ক্যামেরা। ছবি টেনে চারপাশ দেখুন।'])}</p></div>${film(k)}
+ <div class="text"><div class="gist"><h2>${t(['In short','সংক্ষেপে'])}</h2>${gist(k,l.f)}</div>${words(k)&&`<div class="long"><h2>${t(['In more detail','বিস্তারিত'])}</h2><div class="words">${words(k)}</div></div>`}</div>
+ <div class="end"><p><a href="${IF}${l.u}/">${t(['Read the official wording','অফিসিয়াল নিয়ম পড়ুন (ইংরেজি)'])}</a></p>${beside(k)}</div></section>`;layout();start()}
 function rules(){
  $('#app').innerHTML=`<section class="band"><h1>${t(['All the rules','সব নিয়ম'])}</h1><p class="lead">${t(['Tap a rule to watch it in 3D and read it in easy words.','যেকোনো নিয়মে ট্যাপ করুন, ৩ডি-তে দেখুন, সহজ ভাষায় পড়ুন।'])}</p>${finder()}<div class="groups">${GROUPS.map(g=>`<div><h2>${t(g[0])}</h2><div class="list">${g[1].split(' ').map(k=>`<button data-law="${k}">${img(PIC[k]||'referee')}<span>${t(LAW[k].t)}<small>${LAW[k].n==='VAR'?t(['Protocol','প্রটোকল']):t(['Law ','আইন '])+num(LAW[k].n)}</small></span></button>`).join('')}</div></div>`).join('')}</div></section>`;
  $('#find').addEventListener('input',search);
@@ -323,8 +338,8 @@ const ex=(a,p,l)=>short(p,a.map(s=>Film.fromPlay(s,{line:l?secondLast(s):null,ta
 const li=a=>`<ul class="facts">${a.map(x=>`<li>${t(x)}</li>`).join('')}</ul>`;
 function offside(){
  const seg=(o,d)=>Object.entries(o).map(([k,v])=>`<button data-${d}="${k}">${t(v)}</button>`).join('');
- $('#app').innerHTML=`<section class="band rule"><div class="head"><h1>${t(['The offside rule','অফসাইডের নিয়ম'])}</h1><p class="lead">${t(['Six cameras. Drag the picture to look around.','ছয়টি ক্যামেরা। ছবি টেনে চারপাশ দেখুন।'])}</p></div>${film('offside')}
- <div class="read"><div class="words">${words('offside')}</div></div></section>
+ $('#app').innerHTML=`<section class="band rule lay law-offside"><div class="head"><h1>${t(['The offside rule','অফসাইডের নিয়ম'])}</h1><p class="lead">${t(['Six cameras. Drag the picture to look around.','ছয়টি ক্যামেরা। ছবি টেনে চারপাশ দেখুন।'])}</p></div>${film('offside')}
+ <div class="text"><div class="long"><div class="words">${words('offside')}</div></div></div></section>
  ${checkCard()}
  <section class="band"><h2>${t(['Move the players yourself','নিজে খেলোয়াড় সরিয়ে দেখুন'])}</h2><p class="lead">${t(['Drag the players or the ball. The red area is where the marked attacker would be in an offside position.','খেলোয়াড় বা বল টেনে সরান। লাল অংশে থাকলে চিহ্নিত আক্রমণকারী অফসাইড অবস্থানে।'])}</p>
  <div class="sim"><div><div id="field" class="field" role="group" aria-label="${t(['Offside pitch','অফসাইডের মাঠ'])}"><canvas aria-hidden="true"></canvas><span id="linelab"></span>${['t0','t1','t2','t3','a','b'].map(d=>`<button class="drag${d==='b'?' small':''}" data-d="${d}" aria-label="${d==='a'?t(['Attacker','আক্রমণকারী']):d==='b'?t(['Ball','বল']):d==='t0'?t(['Goalkeeper','গোলরক্ষক']):t(['Defender','ডিফেন্ডার'])+' '+num(d[1])}. ${t(['Drag, or use the arrow keys','টানুন, বা তীরচিহ্নের বোতাম চাপুন'])}"></button>`).join('')}</div><div class="key"><span><i style="background:var(--card)"></i>${t(['Attackers','আক্রমণকারী'])}</span><span><i style="background:#2246c4"></i>${t(['Defenders','ডিফেন্ডার'])}</span><span><i style="background:#f2549b"></i>${t(['Goalkeeper','গোলরক্ষক'])}</span></div></div>
