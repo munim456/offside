@@ -1,5 +1,6 @@
 /* Matches: scores and league tables. Supabase collects them (supabase/08_scores.sql) and this page only reads that copy.
    The last copy stays on the device, so the page still opens without internet and says how old it is.
+   Their terms ask for a credit line in the app: it is in the footer of the home page.
    Each match has its own page, such as #match-560716. What it shows beyond the score comes from supabase/09_match_details.sql,
    and its lineups, events and statistics from supabase/10_lineups.sql. */
 function OffsideMatches({$,t,num,DB,bn,toast}){
@@ -10,7 +11,7 @@ const SAY={IN_PLAY:['Playing','খেলা চলছে'],PAUSED:['Half-time','
  SUSPENDED:['Stopped','খেলা বন্ধ'],POSTPONED:['Postponed','পিছিয়ে গেছে'],CANCELLED:['Cancelled','বাতিল'],AWARDED:['Result awarded','ফল ঘোষিত']};
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const now=()=>Date.now();
-let board=null,state='',day=null,league='PL',all=false,timer=0,asked=0,busy=false;
+let board=null,state='',day=null,league='PL',all=false,timer=0,asked=0,busy=false,turn=0;
 try{const b=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(b?.matches?.data))board=b}catch{}
 /* ---------- dates, in the time zone of the phone ---------- */
 const lang=()=>bn()?'bn-BD':'en-GB';
@@ -25,11 +26,10 @@ const days=()=>[...new Set(matches().map(m=>dayOf(m.at)))].sort();
 const old=()=>now()-Date.parse(board.matches.checked_at)>OLD;
 const team=v=>v?esc(v):t(['To be decided','ঠিক হয়নি']);
 /* The minute counts on from the last one we were given. Without one it is worked out from the kick-off time, and says "about".
-   Old scores get no minute, because the match may be over. */
+   A score from an old copy gets no minute, because the match may be over: see face(). */
 function minute(m){
  const say=(n,rough)=>{const v=num(n)+'’';return rough?t(['About ','প্রায় '])+v:v};
  if(Number.isFinite(m.min))return say(m.min);
- if(old())return t(SAY.IN_PLAY);
  const c=board.clock?.data[m.id],since=(now()-Date.parse(c?.at))/6e4;
  if(since>=0&&since<60){
   const n=c.n+Math.floor(since);
@@ -47,6 +47,7 @@ function face(m){
  const mid=score?`${num(m.hg)}<i>-</i>${num(m.ag)}`:m.s==='TIMED'?clock(m.at):'<i>-</i>';
  let say=SAY[m.s]?t(SAY[m.s]):m.s==='SCHEDULED'?t(['Time not confirmed','সময় ঠিক হয়নি']):'';
  if(m.s==='IN_PLAY')say=minute(m);
+ if(ON.includes(m.s)&&old())say=t(['Last saved score','সর্বশেষ সংরক্ষিত স্কোর']);
  if(Number.isFinite(m.hp)&&Number.isFinite(m.ap)&&m.s==='FINISHED')say=t(['Penalties','টাইব্রেকার'])+' '+num(m.hp)+'-'+num(m.ap);
  return`<span>${team(m.h)}</span><b${score?'':' class="at"'}>${mid}</b><span>${team(m.a)}</span>${say?`<small>${say}</small>`:''}`}
 function row(m){
@@ -85,7 +86,7 @@ function draw(){
  const e=$('#board');if(!e)return drawToday();
  const back=held(e);
  const roll=[...e.querySelectorAll('.roll')].map(r=>r.scrollLeft);
- e.innerHTML=board?`<section class="band">${scores()}</section><section class="band">${table()}<p class="src"><a href="https://www.football-data.org/">Football data provided by the Football-Data.org API</a></p></section>`
+ e.innerHTML=board?`<section class="band">${scores()}</section><section class="band">${table()}</section>`
   :`<section class="band"><p class="none">${t(state==='fail'?['The scores did not load. Check your internet and try again.','স্কোর আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:state==='empty'?['Scores are not switched on yet.','স্কোর এখনো চালু হয়নি।']:['Getting the scores…','স্কোর আনা হচ্ছে…'])}</p>${state==='fail'?`<button class="btn" id="retry">${t(['Try again','আবার চেষ্টা করুন'])}</button>`:''}</section>`;
  e.querySelectorAll('.roll').forEach((r,i)=>{const p=r.querySelector('[aria-pressed=true]');if(roll.length)r.scrollLeft=roll[i];else if(p)r.scrollLeft=p.offsetLeft-r.offsetLeft-(r.clientWidth-p.offsetWidth)/2});
  if(back)$(back)?.focus({preventScroll:true})}
@@ -124,7 +125,6 @@ const MARK={goal:'<svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><circle
  sub:'<svg class="mk" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 17V4M2.5 7.5L6 4l3.5 3.5" stroke="#5fd08c"/><path d="M14 3v13M10.5 12.5L14 16l3.5-3.5" stroke="#ff8a7d"/></svg>',var:'<i class="mk vr">VAR</i>'};
 const mark=k=>GOAL.includes(k)?MARK.goal:k==='Yellow Card'?MARK.yellow:k==='Red Card'?MARK.red:k==='Substitution'?MARK.sub:k.startsWith('VAR')?MARK.var:'<i class="mk"></i>';
 const least=v=>num(esc(v))+'’';
-const src2=`<p class="src"><a href="https://highlightly.net/">Lineups, events and stats: Highlightly</a></p>`;
 /* these come from another source and less often than the score, so say when */
 const upd=(m,k)=>ON.includes(m.s)&&extraAt[k]?`<p class="when">${t(['Updated at ','হালনাগাদ: '])}${clock(extraAt[k])}${t(['. This can differ from the score for a few minutes.','। কয়েক মিনিট স্কোরের সঙ্গে না-ও মিলতে পারে।'])}</p>`:'';
 function events(m){
@@ -155,7 +155,7 @@ const VIEW={
  line(m){
   const l=extra['line-'+m.id];
   if(!l)return extraState==='ok'&&!began(m)?none(['The lineups appear here about half an hour before kick-off.','খেলা শুরুর প্রায় আধা ঘণ্টা আগে একাদশ এখানে আসে।']):late(m);
-  const d=deeds(m.id);return`<div class="two">${side(l.h,m.h,d)}${side(l.a,m.a,d)}</div>`+src2},
+  const d=deeds(m.id);return`<div class="two">${side(l.h,m.h,d)}${side(l.a,m.a,d)}</div>`},
  stats(m){
   const s=extra['info-'+m.id]?.st;
   if(!s)return extraState==='ok'&&!began(m)?none(['Match stats appear here once the match is under way.','খেলা শুরু হলে পরিসংখ্যান এখানে আসে।']):late(m);
@@ -163,7 +163,7 @@ const VIEW={
   if(s['Shots on target']&&s['Shots off target']&&s['Blocked shots'])v.shots=[0,1].map(i=>s['Shots on target'][i]+s['Shots off target'][i]+s['Blocked shots'][i]);
   if(s['Successful passes']&&s['Total passes']?.every(x=>x>0))v.acc=[0,1].map(i=>s['Successful passes'][i]/s['Total passes'][i]);
   return upd(m,'info-'+m.id)+`<div class="sth"><span>${team(m.h)}</span><span>${team(m.a)}</span></div><dl class="sts">${STAT.filter(([k])=>v[k]?.every(Number.isFinite)).map(([k,l,f=String])=>{const [h,a]=v[k],all=h+a;
-   return`<div><dt>${t(l)}</dt><dd class="${h>a?'top1':''}">${num(f(h))}</dd><dd class="${a>h?'top1':''}">${num(f(a))}</dd><i aria-hidden="true"><u style="width:${all?h/all*100:0}%"></u><u style="width:${all?a/all*100:0}%"></u></i></div>`}).join('')}</dl>`+src2},
+   return`<div><dt>${t(l)}</dt><dd class="${h>a?'top1':''}">${num(f(h))}</dd><dd class="${a>h?'top1':''}">${num(f(a))}</dd><i aria-hidden="true"><u style="width:${all?h/all*100:0}%"></u><u style="width:${all?a/all*100:0}%"></u></i></div>`}).join('')}</dl>`},
  match(m){
   const list=[[['Competition','প্রতিযোগিতা'],t(LEAGUE[m.c])],
    [['Round','রাউন্ড'],STAGE[m.st]?t(STAGE[m.st]):Number.isFinite(m.md)?t(['Matchday ','ম্যাচডে '])+num(m.md):''],
@@ -171,7 +171,7 @@ const VIEW={
    [['Half-time score','বিরতির সময় স্কোর'],scored(m)&&Number.isFinite(m.hh)&&Number.isFinite(m.ha)&&!(m.s==='IN_PLAY'&&now()-Date.parse(m.at)<45*6e4)?num(m.hh)+'-'+num(m.ha):''],
    [['Referee','রেফারি'],m.ref?esc(m.ref):''],
    [['Stadium','স্টেডিয়াম'],[extra['info-'+m.id]?.v,extra['info-'+m.id]?.vc].filter(Boolean).map(esc).join(', ')]],ev=events(m);
-  return ev+`<dl class="facts2">${list.filter(x=>x[1]).map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`+(ev?src2:'')},
+  return ev+`<dl class="facts2">${list.filter(x=>x[1]).map(([k,v])=>`<div><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`},
  form(m){
   const f=extra['form-'+m.c];if(!f)return waiting();
   const one=(id,name)=>{
@@ -205,39 +205,44 @@ function drawMatch(){
  const parts=Object.keys(PART).filter(k=>['match','line','stats'].includes(k)||(m.hi&&m.ai));if(!parts.includes(part))part='match';
  e.innerHTML=bar+`<div class="fx${ON.includes(m.s)&&!old()?' on':''}"><p>${t(LEAGUE[m.c])}</p><div class="fc">${face(m)}</div></div>
   <div class="parts" role="group" aria-label="${t(['Match details','ম্যাচের বিস্তারিত'])}">${pick('part',parts.map(k=>[k,t(PART[k])]),part)}</div>
-  <section class="band info">${part==='match'?told():''}${VIEW[part](m)}<p class="src"><a href="https://www.football-data.org/">Football data provided by the Football-Data.org API</a></p></section>`;
+  <section class="band info">${part==='match'?told():''}${VIEW[part](m)}</section>`;
  const r=e.querySelector('.roll');if(roll)r.scrollLeft=roll;const p=r.querySelector('[aria-pressed=true]');if(p.offsetLeft+p.offsetWidth>r.scrollLeft+r.clientWidth||p.offsetLeft<r.scrollLeft)r.scrollLeft=p.offsetLeft-20;
  if(back)$(back)?.focus({preventScroll:true})}
 async function details(quick){
  const id=matchId(),m=matches().find(x=>x.id===id);if(!m||!DB)return;
+ if(extraState!=='ok')quick=false;
  try{
-  const c=await DB.client(),{data,error}=await c.from('score_extras').select('key,data,checked_at').in('key',['line-'+id,'info-'+id,...quick?[]:['form-'+m.c,'goals-'+m.c,'meet-'+id]]);if(error)throw error;
+  const data=await DB.read(`score_extras?select=key,data,checked_at&key=in.(${['line-'+id,'info-'+id,...quick?[]:['form-'+m.c,'goals-'+m.c,'meet-'+id]]})`);
   for(const r of data){extra[r.key]=r.data;extraAt[r.key]=r.checked_at}extraState='ok'}
  catch(e){console.warn('Match details not loaded:',e.message);if(!quick)extraState='fail'}
  if(matchId()===id)draw()}
 /* the Refresh button asks at once, instead of waiting for the next minute */
 let going=false;
 async function refresh(){
- if(busy)return;
+ if(busy){if(now()-asked<4e3)return;restart()}
  const had=board?.matches.checked_at;asked=0;going=true;const done=load();draw();await done;going=false;
  if($('#fixture'))details();
  toast(state==='fail'?['Could not get newer scores. Check your internet.','নতুন স্কোর আনা যায়নি। ইন্টারনেট দেখুন।']:board?.matches.checked_at===had?['You have the latest scores.','আপনি সর্বশেষ স্কোরই দেখছেন।']:['Scores refreshed.','স্কোর রিফ্রেশ হয়েছে।'])}
 /* ---------- loading: at most once a minute, and only while someone is looking ---------- */
 const looking=()=>document.visibilityState==='visible'&&($('#board')||$('#today')||$('#fixture'));
+/* Phones freeze the app in the background and can leave a request that never ends. DB.read gives up after 12 seconds,
+   and coming back to the app or tapping Refresh starts again. Only the newest try counts. */
 async function load(){
  clearTimeout(timer);
  if(!looking())return;
  const wait=asked+55e3-now();
  if(busy||wait>0){timer=setTimeout(load,Math.max(wait,1e3));return}
- busy=true;asked=now();
+ busy=true;asked=now();const mine=++turn;
  try{
   if(!DB)throw Error('No database');
-  const c=await DB.client(),{data,error}=await c.from('score_board').select('key,data,checked_at');if(error)throw error;
+  const data=await DB.read('score_board?select=key,data,checked_at');if(mine!==turn)return;
   const b=Object.fromEntries(data.map(r=>[r.key,r]));
   if(b.matches){const first=!board;board=b;state='';if($('#fixture')&&!going)details(!first);try{localStorage.setItem(KEY,JSON.stringify(b))}catch{}}else state='empty'}
- catch(e){console.warn('Scores not loaded:',e.message);state=/^(42P01|PGRST205)$/.test(e.code||'')&&!board?'empty':'fail'}
+ catch(e){if(mine!==turn)return;console.warn('Scores not loaded:',e.message);state=/^(42P01|PGRST205)$/.test(e.code||'')&&!board?'empty':'fail'}
  busy=false;draw();
- if(looking())timer=setTimeout(load,6e4)}
-document.addEventListener('visibilitychange',()=>{if(looking()){draw();load()}});
+ if(state==='fail')asked=now()-40e3;
+ if(looking())timer=setTimeout(load,state==='fail'?15e3:6e4)}
+document.addEventListener('visibilitychange',()=>{if(looking()){if(busy&&now()-asked>5e3)restart();draw();load();if($('#fixture')&&extraState!=='ok')details()}});
+function restart(){turn++;busy=false;asked=0}
 addEventListener('online',()=>{asked=0;load();if($('#fixture'))details()});
 return{page,match,today,start(){drawToday();load()}}}
