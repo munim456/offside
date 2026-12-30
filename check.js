@@ -6,7 +6,7 @@
 function OffsideCheck({$,$$,t,num,toast,bn}){
 const AI=OffsideAI,OW=OffsideWatch,MAX=1920,RATE=12.5,LONG=20,DEMO='art/check-demo.mp4';
 const COL={att:'#f9c83a',def:'#5b86ff',gk:'#f2549b',out:'#ffffff80'};
-let S=null,url='',busy='',part=0,job=0,mode='who',zoom=1;
+let S=null,url='',busy='',part=0,job=0,mode='who',zoom=1,eye='clip';
 const fresh=(o={})=>({stage:'pick',name:'',demo:false,at:0,...o});
 S=fresh();
 const m1=v=>num((Math.abs(v)<3?Math.round(Math.abs(v)*10)/10:Math.round(Math.abs(v)*2)/2).toFixed(1).replace(/\.0$/,''));
@@ -76,7 +76,7 @@ function watching(e){e.innerHTML=`<div class="pic"><canvas id="live" role="img" 
 const left=()=>S.left>0?t([`About ${S.left} seconds left. Keep this page open.`,`আর প্রায় ${num(S.left)} সেকেন্ড লাগবে। পেজটি খোলা রাখুন।`]):t(['Keep this page open. Short clips are quicker.','পেজটি খোলা রাখুন। ছোট ভিডিও তাড়াতাড়ি শেষ হয়।']);
 function tell(step,p){part=p;if(S.step!==step){S.step=step;const b=$('#vc .say');if(b&&S.stage==='watching')b.textContent=t(STEP[step])}const b=$('#vc progress');if(b)b.value=p}
 async function watch(){
- const me=++job,on=()=>me===job;busy='';mode='';zoom=1;S.stage='watching';S.step=0;part=.02;draw();const v=film();let W,H;
+ const me=++job,on=()=>me===job;busy='';mode='';zoom=1;eye='clip';S.stage='watching';S.step=0;part=.02;draw();const v=film();let W,H;
  try{
   await open(v);if(!on())return;if(S.link&&(!v.videoWidth||!v.seekable.length||!v.seekable.end(v.seekable.length-1)))return stuck();if(!v.videoWidth)throw Error('video');
   const all=Number.isFinite(v.duration)?v.duration:LONG;S.length=all;
@@ -148,7 +148,7 @@ async function demo(){
  catch{if(me===job)fail(['The example did not load. Check your internet and try again.','নমুনা আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'])}}
 function fail(m){busy='';S=fresh();draw();toast(t(m))}
 /* ---------- choosing ---------- */
-function drop(){if(url.startsWith('blob:'))URL.revokeObjectURL(url);url='';job++;busy='';mode='who';zoom=1}
+function drop(){if(url.startsWith('blob:'))URL.revokeObjectURL(url);url='';job++;busy='';mode='who';zoom=1;eye='clip'}
 async function chosen(e){
  const f=e.target.id==='clip'&&e.target.files[0];if(f)await take(f)}
 async function take(f){
@@ -166,13 +166,14 @@ function tap(e){
  else if(k==='step'){v.pause();v.currentTime=Math.min(Math.max(0,v.currentTime+a/25),v.duration||60)}
  else if(k==='play'){if(v.paused){if(v.ended||v.currentTime>=v.duration-.05)v.currentTime=0;v.playbackRate=.25;v.play().catch(()=>{})}else v.pause()}
  else if(k==='go'){v.pause();if(v.readyState<2||v.seeking)return toast(t(['The clip is still opening. Try again in a moment.','ভিডিও এখনো খুলছে। একটু পরে আবার চাপুন।']));S.at=v.currentTime;look(v,v.videoWidth,v.videoHeight)}
- else if(k==='mode'){mode=a||'';if(a==='lines')zoom=1;draw();if(a==='lines')centre();const p=$('#vc .pic'),y=p.getBoundingClientRect().top-$('.top').offsetHeight-10;if(y<0)scrollBy({top:y,behavior:'smooth'})}
- else if(k==='zoom'){zoom=Math.min(5,Math.max(1,zoom+ +a));size();centre()}
+ else if(k==='eye'){eye=a;if(a!=='clip')mode=S.auto?'':'who';draw();centre()}
+ else if(k==='mode'){mode=a||'';eye='clip';if(a==='lines')zoom=1;draw();if(a==='lines')centre();const p=$('#vc .pic'),y=p.getBoundingClientRect().top-$('.top').offsetHeight-10;if(y<0)scrollBy({top:y,behavior:'smooth'})}
+ else if(k==='zoom'){if(deep)deep.zoom(+a>0?1.35:1/1.35);else grow(zoom+ +a)}
  else if(k==='next'){const l=S.people.map((p,i)=>i).sort((x,y)=>S.people[x].x0-S.people[y].x0);choose(l[(l.indexOf(S.who)+ +a+l.length)%l.length])}
  else if(k==='turn'){S.dir*=-1;S.people.forEach(p=>{p.at=null});roles();draw()}
  else if(k==='share')share();
  else if(['from','then','half','keeper'].includes(k)){S[k]=a;if(k==='keeper')S.keeperSet=true;draw()}
- if(['mode','turn','from','then','half','keeper'].includes(k))$(`[data-vc="${b.dataset.vc}"]`)?.focus({preventScroll:true})}
+ if(['mode','eye','turn','from','then','half','keeper'].includes(k))$(`[data-vc="${b.dataset.vc}"]`)?.focus({preventScroll:true})}
 /* ---------- the AI looks at one picture ---------- */
 const settle=()=>new Promise(r=>setTimeout(r,30));
 /* the offside line is drawn on the grass only, so that players stand on top of it */
@@ -260,11 +261,12 @@ const more=()=>`${S.who<0?'':`<button class="btn line" data-vc="turn">${t(['The 
  ['half',['The player was in','খেলোয়াড় ছিল'],[['opp',['The opponents’ half','প্রতিপক্ষের অর্ধে']],['own',['Their own half','নিজের অর্ধে']]]],
  ['keeper',['Is the goalkeeper in the picture?','গোলরক্ষক কি ছবিতে আছে?'],[['yes',['Yes','হ্যাঁ']],['no',['No','না']]]]].map(([k,l,o])=>`<fieldset><legend>${t(l)}</legend>${pressed(k,o,S[k])}</fieldset>`).join('')}`}`;
 function report(e){
- e.classList.toggle('auto',!!S.auto);const r=result(),s=SAY[r.v],old=$('#vc .pic'),at=old&&[old.scrollLeft,old.scrollTop];
- e.innerHTML=`<div class="vc"><div class="pic${mode==='lines'||mode==='feet'?' hold':''}" tabindex="-1"><canvas role="img" aria-label="${t(['The moment, with the players and the offside line marked','মুহূর্তটি, খেলোয়াড় ও অফসাইড লাইন চিহ্নিত'])}"></canvas></div>
+ e.classList.toggle('auto',!!S.auto);const r=result(),s=SAY[r.v],can=!r.need&&OA.able();if(!can)eye='clip';const old=$('#vc .pic'),at=old&&[old.scrollLeft,old.scrollTop];
+ e.innerHTML=`<div class="vc">${can?eyes():''}${eye==='clip'?`<div class="pic${mode==='lines'||mode==='feet'?' hold':''}" tabindex="-1"><canvas role="img" aria-label="${t(['The moment, with the players and the offside line marked','মুহূর্তটি, খেলোয়াড় ও অফসাইড লাইন চিহ্নিত'])}"></canvas></div>`:`<div class="pic solid"><canvas class="note" role="img" aria-label="${t(['The moment in 3D','মুহূর্তটি থ্রিডিতে'])}"></canvas></div>`}
  <div class="near"><div class="seg">${!mode?'':mode==='who'?`<button data-vc="next:-1">${t(['Previous','আগের জন'])}</button><button data-vc="next:1">${t(['Next','পরের জন'])}</button>`:`<button data-vc="mode:${S.auto?'':'who'}">${t(['Done','হয়ে গেছে'])}</button>`}<button data-vc="zoom:-1" aria-label="${t(['Zoom out','ছোট করুন'])}">−</button><button data-vc="zoom:1" aria-label="${t(['Zoom in','বড় করুন'])}">+</button></div>
  ${!mode||mode==='who'&&!S.auto?'':`<p class="say">${t(HINT[mode])}</p>`}
- ${S.who<0?'':`<div class="key">${[['att',['Attackers','আক্রমণকারী']],['def',['Defenders','ডিফেন্ডার']],['gk',['Goalkeeper','গোলরক্ষক']]].map(([k,l])=>`<span><i style="background:${COL[k]}"></i>${t(l)}</span>`).join('')}</div>`}</div>
+ <p class="fine">${eye==='clip'?'':t(drawn)+' '}${t(['Pinch or use − and + to zoom. Drag to move.','দুই আঙুলে বা − ও + দিয়ে ছোট-বড় করুন। টেনে সরান।'])}</p>
+ ${S.who<0?'':`<div class="key">${[['att',['Attackers','আক্রমণকারী']],['def',['Defenders','ডিফেন্ডার']],['gk',['Goalkeeper','গোলরক্ষক']]].map(([k,l])=>`<span><i style="background:${COL[k]}"></i>${t(l)}</span>`).join('')}${r.need?'':[['#f9c83a',['Player checked','যাচাই করা খেলোয়াড়']],['#ff2f4f',r.by==='ball'?['Offside line: the ball','অফসাইড লাইন: বল']:['Offside line','অফসাইড লাইন']]].map(([c,l])=>`<span><i class="bar" style="background:${c}"></i>${t(l)}</span>`).join('')}</div>`}</div>
  ${r.need?`<div class="call warn" role="status"><strong>${t(r.need==='lines'?['Set the pitch lines','মাঠের দাগ বসান']:r.need==='who'?['Tap the player to check','যাকে যাচাই করবেন, তাকে ট্যাপ করুন']:['Mark a defender','একজন ডিফেন্ডার চিহ্নিত করুন'])}</strong><p>${t(r.need==='lines'?['The AI is not sure which way the pitch runs. Drag the two red lines onto pitch lines or grass stripes that run side to side.','মাঠ কোন দিকে গেছে, এআই নিশ্চিত নয়। লাল দাগ দুটি টেনে মাঠের আড়াআড়ি দাগ বা ঘাসের ডোরার ওপর বসান।']:r.need==='who'?['That is the one who gets the pass. The AI then writes the report.','অর্থাৎ যে পাস পেয়েছে। তারপর এআই রিপোর্ট লিখবে।']:['Choose “Teams” and tap the defenders until their boxes are blue.','“দল” বেছে ডিফেন্ডারদের ওপর ট্যাপ করুন, যতক্ষণ না বক্স নীল হয়।'])}</p></div>`
  :`<div class="call ${s[0]}" role="status"><strong>${t(s[1])}</strong><p>${t(s[2])}</p></div>`}
  ${S.auto?'':`<div class="fix"><fieldset><legend>${t(['Something wrong? Fix it here','কিছু ভুল? এখানে ঠিক করুন'])}</legend>${tools()}</fieldset></div>`}</div>
@@ -273,12 +275,24 @@ function report(e){
  ${S.auto?`<details class="mend"${S.mend?' open':''}><summary>${t(['Something wrong? Fix it here','কিছু ভুল? এখানে ঠিক করুন'])}</summary><div class="fix"><fieldset><legend>${t(['Fix in the picture','ছবিতে ঠিক করুন'])}</legend>${tools()}</fieldset></div>${more()}</details>`:more()}
  <div class="row">${S.photo?'':`<button class="btn line" data-vc="back">${t(['Pick another moment','অন্য মুহূর্ত বেছে নিন'])}</button>`}<button class="btn line" data-vc="new">${t(['Choose another clip','অন্য ভিডিও বেছে নিন'])}</button></div>
  <p class="fine">${t(['This is a learning tool, not an official decision. The AI can be wrong, and one camera cannot measure like VAR. Check that the boxes, colours and lines look right.','এটি শেখার জন্য, অফিসিয়াল সিদ্ধান্ত নয়। এআই ভুল করতে পারে, আর একটি ক্যামেরা দিয়ে VAR-এর মতো মাপা যায় না। বক্স, রং ও দাগ ঠিক আছে কি না দেখে নিন।'])}</p></div>`;
- size();const p=$('#vc .pic');if(at){p.scrollLeft=at[0];p.scrollTop=at[1]}hands($('#vc canvas'));const d=$('#vc .mend');if(d)d.ontoggle=()=>S.mend=d.open}
+ size();const p=$('#vc .pic');if(at){p.scrollLeft=at[0];p.scrollTop=at[1]}hands($('#vc .pic:not(.solid) canvas'));angle(r);const d=$('#vc .mend');if(d)d.ontoggle=()=>S.mend=d.open}
+/* ---------- three more angles ---------- */
+const OA=OffsideAngles;let deep=null;
+/* the clip itself first, then the same moment drawn in 3D */
+const eyes=()=>`<div class="seg roll eyes" role="group" aria-label="${t(['Camera angle','ক্যামেরা অ্যাঙ্গেল'])}">${[['clip',['Your clip','আপনার ভিডিও']],...OA.ANGLES].map(([k,l])=>`<button data-vc="eye:${k}" aria-pressed="${k===eye}">${t(k==='clip'&&S.photo?['Your picture','আপনার ছবি']:l)}</button>`).join('')}</div>`;
+const drawn=['A 3D drawing of this moment, made from your clip. It is not real footage. Side to side places and the distance to the goal are estimates.','এই মুহূর্তের থ্রিডি ছবি, আপনার ভিডিও থেকে আঁকা। এটি আসল ভিডিও নয়। মাঠের আড়াআড়ি জায়গা ও গোলের দূরত্ব আনুমানিক।'];
+function angle(r){const g=$('#vc .eyes'),o=g?.querySelector('[aria-pressed=true]');if(o)g.scrollLeft=o.offsetLeft-g.offsetLeft-(g.clientWidth-o.offsetWidth)/2;
+ const b=$('#vc .solid');deep=null;if(!b)return;S.look??={};const k=S.look[eye]??={angle:eye,yaw:0,pitch:0,zoom:1};deep=OA.open(b,OA.step(S,r),k,t,num)}
 /* ---------- the picture ---------- */
-function size(){const c=$('#vc .pic canvas');if(!c||!S.pic)return;c.style.width=zoom*100+'%';if(c.width!==S.W){c.width=S.W;c.height=S.H}paint(c.getContext('2d'),S.W/Math.max(1,c.clientWidth))}
+function size(){const c=$('#vc .pic:not(.solid) canvas');if(!c||!S.pic)return;c.style.width=zoom*100+'%';if(c.width!==S.W){c.width=S.W;c.height=S.H}paint(c.getContext('2d'),S.W/Math.max(1,c.clientWidth))}
 function centre(){
- const p=$('#vc .pic'),c=$('#vc .pic canvas');if(!p||!c||!S.people)return;const w=S.people[S.who],k=c.clientWidth/S.W;
+ const p=$('#vc .pic'),c=$('#vc .pic:not(.solid) canvas');if(!p||!c||!S.people)return;const w=S.people[S.who],k=c.clientWidth/S.W;
  const x=w?(w.x0+w.x1)/2:AI.median(S.people.map(q=>q.x0)),y=w?w.y1:AI.median(S.people.map(q=>q.y1));p.scrollLeft=x*k-p.clientWidth/2;p.scrollTop=y*k-p.clientHeight/2}
+/* zooms in and out and keeps the place under the fingers where it is. Without a place, the player being checked stays in the middle */
+let later=0;
+function grow(z,at){
+ const p=$('#vc .pic'),c=$('#vc .pic:not(.solid) canvas');if(!c||!S.pic)return;const old=zoom;zoom=Math.min(6,Math.max(1,z));if(!at){size();return centre()}
+ const b=p.getBoundingClientRect(),x=at[0]-b.left,y=at[1]-b.top,k=zoom/old,l=(p.scrollLeft+x)*k-x,m=(p.scrollTop+y)*k-y;c.style.width=zoom*100+'%';p.scrollLeft=l;p.scrollTop=m;clearTimeout(later);later=setTimeout(size,120)}
 /* the line through p that runs side to side on the pitch, from the far side of the grass to the bottom of the picture */
 function across(c,p){const top=Math.max(0,c.v[1]+1),x=y=>c.v[0]+(p[0]-c.v[0])*(y-c.v[1])/(p[1]-c.v[1]);return[[x(top),top],[x(S.H),S.H]]}
 function paint(x,u,clean){
@@ -296,6 +310,15 @@ function paint(x,u,clean){
  if(r.at){dot(AI.foot(r.second,S.dir),COL.def);dot(r.at,COL.att)}
  if(mode==='lines'&&!clean)for(const l of S.g){line(...l,'#fff',5);line(...l,'#ff2f4f',3);l.forEach(p=>dot(p,'#ff2f4f'))}}
 function hands(cv){
+ if(!cv)return;const box=cv.parentNode;let two=0,pull=null,slid=false;
+ /* two fingers zoom, one finger moves the picture, a mouse can pull it */
+ const span=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+ box.addEventListener('touchstart',e=>{two=e.touches.length===2?span(e):0},{passive:true});
+ box.addEventListener('touchmove',e=>{if(e.touches.length!==2)return;e.preventDefault();const g=span(e);if(two>0)grow(zoom*g/two,[(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2]);two=g},{passive:false});
+ box.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();grow(zoom*Math.exp(-e.deltaY*.01),[e.clientX,e.clientY])},{passive:false});
+ box.onpointerdown=e=>{slid=false;if(e.pointerType==='mouse'&&!e.button&&mode!=='lines'&&mode!=='feet')pull=[e.clientX,e.clientY,box.scrollLeft,box.scrollTop]};
+ box.onpointermove=e=>{if(!pull)return;if(!e.buttons){pull=null;return}const dx=e.clientX-pull[0],dy=e.clientY-pull[1];if(Math.abs(dx)+Math.abs(dy)>5)slid=true;box.scrollLeft=pull[2]-dx;box.scrollTop=pull[3]-dy};
+ box.onpointerup=box.onpointerleave=()=>pull=null;
  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*S.W,(e.clientY-r.top)/r.height*S.H]},near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);let grab=null;
  const u=()=>S.W/cv.clientWidth,inside=p=>[Math.min(S.W,Math.max(0,p[0])),Math.min(S.H,Math.max(0,p[1]))];
  cv.onpointerdown=e=>{
@@ -306,7 +329,7 @@ function hands(cv){
  cv.onpointermove=e=>{if(!grab)return;const p=at(e);grab.put(inside([p[0]+grab.dx,p[1]+grab.dy]));size()};
  cv.onpointerup=cv.onpointercancel=()=>{if(!grab)return;grab=null;if(mode==='lines'&&S.who>=0)roles();draw()};
  cv.onclick=e=>{
-  const p=at(e);if(mode==='lines'||mode==='feet')return;
+  const p=at(e);if(slid||mode==='lines'||mode==='feet')return;
   if(mode==='ball'){S.ball=p;S.ballSet=true;return draw()}
   const d=o=>Math.hypot(Math.max(o.x0-p[0],0,p[0]-o.x1),Math.max(o.y0-p[1],0,p[1]-o.y1))+near(p,[(o.x0+o.x1)/2,(o.y0+o.y1)/2])*.05,i=S.people.map((o,n)=>n).sort((a,b)=>d(S.people[a])-d(S.people[b]))[0],o=S.people[i],hit=o&&d(o)<22*u();
   if(!mode)return;if(mode==='who'){if(hit)choose(i);return}
@@ -324,13 +347,19 @@ async function share(){
  y=ph+34;words(t(s[1]),800,68,s[0]==='off'?'#ff8d86':'#f9c83a',4);words(t(s[2]),400,34,'#fff5ef',22);
  for(const[h,v]of rows(r,true)){words(t(h),600,26,'#ecc6cb',-6);words(v,500,32,'#fff5ef',14)}
  words(t(['A learning tool, not an official decision.','শেখার জন্য, অফিসিয়াল সিদ্ধান্ত নয়।'])+' munim456.github.io/offside',400,25,'#ecc6cb',30);
+ /* the three drawings under each other's names, in one row */
+ let row=[];try{if(OA.able()){await Promise.race([Sim.get(),new Promise((_,no)=>setTimeout(()=>no(Error('slow')),6000))]);row=await OA.stills(OA.step(S,r),484,340,t,num)}}catch(e){console.warn('No 3D picture:',e.message)}
+ const at=y;if(row.length)y+=330;
  p.width=W;p.height=Math.ceil(y);x.fillStyle='#4a0819';x.fillRect(0,0,W,y);
  const full=document.createElement('canvas');full.width=S.W;full.height=S.H;paint(full.getContext('2d'),cw/W*2,true);x.drawImage(full,cx,cy,cw,ch,0,0,W,ph);
  for(const[l,wt,z,col,a,b]of out){font(wt,z);x.fillStyle=col;x.fillText(l,a,b)}
+ row.forEach((c,i)=>{const g=16,v=(W-pad*2-g*2)/3,X=pad+i*(v+g);x.drawImage(c,X,at,v,v*340/484);font(600,25);x.fillStyle='#fff5ef';x.fillText(t(OA.ANGLES[i][1]),X,at+v*340/484+34)});
+ if(row.length){font(400,23);x.fillStyle='#ecc6cb';x.fillText(t(['3D drawings made from the clip, not real footage.','ভিডিও থেকে আঁকা থ্রিডি ছবি, আসল ভিডিও নয়।']),pad,at+300)}
+ if(deep)deep.draw();
  const blob=await new Promise(f=>p.toBlob(f,'image/jpeg',.9)),file=new File([blob],'offside-report.jpg',{type:'image/jpeg'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],text})}catch{}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(t(['The report picture is saved.','রিপোর্টের ছবি সেভ হয়েছে।']))}
 /* a screenshot pasted on a computer */
 addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith('image/'));if(f&&$('#clip')){e.preventDefault();take(f)}});
-addEventListener('resize',()=>S.stage==='report'&&!busy&&size());
+addEventListener('resize',()=>S.stage==='report'&&!busy&&(deep?deep.draw():size()));
 return{page,result,sort,get state(){return S}}}

@@ -226,7 +226,7 @@ function reach(s){
 function cast(s,u){
  const move=reach(s),B=ballAt(s,u),len=s.d||6;
  const list=[...(s.a||[]).map((a,i)=>({kit:a[0],keys:a[1],o:a[2]||{},mv:move[i],i}))];
- return apart(list.map(({kit,keys,o,mv,i})=>{
+ return(s.real?l=>l:apart)(list.map(({kit,keys,o,mv,i})=>{
   const shown=(o.from===undefined||u>=o.from)&&(o.to===undefined||u<=o.to);
   const w=Film.where(keys,u);let p=null,prev=null;for(const q of o.p||[])if(q[0]<=u){prev=p;p=q}
   let x=w.x+mv[0],y=w.y+mv[1],z=0,roll=0;const forced=p?.[1].startsWith('!');
@@ -279,8 +279,8 @@ function view(name,s,u,people,B,shape){
  if(!people.length)switch(name){case'ref':return{at:W(cx+rx*.5+3,cy+ry+9,1.95),to:W(cx,cy-ry*.3,.6),fov:46};case'eyes':return{at:W(cx-1,cy+ry+3,1.75),to:W(cx,Math.min(cy,2),.8),fov:54}}
  if(name==='ref'){const at=ref?[ref.x,ref.y]:[aim[0]+(aim[0]>34?-11:11),aim[1]+9];return frameUp(W(...at,1.95),people,ref,near,shape,B,24)}
  if(name==='line'&&s.along)return s.along==='touch'?{at:W(-.02,near.y+7.5,1.5),to:W(-.02,near.y,.2),fov:34}:{at:W(30.7,-.02,1.35),to:W(34,Math.min(-.02,near.y*.6),.15),fov:44};
- if(name==='line'){const y=line?line[1]:near.y,shut=people.some(p=>p.shown&&p.x<5&&Math.abs(p.y-y)<1.6),at=W(-4.6,y+.01,shut?3.5:1.85);return line?{at,to:W(34,y,.5),fov:22}:frameUp(at,people,null,near,shape,B,14)}
- if(name==='goal')return wide?{at:W(34,-7,6),to:W(aim[0],aim[1],0),fov:clamp(1500/(aim[1]+20),18,40)}:frameUp(W(mix(34,aim[0],.25),-5.6,4.3),people,null,near,shape,B,24);
+ if(name==='line'){const y=line?line[1]:near.y,shut=people.some(p=>p.shown&&p.x<5&&Math.abs(p.y-y)<1.6),at=W(s.right?72.6:-4.6,y+.01,s.real?3.2:shut?3.5:1.85);return line?{at,to:s.real?W(s.focus[0],y,.9):W(34,y,.5),fov:s.real?clamp(620/Math.abs(s.focus[0]-(s.right?72.6:-4.6)),13,30):22}:frameUp(at,people,null,near,shape,B,14)}
+ if(name==='goal')return wide?{at:W(34,-7,6),to:W(aim[0],aim[1],0),fov:clamp(1500/(aim[1]+20),18,40)}:frameUp(W(mix(34,aim[0],.25),-5.6,s.real?6.5:4.3),people,null,near,shape,B,s.real?14:24);
  if(name==='eyes'&&eye){const d=Math.hypot(near.x-eye.x,near.y-eye.y),g=eye.kit==='gk'?[eye.x,eye.y+14]:d<1.2||eye.run?[mix(eye.x,34,.6),Math.min(eye.y-7,2)]:[near.x,near.y],q=Math.hypot(g[0]-eye.x,g[1]-eye.y)||1,ux=(g[0]-eye.x)/q,uy=(g[1]-eye.y)/q,close=people.some(p=>p!==eye&&p.shown&&Math.hypot(p.x-eye.x,p.y-eye.y)<2.2);
   /* with somebody right in front, the camera looks over the shoulder instead */
   const b=close?-2.6:.22,far=clamp(q,4,30);return{at:W(eye.x+ux*b,eye.y+uy*b,(close?2.5:1.75)+Math.min(eye.z,.4)),to:W(eye.x+ux*far,eye.y+uy*far,close?.5:clamp((B?.z||0)+.4,.5,2.4)),fov:58,hide:close?undefined:eye.i}}
@@ -314,7 +314,7 @@ async function get(){
  cv.addEventListener('webglcontextlost',()=>{if(made===sim)made=null;sim.lost=true;cv.remove();sim.onlost?.()});
  return sim}
 function open(cv){
- const E=build(cv),{T,D}=E;let now=null,last=null,grow=1,angle='tv',lastT=0;const look={yaw:0,pitch:0};
+ const E=build(cv),{T,D}=E;let now=null,last=null,grow=1,angle='tv',lastT=0;const look={yaw:0,pitch:0,zoom:1};
  const v=new T.Vector3,put=p=>{v.set(...p).project(E.cam);return v.z>1||v.z<-1?null:[(v.x+1)/2,(1-v.y)/2]};
  const joyful=s=>s._joy??=((s.m||[]).find(m=>m[0]==='tag'&&/^(Goal|Winner)/.test(m[1][0]))||[])[5];
  /* from one movement to the next in a quarter of a second, and heads that follow the ball */
@@ -338,7 +338,7 @@ function open(cv){
   const cam=E.cam,inside=Math.hypot(now.at[0]-V.at[0],now.at[1]-V.at[1],now.at[2]-V.at[2])<1.2;
   /* dragging looks around */
   let at=now.at,to=now.to;if(look.yaw||look.pitch){const own=/ref|eyes|line/.test(angle),o=own?at:to,q=own?to:at,r=[q[0]-o[0],q[1]-o[1],q[2]-o[2]],L=Math.hypot(...r),yaw=Math.atan2(r[1],r[0])+look.yaw,pit=clamp(Math.asin(r[2]/L)+look.pitch*(own?-1:1),own?-1.2:.04,1.5),n=[o[0]+Math.cos(yaw)*Math.cos(pit)*L,o[1]+Math.sin(yaw)*Math.cos(pit)*L,o[2]+Math.sin(pit)*L];if(own)to=n;else at=n}
-  cam.position.set(...at);cam.up.set(0,angle==='top'?1:0,angle==='top'?0:1);cam.lookAt(...to);const fv=now.fov;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
+  cam.position.set(...at);cam.up.set(0,angle==='top'?1:0,angle==='top'?0:1);cam.lookAt(...to);const fv=look.zoom===1?now.fov:Math.atan(Math.tan(now.fov*PI/360)/look.zoom)*360/PI;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
   /* people and ball are drawn larger when the camera is far away, so they stay easy to see */
   grow=mix(grow,s.close?1:/tv|top/.test(angle)?clamp(Math.hypot(V.at[0]-V.to[0],V.at[1]-V.to[1],V.at[2]-V.to[2])/(angle==='top'?s.short?13:20:21),1,s.v==='wide'?s.short?4:2.6:s.short?2.2:1.6):1,c);const big=grow;
   const heads=[];let hold=null,fl=0;
@@ -383,6 +383,7 @@ function open(cv){
    if(k==='tag'&&u>=a[4]&&!(a[5]<u)){
     const near=heads.filter(p=>!(V.hide===p.i&&inside)).map(p=>[Math.min(Math.hypot(p.x-a[1],(p.y-9-a[2])*.8),Math.hypot(p.x-a[1],p.y-a[2]))-(p.o.ring?3:0),p]).sort((x,y)=>x[0]-y[0])[0];let p;
     if(m[6]==='ball'&&B)p=at2(W(B.x,B.y,B.z+.5),20);else if(near&&near[0]<9)p=at2([near[1].head.x,near[1].head.y,near[1].head.z+.35],24);else p=at2(W(a[1],a[2],.3),0);
+    if(s.real&&(!p||p[0]<0||p[0]>w||p[1]<-30||p[1]>h))continue;
     p??=[w/2,h*.16];boxes.push([Tx(a[0]),p[0],p[1],a[3],clamp((u-a[4])/.3)])}
    if(k==='dist'&&u>a[3]+.3){const z=((a[0][2]||0)+(a[1][2]||0))/2*.46,p=at2(W((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,z+.05),0);if(p)boxes.push([N(a[2]).replace(/ m$/,Tx([' m',' মি.'])),p[0],p[1],'plain',clamp((u-a[3]-.3)/.3)])}
    if(k==='part'&&u>a[4]){const q=clamp((u-a[4])/.35),A=at2(W(a[1],a[2],a[3]*big*1.1));if(A){const side=a[5]||1,B2=[clamp(A[0]+side*w*.24,w*.16,w*.84),A[1]-h*.02];const b=[Tx(a[0]),...B2,'plain',q];b.pin=A;boxes.push(b)}}
@@ -398,4 +399,4 @@ function open(cv){
   for(const b of boxes)if(b.pin){g.save();g.globalAlpha=b[4];g.strokeStyle=g.fillStyle='#f9c83a';g.lineWidth=2.4;g.beginPath();g.moveTo(...b.pin);g.lineTo(b[1],b[2]);g.stroke();g.beginPath();g.arc(...b.pin,4.5,0,7);g.fill();g.restore()}
   for(const b of boxes)Film.label(g,w,h,...b)}
  return{cv,stage:E,frame,look,get angle(){return angle},set angle(a){angle=a;look.yaw=look.pitch=0},jump(){now=null}}}
-return{ANGLES,able,get}})();
+return{ANGLES,KIT,able,get}})();
