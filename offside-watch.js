@@ -173,7 +173,9 @@ function turn(out,lean){
  out.ball=b?[b[0],b[1]]:null;
  out.call=AI.judge({people:all,who,ball:out.ball,dir:out.dir,cam,lines:out.lines,keeper:out.keeper});
  /* too little to go on */
- out.why=out.call.need?'teams':Math.abs(out.lean)<.35?'way':ok.filter(p=>p.team>=0).length<5?'people':null;return out}
+ const xs=ok.filter(p=>p.role!=='out').map(p=>AI.ahead(cam,[0,out.H],[(p.x0+p.x1)/2,p.y1],1));
+ /* no camera shows people spread over three quarters of the pitch: then the lines were read wrongly */
+ out.why=out.call.need?'teams':Math.max(...xs)-Math.min(...xs)>74?'lines':Math.abs(out.lean)<.35?'way':ok.filter(p=>p.team>=0).length<5?'people':null;return out}
 /* goalposts, flags and corners of lines can look a bit like a person. They never move and the finder is never sure of them */
 function alive(shots,tr){
  if(tr.at.size<8)return true;const J=[...tr.at.keys()],b=J[J.length>>1],P=J.map(j=>{const p=tr.at.get(j);return carry(shots,j,b,[(p.x0+p.x1)/2,p.y1])}).filter(Boolean),h=tallOf(tr.at.get(b)),s=med([...tr.at.values()].map(p=>p.s)),wide=k=>{const l=P.map(p=>p[k]).sort((x,y)=>x-y);return(l[l.length*.9|0]-l[l.length*.1|0])/h},m=Math.max(wide(0),wide(1));

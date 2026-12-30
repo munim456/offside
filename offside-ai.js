@@ -147,7 +147,7 @@ function judge(s){
  const seen=s.keeper!==false,need=seen?1:0,second=def[need];
  if(!second)return{need:'defenders'};
  const m=ahead(s.cam,second.f,a,s.dir),b=s.ball?ahead(s.cam,s.ball,a,s.dir):null,px=s.cam.up/(a[1]-s.cam.v[1]);
- const tol=Math.max(.3,px*4)+(s.lines===1?.15:0);
+ const tol=Math.max(.3,px*4)+(s.lines===1?1.2:0);
  const by=b!==null&&b<m?'ball':'def',margin=by==='ball'?b:m;
  /* somebody the AI could not place in a team, standing where they would change the answer */
  const odd=s.people.some(p=>p.role==='out'&&!p.fixed&&p.y1>s.cam.v[1]+1&&ahead(s.cam,second.f,foot(p,s.dir),s.dir)>0&&ahead(s.cam,foot(def[0].p,s.dir),foot(p,s.dir),s.dir)<(seen?0:1/0));
