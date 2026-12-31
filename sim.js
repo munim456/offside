@@ -338,7 +338,10 @@ function open(cv){
   const cam=E.cam,inside=Math.hypot(now.at[0]-V.at[0],now.at[1]-V.at[1],now.at[2]-V.at[2])<1.2;
   /* dragging looks around */
   let at=now.at,to=now.to;if(look.yaw||look.pitch){const own=/ref|eyes|line/.test(angle),o=own?at:to,q=own?to:at,r=[q[0]-o[0],q[1]-o[1],q[2]-o[2]],L=Math.hypot(...r),yaw=Math.atan2(r[1],r[0])+look.yaw,pit=clamp(Math.asin(r[2]/L)+look.pitch*(own?-1:1),own?-1.2:.04,1.5),n=[o[0]+Math.cos(yaw)*Math.cos(pit)*L,o[1]+Math.sin(yaw)*Math.cos(pit)*L,o[2]+Math.sin(pit)*L];if(own)to=n;else at=n}
-  cam.position.set(...at);cam.up.set(0,angle==='top'?1:0,angle==='top'?0:1);cam.lookAt(...to);const fv=look.zoom===1?now.fov:Math.atan(Math.tan(now.fov*PI/360)/look.zoom)*360/PI;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
+  cam.position.set(...at);cam.up.set(0,angle==='top'?1:0,angle==='top'?0:1);cam.lookAt(...to);const fv=look.zoom===1?now.fov:Math.atan(Math.tan(now.fov*PI/360)/look.zoom)*360/PI;let near=.15;
+  /* a step near our own goal: the camera looks through the stand behind it. The picture starts just before the edge of the pitch */
+  if(s.open&&angle==='tv'){const f=to.map((q,i)=>q-at[i]),l=Math.hypot(...f);near=Math.max(.15,Math.min(...[-36,36].map(x=>((x-at[0])*f[0]+(-109-at[1])*f[1]-at[2]*f[2])/l)))}
+  if(Math.abs(cam.fov-fv)>.01||Math.abs(cam.near-near)>.01){cam.fov=fv;cam.near=near;cam.updateProjectionMatrix()}
   /* people and ball are drawn larger when the camera is far away, so they stay easy to see */
   grow=mix(grow,s.close?1:/tv|top/.test(angle)?clamp(Math.hypot(V.at[0]-V.to[0],V.at[1]-V.to[1],V.at[2]-V.to[2])/(angle==='top'?s.short?13:20:21),1,s.v==='wide'?s.short?4:2.6:s.short?2.2:1.6):1,c);const big=grow;
   const heads=[];let hold=null,fl=0;

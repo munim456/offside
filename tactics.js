@@ -1,9 +1,38 @@
-/* Tactics: why teams play the way they do. #tactics is the list, #tactic-counter is one topic.
-   A topic has a film in steps (the same form as in films.js), a few short facts, what to look for in a match,
-   and a moment where you choose what the player with the ball does. Yellow (us) always attacks towards y = 0.
-   Topics without a film are only names in the list. */
+/* Tactics: why teams play the way they do. #tactics is the list, #tactic-tikitaka and so on are the topics.
+   The twelve systems are in tactics-systems.js. This file turns them into films and pages, and holds the counter-attack,
+   which has a moment where you choose what the player with the ball does. Yellow (us) always attacks towards y = 0. */
+const PLAYS=(()=>{
+const at=(k,u)=>{let i=0;while(i<k.length-1&&k[i+1][0]<=u)i++;const a=k[i],b=k[i+1];if(!b)return a.slice(1,3);const q=Math.max(0,(u-a[0])/(b[0]-a[0]));return[a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q]};
+/* '*34,25>34,41@1-3.4': a player to watch who runs from one place to another between 1 and 3.4 seconds. g is a goalkeeper */
+const man=(s,kit)=>{const o={};if(s[0]==='*'){o.ring=1;s=s.slice(1)}if(s[0]==='g'){kit='gk';s=s.slice(1)}
+ const k=[];s.split('>').forEach((p,i)=>{const[xy,t]=p.split('@'),[x,y]=xy.split(',').map(Number);if(!i)return k.push([0,x,y]);const[a,b]=t.split('-').map(Number),q=k[k.length-1];if(a>q[0])k.push([a,q[1],q[2]]);k.push([b,x,y])});return[kit,k,o]};
+/* one step. b: who has the ball and when they pass it on, u0 is the first of us and t0 the first of them. The ball goes with its player until then */
+function play(c,d,us,them,b,m=[]){
+ const U=us.map(s=>man(s,'us')),X=them.map(s=>man(s,'them')),a=[...U,...X],s={v:'wide',open:1,d,c,a,m};
+ const xs=a.flatMap(p=>p[1].map(q=>q[1])),ys=a.filter(p=>p[0]!=='gk').flatMap(p=>p[1].map(q=>q[2]));
+ s.z=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2,Math.min(1.9,Math.max(1,72/(Math.max(...ys)-Math.min(...ys)+26)))];
+ if(b){
+  const who=w=>typeof w==='string'?(w[0]==='u'?U:X)[+w.slice(1)]:null,B=[];let t=0,loft=0;
+  b.forEach(([w,off,h],i)=>{const p=who(w),next=b[i+1];if(!p)return;
+   const near=(u,to)=>{const q=at(p[1],u),dx=to[0]-q[0],dy=to[1]-q[1],l=Math.hypot(dx,dy)||1;return[q[0]+dx/l*.9,q[1]+dy/l*.9]};
+   const end=next?Math.min(off,d):d,spot=u=>next&&who(next[0])?at(who(next[0])[1],u):next?next:[at(p[1],u)[0],at(p[1],u)[1]+(p[0]==='us'?-5:5)];
+   for(const u of[t,...p[1].map(q=>q[0]).filter(q=>q>t&&q<end),end]){const l=B.length;B.push([u,...near(u,spot(end)),0,u===t?loft:0]);if(l&&B[l][0]-B[l-1][0]<.001)B.pop()}
+   if(!next)return;
+   const from=B[B.length-1],n=who(next[0]);p[2].p=[...(p[2].p||[]),[Math.max(0,off-.1),p[0]+'_kick'+(p[0]==='us'?0:180)],[off+.8,p[0]+'_stand'+(p[0]==='us'?0:180)]];
+   if(!n){B.push([off+.75,next[0],next[1],next[2]||0]);return}
+   /* the pass meets the player where they will be. Long passes go through the air */
+   let e=off+.45,g;for(let j=0;j<6;j++){g=at(n[1],e);e=off+Math.max(.4,Math.hypot(g[0]-from[1],g[1]-from[2])/19)}
+   const far=Math.hypot(g[0]-from[1],g[1]-from[2]);t=e;loft=far>26?far/9:0});
+  s.b=B}
+ return s}
+/* the shape: eleven players, and one line after another lights up with its number */
+function shape(c,rows,more=[]){
+ const s=play(c,7,[...rows.flatMap(([y,xs])=>xs.map(x=>x+','+y)),'g34,'+Math.min(101,rows[0][0]+15)],[]);
+ rows.forEach(([y,xs],i)=>{const t=.5+i*.8;if(xs.length>1)s.m.push(['path',[[xs[0],y],[xs[xs.length-1],y]],t,.6]);if(i||xs.length>1)s.m.push(['tag',[String(xs.length),String(xs.length).replace(/\d/g,n=>'০১২৩৪৫৬৭৮৯'[n])],xs[0],y,'gold',t+.3])});
+ s.m.push(...more);return s}
+return{play,shape,at}})();
 const TACTICS={
-counter:{t:['Counter-attack','কাউন্টার অ্যাটাক'],p:['Win the ball, then attack before the other team gets back.','বল কেড়ে নিন, প্রতিপক্ষ ফেরার আগেই আক্রমণ করুন।'],
+counter:{t:['Counter-attack','কাউন্টার অ্যাটাক'],s:'',w:['The idea behind many of these teams','এসব দলের অনেকের পেছনের ভাবনা'],p:['Win the ball, then attack before the other team gets back.','বল কেড়ে নিন, প্রতিপক্ষ ফেরার আগেই আক্রমণ করুন।'],
 film:[
 {v:'wide',z:[34,62,1.25],d:6.5,c:['Blue attack with many players. Look at the empty grass behind them. Yellow stay close together and wait.','নীল দল অনেক খেলোয়াড় নিয়ে আক্রমণে। তাদের পেছনের ফাঁকা মাঠটা দেখুন। হলুদ দল কাছাকাছি থেকে অপেক্ষা করছে।'],
  a:[['them',[[0,40,64],[3,36,71]],{ring:1}],['them',[[0,12,68],[3,15,75]]],['them',[[0,57,68],[3,54,75]]],['them',[[0,27,60],[3,26,67]]],['them',[[0,47,60],[3,46,66]]],['them',[[0,29,46],[3,29,49]]],['them',[[0,41,46],[3,41,49]]],
@@ -44,30 +73,53 @@ play:{q:['You have the ball. One defender comes to you, the other stays close to
  {t:['Keep running','দৌড়াতে থাকা'],h:['Too long on the ball.','বল বেশিক্ষণ রেখে দিলেন।'],p:['You run straight into the defender, and the advantage of three against two is gone. Pass when the defender comes, not after.','সোজা ডিফেন্ডারের সামনে গিয়ে পড়লেন, তিন বনাম দুইয়ের সুবিধা শেষ। ডিফেন্ডার এগিয়ে আসার মুহূর্তেই পাস দিন, পরে নয়।'],
   s:{a:[['us',[[0,34,27],[1,33.8,24]]],['us',[[0,16,25.5],[2,18,19]]],['us',[[0,51,25],[2,49,20]]],['them',[[0,33.4,22.6],[1,33.4,22.4],[2.2,30,26]],{ring:1}],['them',[[0,47,19],[2,45,17]]],['gk',[[0,34,2.6]]]],
    b:[[0,34,26],[1,33.7,23],[2.2,29.6,27]],m:[['tag',['Ball lost','বল হারাল'],33.4,22.4,'bad',1.3]]}}]}}};
-/* the list. A name in TACTICS opens, the others are shown as not made yet */
+Object.assign(TACTICS,(typeof SYSTEMS==='undefined'?require('./tactics-systems.js'):SYSTEMS)(PLAYS));
 const TACTIC_GROUPS=[
-[['The team’s shape','দলের সাজ'],[['formations',['Formations: 4-3-3, 4-4-2, 3-5-2','ফরমেশন: ৪-৩-৩, ৪-৪-২, ৩-৫-২']],['roles',['What each position does','কোন পজিশনের কী কাজ']],['compact',['Staying close together','কাছাকাছি থেকে খেলা']]]],
-[['With the ball','বল পায়ে থাকলে'],[['buildup',['Playing out from the goalkeeper','গোলরক্ষক থেকে খেলা গড়া']],['two',['Two against one','দুজন বনাম একজন']],['wide',['Attacking down the sides','দুই পাশ দিয়ে আক্রমণ']]]],
-[['Without the ball','বল না থাকলে'],[['press',['Pressing','প্রেসিং']],['block',['Defending deep','নিচে নেমে রক্ষণ']],['trap',['The offside trap','অফসাইড ফাঁদ']]]],
-[['When the ball changes teams','বলের দখল বদলালে'],[['counter'],['regain',['Winning it back at once','সঙ্গে সঙ্গে বল ফেরত নেওয়া']]]],
-[['Set pieces','সেট পিস'],[['corners',['Corner plans','কর্নারের পরিকল্পনা']],['walls',['Free kick plans','ফ্রি কিকের পরিকল্পনা']]]]];
+[['Attack and keep the ball','আক্রমণ ও বল দখল'],['tikitaka','total','positional','falsenine']],
+[['Press and win it back','চাপ দিয়ে বল কাড়া'],['gegen','sacchi','wingback']],
+[['Defend, then counter','রক্ষণ, তারপর পাল্টা আক্রমণ'],['catenaccio','lowblock','counter']],
+[['Classic shapes','পুরোনো বিখ্যাত সাজ'],['xmastree','square','wm']]];
+/* words that the pages use */
+const TACTIC_WORDS=[
+[['4-3-3','৪-৩-৩'],['How the players stand, counted from the back: 4 defenders, 3 midfielders, 3 attackers. The goalkeeper is not counted.','খেলোয়াড়রা কীভাবে দাঁড়ায়, পেছন থেকে গোনা: ৪ ডিফেন্ডার, ৩ মিডফিল্ডার, ৩ আক্রমণকারী। গোলরক্ষককে ধরা হয় না।']],
+[['Press','প্রেস'],['Run at the player with the ball so they have no time.','বল পায়ে খেলোয়াড়ের দিকে ছুটে যাওয়া, যাতে সে সময় না পায়।']],
+[['Counter-attack','কাউন্টার অ্যাটাক'],['A fast attack right after winning the ball.','বল কেড়েই দ্রুত আক্রমণ।']],
+[['High line','হাই লাইন'],['Defenders stand far from their own goal.','ডিফেন্ডাররা নিজেদের গোল থেকে দূরে দাঁড়ায়।']],
+[['Overload','ওভারলোড'],['More players than the other team in one area.','এক জায়গায় প্রতিপক্ষের চেয়ে বেশি খেলোয়াড়।']],
+[['Man-marking','ম্যান-মার্কিং'],['Each defender follows one opponent.','প্রতিটি ডিফেন্ডার একজন প্রতিপক্ষের পিছু নেয়।']],
+[['Zonal marking','জোনাল মার্কিং'],['Each defender guards an area.','প্রতিটি ডিফেন্ডার একটি এলাকা পাহারা দেয়।']],
+[['Full-back','ফুল-ব্যাক'],['The defender on the left or right side.','বাঁ বা ডান পাশের ডিফেন্ডার।']],
+[['Playmaker','প্লেমেকার'],['The player whose passes create the chances.','যার পাসে গোলের সুযোগ তৈরি হয়।']]];
 function OffsideTactics({$,$$,t,reel,REELS}){
 const HEAD=['Tactics','কৌশল'],step=(s,d)=>({short:1,v:'wide',z:[34,20,1.8],d,c:['',''],...s});
 const film=(id,steps,name,cls='')=>{REELS.set(id,steps);return reel(steps,name,`data-reel="${id}" data-kept="tactic"`,cls?Sim.ANGLES.filter(a=>/top|tv|eyes/.test(a[0])):Sim.ANGLES,cls)};
-const row=([k,n])=>TACTICS[k]?`<a href="#tactic-${k}"><b>${t(TACTICS[k].t)}</b><span>${t(TACTICS[k].p)}</span></a>`:`<p>${t(n)}</p>`;
-function list(){$('#app').innerHTML=`<section class="band"><h1>${t(HEAD)}</h1><p class="lead">${t(['See why teams play the way they do. Watch it in 3D, then choose the next move yourself.','দলগুলো কেন এভাবে খেলে, তা বুঝুন। ৩ডি-তে দেখুন, তারপর নিজেই পরের চাল বেছে নিন।'])}</p>
- <div class="tacts">${TACTIC_GROUPS.map(([h,a])=>`<div><h2>${t(h)}</h2>${a.map(row).join('')}</div>`).join('')}</div><p class="lead">${t(['The names without a button are coming later.','যেগুলোতে বোতাম নেই, সেগুলো পরে আসছে।'])}</p></section>`}
+const bn=()=>t(['','1'])==='1',shapeOf=s=>bn()?s.replace(/\d/g,n=>'০১২৩৪৫৬৭৮৯'[n]):s;
+const row=k=>{const x=TACTICS[k];return`<a href="#tactic-${k}"><b>${t(x.t)}</b>${x.s?`<i>${shapeOf(x.s)}</i>`:''}<span>${t(x.p)}</span><small>${t(x.w)}</small></a>`};
+function list(){$('#app').innerHTML=`<section class="band"><h1>${t(HEAD)}</h1><p class="lead">${t(['How the great teams played, in simple words. Watch each plan in 3D and see how other teams beat it.','বিখ্যাত দলগুলো কীভাবে খেলত, সহজ ভাষায়। প্রতিটি পরিকল্পনা ৩ডি-তে দেখুন, আর দেখুন কীভাবে তা হারানো যায়।'])}</p>
+ <details class="words-key"><summary><h2>${t(['Words to know first','আগে জেনে নিন'])}</h2></summary><dl>${TACTIC_WORDS.map(([a,b])=>`<div><dt>${t(a)}</dt><dd>${t(b)}</dd></div>`).join('')}</dl></details>
+ ${TACTIC_GROUPS.map(([h,a])=>`<h2 class="tact-h">${t(h)}</h2><div class="tacts">${a.map(row).join('')}</div>`).join('')}</section>`}
+const near=k=>{const o=TACTIC_GROUPS.flatMap(g=>g[1]),i=o.indexOf(k),a=(j,c,n)=>o[j]?`<a class="${c}" href="#tactic-${o[j]}"><small>${t(n)}</small>${t(TACTICS[o[j]].t)}</a>`:'<span></span>';return`<nav class="beside" aria-label="${t(['Other tactics','অন্য কৌশল'])}">${a(i-1,'back',['Previous','আগেরটি'])}${a(i+1,'next',['Next','পরেরটি'])}</nav>`};
+/* one of the twelve systems */
+function system(k,x){
+ const[q,all,why,ok=0]=x.q;
+ $('#app').innerHTML=`<section class="band rule tactic"><div class="head"><a href="#tactics">${t(['All tactics','সব কৌশল'])}</a><h1>${t(x.t)}</h1><p class="shape-of"><b>${shapeOf(x.s)}</b> ${t(x.w)}</p><p class="lead">${t(x.p)}</p></div>${film('tactic',x.film,t(x.t))}</section>
+ <section class="band system"><div><h2>${t(['How it works','যেভাবে কাজ করে'])}</h2><ul class="facts">${x.how.map(f=>`<li>${t(f)}</li>`).join('')}</ul></div>
+ <div><h2>${t(['Its weak side','এর দুর্বল দিক'])}</h2><p>${t(x.risk)}</p></div><div><h2>${t(['The real story','আসল গল্প'])}</h2><p>${t(x.story)}</p>${x.note?`<p class="also"><b>${t(['Good to know:','জেনে রাখুন:'])}</b> ${t(x.note)}</p>`:''}</div></section>
+ <section class="band"><h2>${t(['Did you get it?','বুঝেছেন তো?'])}</h2><div class="ask1"><p>${t(q)}</p><div class="moves">${all.map((a,i)=>`<button data-pick1="${i}" aria-pressed="false">${t(a)}</button>`).join('')}</div><div class="said" role="status"></div></div>
+ ${near(k)}<p class="from">${t(['Sources (in English):','তথ্যসূত্র (ইংরেজি):'])} ${x.src.map(([n,u])=>`<a href="${u}" rel="noopener">${n}</a>`).join(', ')}</p></section>`;
+ const b=$$('[data-pick1]');b.forEach((e,i)=>e.onclick=()=>{b.forEach(o=>o.setAttribute('aria-pressed',o===e));
+  $('.said').innerHTML=`<h3 class="${i===ok?'yes':'no'}">${t(i===ok?['Yes, that is right.','হ্যাঁ, ঠিক।']:['Not this one. Try again.','এটি নয়। আবার চেষ্টা করুন।'])}</h3>${i===ok?`<p>${t(why)}</p>`:''}`;$('.said').scrollIntoView({block:'nearest',behavior:Art.calm()?'auto':'smooth'})})}
 function topic(){
- const k=location.hash.slice(8),x=TACTICS[k],p=x.play;
+ const k=location.hash.slice(8),x=TACTICS[k],p=x.play;if(!p)return system(k,x);
  $('#app').innerHTML=`<section class="band rule tactic"><div class="head"><a href="#tactics">${t(['All tactics','সব কৌশল'])}</a><h1>${t(x.t)}</h1><p class="lead">${t(x.p)}</p></div>${film('tactic',x.film,t(x.t))}
  <div class="text"><h2>${t(['In short','সংক্ষেপে'])}</h2><ul class="facts">${x.f.map(f=>`<li>${t(f)}</li>`).join('')}</ul></div></section>
  <section class="band choose"><h2>${t(['Your move','এবার আপনার চাল'])}</h2><div class="turn">${film('turn',[step(p.ask,2.8)],t(p.q),'solo')}<div class="q"><p>${t(p.q)}</p><div class="moves">${p.go.map((g,i)=>`<button data-move="${i}" aria-pressed="false">${t(g.t)}</button>`).join('')}</div><div class="said" role="status"></div></div></div></section>
- <section class="band"><h2>${t(['Look for this in a real match','আসল ম্যাচে এগুলো খেয়াল করুন'])}</h2><div class="spot">${x.look.map(([h,b])=>`<div><h3>${t(h)}</h3><p>${t(b)}</p></div>`).join('')}</div></section>`;
+ <section class="band"><h2>${t(['Look for this in a real match','আসল ম্যাচে এগুলো খেয়াল করুন'])}</h2><div class="spot">${x.look.map(([h,b])=>`<div><h3>${t(h)}</h3><p>${t(b)}</p></div>`).join('')}</div>${near(k)}</section>`;
  const el=$('[data-reel=turn]'),said=$('.said'),all=$$('[data-move]');
  all.forEach((b,i)=>b.onclick=()=>{const g=p.go[i];all.forEach(o=>o.setAttribute('aria-pressed',o===b));el._film.set([step(g.s,i?3.6:5)]);
   said.innerHTML=`<h3 class="${g.good?'yes':'no'}">${t(g.h)}</h3><p>${t(g.p)}</p>${g.good?'':`<button class="btn" data-back>${t(['Try again','আবার চেষ্টা করুন'])}</button>`}`;
   said.scrollIntoView({block:'nearest',behavior:Art.calm()?'auto':'smooth'});
   const r=$('[data-back]');if(r)r.onclick=()=>{all.forEach(o=>o.setAttribute('aria-pressed',false));said.innerHTML='';el._film.set([step(p.ask,2.8)]);all[0].focus({preventScroll:true})}})}
-const card=()=>`<section class="band"><a class="tactlink" href="#tactics"><h2>${t(['Understand the tactics','খেলার কৌশল বুঝুন'])}</h2><p>${t(['Why did they all run forward? See the plan behind the play, then choose the next move.','সবাই হঠাৎ সামনে ছুটল কেন? খেলার পেছনের পরিকল্পনা দেখুন, তারপর নিজেই চাল দিন।'])}</p><span class="btn">${t(['Open tactics','কৌশল দেখুন'])}</span></a></section>`;
+const card=()=>`<section class="band"><a class="tactlink" href="#tactics"><h2>${t(['Understand the tactics','খেলার কৌশল বুঝুন'])}</h2><p>${t(['Tiki-taka, gegenpressing, catenaccio: see in 3D how the great teams played, and how others beat them.','টিকি-টাকা, গেগেনপ্রেসিং, কাতেনাচ্চো: বিখ্যাত দলগুলো কীভাবে খেলত আর কীভাবে হারত, ৩ডি-তে দেখুন।'])}</p><span class="btn">${t(['Open tactics','কৌশল দেখুন'])}</span></a></section>`;
 return{list,topic,card}}
-if(typeof module!=='undefined')module.exports={TACTICS,TACTIC_GROUPS};
+if(typeof module!=='undefined')module.exports={TACTICS,TACTIC_GROUPS,TACTIC_WORDS};

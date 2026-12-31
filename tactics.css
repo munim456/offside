@@ -1,8 +1,15 @@
 /* the list of tactics */
-.tacts{display:grid;gap:22px 28px;margin:18px 0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
-.tacts>div{display:grid;gap:7px;align-content:start}.tacts h2{font-size:18px}
-.tacts p{padding:9px 0;color:var(--soft);border-bottom:1px solid var(--rule);font-size:15.5px}
-.tacts a{display:grid;gap:3px;padding:14px 16px;border-radius:14px;background:var(--card);color:var(--on);text-decoration:none;line-height:1.35}.tacts a b{font-size:18px;font-weight:800}
+.words-key{margin:16px 0 4px;border-radius:14px;background:var(--raise)}.words-key summary h2{font-size:17px}.words-key dl{display:grid;gap:12px 28px;margin:0;padding:4px 16px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.words-key dt{font-weight:800}.words-key dd{margin:0;color:var(--soft)}
+.tact-h{margin:24px 0 9px;font-size:19px}
+.tacts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.tacts a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-content:start;padding:14px 16px;border-radius:14px;background:var(--raise);color:var(--ink);text-decoration:none;line-height:1.4;transition:background .15s}.tacts a:hover,.tacts a:active{background:var(--press)}
+.tacts b{font-size:18px;font-weight:800;line-height:1.25}.tacts i{font-style:normal;font-weight:800;color:var(--card);white-space:nowrap}.tacts span,.tacts small{grid-column:1/-1}.tacts small{font-size:13px;color:var(--soft)}
+/* one of the twelve systems */
+.shape-of{color:var(--soft)}.shape-of b{margin-inline-end:6px;font-size:21px;color:var(--card);white-space:nowrap}
+.system{display:grid;gap:24px 40px}.system h2{margin-bottom:8px}.system p{max-width:68ch;font-size:15.5px}.system .also{margin-top:10px;color:var(--soft)}.system .also b{color:var(--ink)}
+.ask1{display:grid;gap:12px;margin:10px 0 18px;max-width:760px}.ask1>p{font-size:17px;font-weight:600}.ask1 .moves{grid-template-columns:none!important}.ask1 .moves button{text-align:start!important;padding-inline:16px!important}.ask1 .said{min-height:64px}
+.from{margin-top:16px;font-size:13px;color:var(--soft)}
+@media(min-width:900px) and (min-height:501px){.system{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* one tactic */
 .tactic .text{display:grid;gap:10px;align-content:start}
 .turn{display:grid;gap:14px;margin-top:10px}.turn .q{display:grid;gap:12px;align-content:start}.turn .q>p{font-size:17px;font-weight:600;line-height:1.4}
