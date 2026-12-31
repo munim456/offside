@@ -1,6 +1,6 @@
 /* Keeps the app on the device so it opens fast and works without internet.
    Change VERSION every time any file below changes. Phones then offer the update. */
-const VERSION='2027-01-01.4';
+const VERSION='2027-01-01.5';
 const CACHE='offside-'+VERSION,FONTS='offside-fonts-1',AI='offside-ai-1',BANGLA='fonts/anek-bangla-bengali.woff2';
 const CORE=['./','app.css','rules.css','app.js','art.js','men.js','sim.js','explain.js','films.js','vendor/three-0.188.0.js','account.js','account.css','matches.js','matches.css','offside-ai.js','offside-watch.js','offside-angles.js','check.js','check.css','ask-brain.js','ask.js','ask.css','game.js','squads.json','privacy.html','delete-account.html','manifest.webmanifest','icon-192.png','fonts/anek-bangla-latin.woff2','vendor/supabase-2.120.0.js',
  ...'ballp balls big-chain big-kit corner field fouls freekick goalkick goalp inout keeper kickoff kit men officials offside penalty pitch-attack pitch-full pitch-scene pitch-wide players redcard referee shirtgk shirtus tackle throwin time trophy var waiting'.split(' ').map(n=>`art/${n}.webp`),

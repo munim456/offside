@@ -45,15 +45,13 @@ body{padding-bottom:var(--tabs)}
 #more svg,#menu svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#more svg{stroke-width:2.2}
 #menu{inset:0;margin:calc(var(--top) + 6px) max(10px,var(--pad)) auto auto;width:min(340px,100vw - 20px);max-height:calc(100svh - var(--top) - 16px);padding:0 10px 12px;border-radius:22px;box-shadow:0 18px 50px #1c0208cc;translate:0 -10px;opacity:0;transition:translate .2s,opacity .2s,overlay .2s allow-discrete,display .2s allow-discrete}
 #menu[open]{translate:0 0;opacity:1}@starting-style{#menu[open]{translate:0 -10px;opacity:0}}
-#menu .bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 0 2px 10px;background:#5f1027}#menu h2{font-size:19px}
+#menu .lang{margin-inline:auto 6px}#menu .bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:8px 0 2px 10px;background:#5f1027}#menu h2{font-size:19px}
 #menu-x{display:grid;place-items:center;width:44px;height:44px;border-radius:22px}#menu-x:active{background:var(--press)}
 #menu h3{margin:8px 10px 2px;font-size:13px;font-weight:600;color:var(--soft)}#menu ul{list-style:none;margin:0;padding:0}
 #menu a{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 10px;border-radius:14px;color:var(--ink);font-weight:600;line-height:1.3;text-decoration:none}#menu a svg{color:var(--card)}
 #menu a:active{background:var(--press)}@media(hover:hover){#menu a:hover,#more:hover,#menu-x:hover{background:var(--press)}}
 #menu [aria-current],#menu [aria-current]:hover{background:var(--card);color:var(--on)}#menu [aria-current] svg{color:inherit}#menu a:focus-visible{outline-offset:-3px}
-#menu-l{display:none;width:100%;min-height:44px;margin-top:8px;border-radius:14px;background:var(--raise);font-weight:600;text-align:center}#menu-l:active{background:var(--press)}
-/* on a narrow phone the page title needs the room of the language buttons, so the menu has them too */
-@media(max-width:480px){.top{gap:8px}.past .lang{display:none}#menu-l{display:block}}
+@media(max-width:480px){.top{gap:8px}}
 @media(max-width:350px){.brand{font-size:0;gap:0}}
 @media(min-width:900px) and (min-height:501px){#nav{margin-inline:auto}}
 /* home */
