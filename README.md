@@ -16,7 +16,7 @@ Watch every rule happen in a 3D stadium, make the referee's call, and build a Wo
 
 </div>
 
-Offside is for new fans and players who want to understand the game without reading the full rule book. It follows the Laws of the Game 2026/27 and is free to use. You need a free account to play the quiz and the team game. Everything else works without one.
+Offside is for new fans and players who want to understand the game without reading the full rule book. It follows the Laws of the Game 2026/27 and is free to use. You need a free account to play the quiz and to join the team game's leaderboard. Everything else works without one.
 
 ## What's inside
 
@@ -47,11 +47,11 @@ Offside is for new fans and players who want to understand the game without read
 - **Android:** open [the app](https://munim456.github.io/offside/) in Chrome, then choose **Install app** or **Add to Home screen** in the menu. There is also an [APK to download](https://github.com/munim456/offside/releases/latest) for Android 7.0 or later.
 - **Computer:** just open the link in your browser.
 
-After the first visit, the rules work without internet. So do the quiz and the solo game once you are logged in. Logging in and playing a friend need a connection.
+After the first visit, the rules and the solo game work without internet. So does the quiz once you are logged in. Logging in and playing a friend need a connection.
 
 ## বাংলা
 
-অফসাইড ফুটবলের নিয়ম সহজ ভাষায় বোঝায়, বাংলা ও ইংরেজিতে। ৩ডি স্টেডিয়ামে প্রতিটি নিয়ম দেখুন, রেফারি হয়ে সিদ্ধান্ত দিন, আর পুরোনো বিশ্বকাপের খেলোয়াড় নিয়ে নিজের দল গড়ুন। কুইজ ও দল গড়ার খেলায় ফ্রি অ্যাকাউন্ট লাগে, বাকি সব অ্যাকাউন্ট ছাড়াই চলে।
+অফসাইড ফুটবলের নিয়ম সহজ ভাষায় বোঝায়, বাংলা ও ইংরেজিতে। ৩ডি স্টেডিয়ামে প্রতিটি নিয়ম দেখুন, রেফারি হয়ে সিদ্ধান্ত দিন, আর পুরোনো বিশ্বকাপের খেলোয়াড় নিয়ে নিজের দল গড়ুন। কুইজ খেলতে আর দল গড়ার খেলার লিডারবোর্ডে নাম তুলতে ফ্রি অ্যাকাউন্ট লাগে, বাকি সব অ্যাকাউন্ট ছাড়াই চলে।
 
 **[অ্যাপটি খুলুন](https://munim456.github.io/offside/)** ওপরে ডানদিকের **☰** মেনু খুলে **বাংলা** বোতামে চাপুন।
 
@@ -102,7 +102,7 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing. E
 - `tools/art/`: the Blender (bpy) scripts that made the pictures.
 - `tools/art/night/`: makes the Home film (`art/hero-*`) with Blender 5.3 on a graphics card: `act.mjs` moves the players, `film.py` draws the four shots, `encode.py` joins them, `fast.py` prepares the file for the web and `poster.py` makes the still pictures. They expect Blender and the MakeHuman assets in `local/3d/`, which is not in git.
 - `men.js`, `art/men-data.js`, `art/man-*.webp`, `art/cloth.webp`, `art/crowd.webp`: the footballers in the 3D rules: three bodies with bones, and short recorded movements. `tools/art/men/` makes them.
-- `account.js`, `account.css`: accounts (log in, sign up, password, account page), and the page that asks people to log in before the quiz and the game. Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
+- `account.js`, `account.css`: accounts (log in, sign up, password, account page), and the page that asks people to log in before the quiz. Password reset by email is hidden until Supabase has its own email sender; then set `EMAILS` to `true` in `account.js`.
 - `matches.js`, `matches.css`: match scores and league tables for the top five European leagues and the Champions League. `supabase/08_scores.sql` collects them from [football-data.org](https://www.football-data.org) once a minute; the app only reads that copy. The steps to switch it on are at the top of that file. Every match has its own page with the referee, recent form, league position, top scorers and past meetings, collected by `supabase/09_match_details.sql`. Lineups, goals, cards, substitutions and match statistics come from Highlightly's free plan, collected by `supabase/10_lineups.sql`; its key is saved in the Vault as `highlightly_key`. The page must keep the line "Football data provided by the Football-Data.org API", and must not show club badges, which need each club's consent.
 - `check.js`, `check.css`, `offside-ai.js`, `offside-watch.js`: the offside video check. `offside-watch.js` watches the clip: it follows the players, the ball and the camera with our own small finder (`vendor/ai/pitch.onnx`), and picks the pass, the player who gets it and the direction of attack. `offside-ai.js` finds people in that one picture with YOLOX-Nano, sorts them by shirt colour, finds the pitch lines and does the sums. `offside-angles.js` works out where everyone stood and shows the moment from three more angles with `sim.js`; it is a drawing and says so. `check.js` is the page. When the clip does not show enough, it says so and does not guess. Nothing is uploaded. `vendor/ai/` holds the model and its engine, downloaded the first time somebody uses the check. `art/check-demo.mp4` is our own 3D example.
 - `ask.js`, `ask.css`, `ask-brain.js`: Ask the referee. `ask-brain.js` turns the words of a question into ideas and compares them with example questions for every part of the rules. It is not a language model: it runs on the device, sends nothing, and only shows text that is already in the app. When you add or reorder explanations in `explain.js`, update `PLACES` there too.
@@ -116,9 +116,13 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing. E
 
 </details>
 
+## Leaderboard
+
+`supabase/12_leaderboard.sql` keeps each registered player's strongest eleven, ranked by total team strength (the 11 ratings added together). The app sends the picked players and the database adds up their ratings from its own copy of the live `squads.json`, which it reads again every night. After publishing new ratings, run `select game.fetch_squads();` and ten seconds later `select game.store_squads();` in the SQL editor. Other players see only the shirt name, shirt number and strength. To take someone off the list, delete their row in `game_best`.
+
 ## Privacy and data
 
-The app reads its content from Supabase, and saves each visitor's quiz answers, language and game rooms there. Only the quiz and the game need an account, and people can only see their own data. The app checks the login on the device; the database rules do not require it. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later. The `login_history` table notes each sign up and login. Only the project owner can read it, in the Supabase dashboard.
+The app reads its content from Supabase, and saves each visitor's quiz answers, language and game rooms there. Only the quiz and the game's leaderboard need an account, and people can only see their own data, except the shirt names, numbers and strengths on the leaderboard and the teams in a shared room. The app checks the login on the device; the database rules do not require it, except for the leaderboard. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later. The `login_history` table notes each sign up and login. Only the project owner can read it, in the Supabase dashboard.
 
 The key in `app.js` is Supabase's publishable key, which is meant to be public. Never add a secret or `service_role` key to this repository.
 

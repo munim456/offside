@@ -331,3 +331,11 @@ h1:focus{outline:none}
 .btn{min-height:40px}.seg button{min-height:34px;padding:4px 13px}.angles button{min-height:36px}.pick .btn{min-height:44px}summary{min-height:42px;padding-block:8px}.sim{gap:32px}.field{max-width:430px}.steps b{font-size:30px}
 .film.shorts{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.mine{max-width:860px}.mine .screen{aspect-ratio:2.6}
 .level{min-height:min(400px,calc(100svh - 280px))}.level img{width:min(100%,200px)}.search input{height:42px}.search>svg{top:11px}}
+/* ---------- leaderboard ---------- */
+.total{display:flex;align-items:center;gap:14px;font-weight:700;font-size:17px}.total b{font-size:46px;font-weight:800;font-stretch:80%;line-height:1;color:var(--card)}
+.join7{display:flex;flex-wrap:wrap;gap:10px}.join7 .btn{flex:1 1 130px}
+.board7{display:grid;gap:12px;margin-top:10px}.board7 ol{list-style:none;margin:0;padding:0}
+.board7 li,.heads{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:0 12px}
+.heads{font-size:13px;color:var(--soft)}.board7 li{min-height:46px;border-bottom:1px solid var(--rule)}
+.board7 li b{font-size:20px;font-weight:800}.board7 li i{font-style:normal;color:var(--soft)}.board7 li span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board7 li small{margin-inline-start:8px;font-weight:600}
+.board7 li strong{font-size:22px;font-weight:800;font-stretch:80%;color:var(--card)}.board7 .own{border-radius:12px;background:var(--ink);color:var(--on);border:0}.board7 .own :is(i,strong,small){color:inherit}.board7 .fine{margin:0}

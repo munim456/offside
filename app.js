@@ -129,11 +129,12 @@ const WIDE=matchMedia('(min-width:900px) and (min-height:501px)');
 /* the Android file on GitHub. Leave it empty to hide the download button. */
 const APK='https://github.com/munim456/offside/releases/latest/download/Offside.apk';
 const finder=()=>`<div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><label for="find">${t(['Search the rules','নিয়ম খুঁজুন'])}</label><input id="find" type="search" autocomplete="off" placeholder="${t(['Handball, red card, throw-in','হ্যান্ডবল, লাল কার্ড, থ্রো-ইন'])}"><div class="hits" id="hits" aria-live="polite" hidden></div></div>`;
+const FILMS={};
 const checkCard=()=>`<section class="band ai"><div><h2>${t(['Was it offside? Ask the AI','অফসাইড ছিল কি? এআইকে জিজ্ঞাসা করুন'])}</h2><p class="lead">${t(['Give a clip from a match. The AI finds the players, draws the offside line and writes a report. The clip stays on your phone.','ম্যাচের একটি ভিডিও দিন। এআই খেলোয়াড় খুঁজে অফসাইড লাইন আঁকবে ও রিপোর্ট দেবে। ভিডিও আপনার ফোনেই থাকে।'])}</p><a class="btn go" href="#check">${t(['Check a video','ভিডিও যাচাই করুন'])}</a></div><a class="clip" href="#check" tabindex="-1" aria-hidden="true">${img('offside')}<i></i></a></section>`;
 function home(){
  const FAR={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&FAR[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
  const wide=matchMedia('(min-width:900px),(min-width:560px) and (max-height:500px)').matches,film='art/hero-'+(wide?'wide':'tall');
- $('#app').innerHTML=`<section class="open"><div class="melt"><video muted playsinline loop${Art.calm()?'':' autoplay'} preload="auto" poster="${film}.webp" src="${film}.mp4" aria-hidden="true" tabindex="-1"></video></div><button class="again hold" aria-label="${t(['Pause the film','ভিডিও থামান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.5v13l11-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button><button class="again redo" aria-label="${t(['Play the film from the start','ভিডিও শুরু থেকে চালান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg></button>
+ $('#app').innerHTML=`<section class="open"><div class="melt"><video muted playsinline loop preload="auto" poster="${film}.webp" aria-hidden="true" tabindex="-1"></video></div><button class="again hold" aria-label="${t(['Pause the film','ভিডিও থামান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.5v13l11-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button><button class="again redo" aria-label="${t(['Play the film from the start','ভিডিও শুরু থেকে চালান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg></button>
  <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
  <div class="do"><a class="btn" href="#offside">${t(['Watch offside in 3D','৩ডি-তে অফসাইড দেখুন'])}</a><a class="btn line" href="#referee">${t(['Test yourself','নিজেকে যাচাই করুন'])}</a></div></section>
  <section class="band ask">${finder()}<a class="btn line home-ask" href="#ask">${BUBBLE}<span>${t(['Ask the referee in your own words','নিজের ভাষায় রেফারিকে জিজ্ঞাসা করুন'])}</span></a></section>
@@ -151,9 +152,20 @@ function home(){
  <section class="band" id="install" hidden></section>`;
  $('#find').addEventListener('input',search);installCard();passing();Scores.start();
  const v=$('.open video'),b=$('.open .hold'),show=()=>{b.dataset.on=v.paused?'':'1';b.setAttribute('aria-label',v.paused?t(['Play the film','ভিডিও চালান']):t(['Pause the film','ভিডিও থামান']))};
- v.muted=true;v.onplay=v.onpause=show;b.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();$('.open .redo').onclick=()=>{v.currentTime=0;v.play().catch(()=>{})};show();
- /* the film rests while it is off the screen */
- let own=false;new IntersectionObserver(([e],io)=>{if(!v.isConnected)return io.disconnect();if(!e.isIntersecting&&!v.paused){own=true;v.pause()}else if(e.isIntersecting&&own){own=false;v.play().catch(()=>{})}},{threshold:.1}).observe(v)}
+ /* the film never stops by itself: only its own button pauses it. When the phone pauses it (another app, a call, battery saver), it starts again by itself or at the next tap.
+    It rests while it is far off the screen and is moving again before it comes back */
+ let held=Art.calm(),near=true;const off=new AbortController(),on={signal:off.signal,passive:true};
+ const go=()=>{if(!v.isConnected)return off.abort();if(v.src&&!held&&near&&!document.hidden&&v.paused)v.play().catch(()=>{})};
+ /* the whole film is loaded before it moves, so a slow connection can never make it stop in the middle */
+ (FILMS[film]??=fetch(film+'.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b))).catch(()=>{delete FILMS[film];return film+'.mp4'}).then(u=>{if(v.isConnected){v.src=u;go()}});
+ /* the still picture drifts slowly closer until the film is ready, then settles back into place */
+ const drift=held?null:v.animate({scale:[1,1.08]},{duration:7000,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});
+ v.addEventListener('playing',()=>{if(!drift)return;const at=getComputedStyle(v).scale;drift.cancel();v.animate({scale:[at,1]},{duration:900,easing:'ease-out'})},{once:true});
+ v.muted=true;v.onplay=show;v.onpause=()=>{show();setTimeout(go,300)};v.oncanplay=v.onended=go;
+ b.onclick=()=>{held=!v.paused;held?v.pause():go()};$('.open .redo').onclick=()=>{held=false;v.currentTime=0;go()};show();
+ document.addEventListener('visibilitychange',go,on);for(const k of['pageshow','focus'])addEventListener(k,go,on);
+ for(const k of['touchend','click'])document.addEventListener(k,e=>{if(!e.target.closest?.('.open .again'))go()},on);
+ new IntersectionObserver(([e],io)=>{if(!v.isConnected)return io.disconnect();near=e.isIntersecting;near?go():v.pause()},{rootMargin:'300px 0px'}).observe(v)}
 /* the ball is passed around the home pitch from one rule to the next */
 function passing(){
  const cv=$('.map canvas'),pins=$$('.map button'),wide=WIDE.matches,to=[7,4,3,5,2,6,8,10,11,9];let hit=-1;
@@ -472,6 +484,8 @@ const DB=(()=>{
   async score(){
    flush();await idle();const r=must(await(await ready).from('quiz_scores').select('answered,correct'));
    return{answered:r.reduce((n,x)=>n+x.answered,0),correct:r.reduce((n,x)=>n+x.correct,0)}},
+  /* The game's leaderboard, for people with an account. See supabase/12_leaderboard.sql. */
+  board:async(fn,args)=>must(await(await ready).rpc('board_'+fn,args)),
   /* Two-player game rooms. See supabase/05_rooms.sql. */
   async room(fn,args){
    for(let again=0;;again++){
@@ -488,7 +502,7 @@ const DB=(()=>{
 let fresh=null;
 function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=fresh);fresh=null;IDX=buildIndex()}
 /* ---------- shell ---------- */
-const Seven=SevenWins({$,t,num,panel,toast,img,DB,ok:()=>Account.in()});
+const Seven=SevenWins({$,t,num,panel,toast,img,DB,me:()=>Account.id(),join:to=>Account.visit(to)});
 const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),forget:()=>DO.forget()});
 const Scores=OffsideMatches({$,t,num,DB,toast,bn:()=>L});
 const Check=OffsideCheck({$,$$,t,num,toast,bn:()=>L});
@@ -497,9 +511,9 @@ const Tactics=OffsideTactics({$,$$,t,reel,REELS});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
-/* the quiz and the game are for people who are logged in */
+/* the quiz is for people who are logged in */
 referee:[()=>Account.in()?referee():Account.gate(),['Quiz','কুইজ'],'<circle cx="9" cy="14" r="5.5"/><circle cx="9" cy="14" r="1.5"/><path d="M9 8.5h12v4h-6.7M12 5.5V3M8 5.5L7 3.5"/>'],
-game:[()=>Account.in()?Seven.page():Account.gate(),['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
+game:[()=>Seven.page(),['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
 news:[news,['New','নতুন']],
 /* opens from the Match scores card on Home */
 matches:[Scores.page],
@@ -624,7 +638,7 @@ const DO={
   catch(e){console.warn(e.message);$('#dlg').close();toast(['Could not delete it. Check your internet and try again.','মোছা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'])}}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;installCard()});
 addEventListener('appinstalled',()=>{ask=null;installCard()});
-addEventListener('offline',()=>toast(Account.in()?['You are offline. The rules, quiz and game still work.','আপনি অফলাইনে আছেন। নিয়ম, কুইজ ও খেলা চলবে।']:['You are offline. The rules still work.','আপনি অফলাইনে আছেন। নিয়মগুলো পড়া যাবে।']));
+addEventListener('offline',()=>toast(Account.in()?['You are offline. The rules, quiz and game still work.','আপনি অফলাইনে আছেন। নিয়ম, কুইজ ও খেলা চলবে।']:['You are offline. The rules and the game still work.','আপনি অফলাইনে আছেন। নিয়ম ও খেলা চলবে।']));
 if('serviceWorker'in navigator){
  const sw=navigator.serviceWorker;let had=!!sw.controller,used=false;
  for(const n of['pointerdown','keydown'])addEventListener(n,()=>used=true,{once:true,capture:true});
