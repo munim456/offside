@@ -4,6 +4,8 @@
 :root{color-scheme:dark;--bg:#4a0819;--bar:#360410;--ink:#fff5ef;--soft:#ecc6cb;--raise:#ffffff14;--press:#ffffff24;--rule:#ffffff26;--grass:#17743f;--grass2:#1d834a;--card:#f9c83a;--on:#2b0811;--red:#d42a20;--link:#f9c83a;--spring:cubic-bezier(.3,1.45,.5,1);--glide:cubic-bezier(.2,.9,.25,1);--pad:max(16px,calc((100vw - 1200px)/2),4vw,env(safe-area-inset-left),env(safe-area-inset-right));--tabs:calc(62px + env(safe-area-inset-bottom))}
 @supports(transition-timing-function:linear(0,1)){:root{--spring:linear(0,.36 9%,.75 18%,1.02 29%,1.085 38%,1.05 50%,.995 65%,.993 78%,1)}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+/* an app does not zoom as a whole: pinching and double tapping only work on pictures that have their own zoom. app.js does the same for older iPhones */
+html,body{touch-action:pan-x pan-y}
 html{background:var(--bg);scroll-padding:80px 0 calc(var(--tabs) + 14px);-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:400 15px/1.5 "Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 50% 0,#8a1b3c,#0000 70%),linear-gradient(#64102a,#4a0819 55%,#3a0512)}

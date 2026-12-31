@@ -538,6 +538,8 @@ addEventListener('resize',()=>tabs());document.fonts?.ready.then(()=>tabs());
 /* once the page title scrolls away, the app bar shows it */
 function past(){$('.top').classList.toggle('past',page()!=='home'&&$('#app h1').getBoundingClientRect().bottom<$('.top').offsetHeight)}
 addEventListener('scroll',past,{passive:true});
+/* iPhones ignore the no-zoom setting of the page, so the pinch is stopped here. The pictures that zoom listen to the fingers themselves */
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 addEventListener('hashchange',()=>{$('#dlg').open&&$('#dlg').close();render(1)});
 for(const [i,k] of['en','bn'].entries())$('#lang-'+k).onclick=()=>{const s=$('#find')?.value,y=scrollY;L=i;try{localStorage.setItem('rules-lang',k)}catch{}DB?.language(k);render();if(s&&$('#find')){$('#find').value=s;search()}scrollTo(0,y)};
 $('#brand').onclick=()=>{location.hash='';scrollTo(0,0)};
