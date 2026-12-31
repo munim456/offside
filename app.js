@@ -129,11 +129,12 @@ const WIDE=matchMedia('(min-width:900px) and (min-height:501px)');
 /* the Android file on GitHub. Leave it empty to hide the download button. */
 const APK='https://github.com/munim456/offside/releases/latest/download/Offside.apk';
 const finder=()=>`<div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><label for="find">${t(['Search the rules','নিয়ম খুঁজুন'])}</label><input id="find" type="search" autocomplete="off" placeholder="${t(['Handball, red card, throw-in','হ্যান্ডবল, লাল কার্ড, থ্রো-ইন'])}"><div class="hits" id="hits" aria-live="polite" hidden></div></div>`;
+const FILMS={};
 const checkCard=()=>`<section class="band ai"><div><h2>${t(['Was it offside? Ask the AI','অফসাইড ছিল কি? এআইকে জিজ্ঞাসা করুন'])}</h2><p class="lead">${t(['Give a clip from a match. The AI finds the players, draws the offside line and writes a report. The clip stays on your phone.','ম্যাচের একটি ভিডিও দিন। এআই খেলোয়াড় খুঁজে অফসাইড লাইন আঁকবে ও রিপোর্ট দেবে। ভিডিও আপনার ফোনেই থাকে।'])}</p><a class="btn go" href="#check">${t(['Check a video','ভিডিও যাচাই করুন'])}</a></div><a class="clip" href="#check" tabindex="-1" aria-hidden="true">${img('offside')}<i></i></a></section>`;
 function home(){
  const FAR={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&FAR[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
  const wide=matchMedia('(min-width:900px),(min-width:560px) and (max-height:500px)').matches,film='art/hero-'+(wide?'wide':'tall');
- $('#app').innerHTML=`<section class="open"><div class="melt"><video muted playsinline loop${Art.calm()?'':' autoplay'} preload="auto" poster="${film}.webp" src="${film}.mp4" aria-hidden="true" tabindex="-1"></video></div><button class="again hold" aria-label="${t(['Pause the film','ভিডিও থামান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.5v13l11-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button><button class="again redo" aria-label="${t(['Play the film from the start','ভিডিও শুরু থেকে চালান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg></button>
+ $('#app').innerHTML=`<section class="open"><div class="melt"><video muted playsinline loop preload="auto" poster="${film}.webp" aria-hidden="true" tabindex="-1"></video></div><button class="again hold" aria-label="${t(['Pause the film','ভিডিও থামান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5.5v13l11-6.5z"/><path class="stop" d="M8.5 6v12M15.5 6v12"/></svg></button><button class="again redo" aria-label="${t(['Play the film from the start','ভিডিও শুরু থেকে চালান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg></button>
  <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
  <div class="do"><a class="btn" href="#offside">${t(['Watch offside in 3D','৩ডি-তে অফসাইড দেখুন'])}</a><a class="btn line" href="#referee">${t(['Test yourself','নিজেকে যাচাই করুন'])}</a></div></section>
  <section class="band ask">${finder()}<a class="btn line home-ask" href="#ask">${BUBBLE}<span>${t(['Ask the referee in your own words','নিজের ভাষায় রেফারিকে জিজ্ঞাসা করুন'])}</span></a></section>
@@ -153,7 +154,12 @@ function home(){
  /* the film never stops by itself: only its own button pauses it. When the phone pauses it (another app, a call, battery saver), it starts again by itself or at the next tap.
     It rests while it is far off the screen and is moving again before it comes back */
  let held=Art.calm(),near=true;const off=new AbortController(),on={signal:off.signal,passive:true};
- const go=()=>{if(!v.isConnected)return off.abort();if(!held&&near&&!document.hidden&&v.paused)v.play().catch(()=>{})};
+ const go=()=>{if(!v.isConnected)return off.abort();if(v.src&&!held&&near&&!document.hidden&&v.paused)v.play().catch(()=>{})};
+ /* the whole film is loaded before it moves, so a slow connection can never make it stop in the middle */
+ (FILMS[film]??=fetch(film+'.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b))).catch(()=>{delete FILMS[film];return film+'.mp4'}).then(u=>{if(v.isConnected){v.src=u;go()}});
+ /* the still picture drifts slowly closer until the film is ready, then settles back into place */
+ const drift=held?null:v.animate({scale:[1,1.08]},{duration:7000,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});
+ v.addEventListener('playing',()=>{if(!drift)return;const at=getComputedStyle(v).scale;drift.cancel();v.animate({scale:[at,1]},{duration:900,easing:'ease-out'})},{once:true});
  v.muted=true;v.onplay=show;v.onpause=()=>{show();setTimeout(go,300)};v.oncanplay=v.onended=go;
  b.onclick=()=>{held=!v.paused;held?v.pause():go()};$('.open .redo').onclick=()=>{held=false;v.currentTime=0;go()};show();
  document.addEventListener('visibilitychange',go,on);for(const k of['pageshow','focus'])addEventListener(k,go,on);
