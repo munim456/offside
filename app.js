@@ -525,7 +525,7 @@ function render(top){
  $('#nav').setAttribute('aria-label',t(['Main menu','মূল মেনু']));
  if($('#nav').dataset.lang!==String(L)){$('#nav').dataset.lang=L;$('#nav').innerHTML='<b aria-hidden="true"></b>'+Object.entries(PAGES).filter(([,p])=>p[2]).map(([k,p])=>`<a href="#${k}" data-tab="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></i><span>${t(p[1])}</span></a>`).join('')}
  tabs();
- Account.button();$('#more').setAttribute('aria-label',t(['All features','সব ফিচার']));$('#foot').hidden=page()!=='home';
+ Account.button();$('#more').setAttribute('aria-label',t(['All features and language','সব ফিচার ও ভাষা']));$('#foot').hidden=page()!=='home';
  {const a=$('#askref');a.hidden=!['rules','offside','law','news'].includes(page());a.innerHTML=BUBBLE+`<span>${t(['Ask the referee','রেফারিকে জিজ্ঞাসা'])}</span>`}
  PAGES[page()][0]();{const h=$('#app h1');h.tabIndex=-1;$('#where').textContent=h.textContent;document.title=page()==='home'?t(['Offside: football rules made simple','অফসাইড: সহজ ভাষায় ফুটবলের নিয়ম']):h.textContent+' | '+t(['Offside','অফসাইড']);if(top)h.focus({preventScroll:true})}past();
  if(top){scrollTo(0,0);if(!Art.calm()){const o=Object.keys(PAGES),d=Math.sign(o.indexOf(page())-o.indexOf(was));$('#app').animate({opacity:[0,1],translate:[`${d*26}px 0`,'0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}}
@@ -564,19 +564,22 @@ const MENU=[
 /* a part of Home to go to once Home is open */
 let spot='';
 function toSpot(){const e=$('#'+spot);spot='';if(!e)return;const h=e.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});scrollTo({top:e.getBoundingClientRect().top+scrollY-$('.top').offsetHeight,behavior:'instant'})}
-function menu(){
- const d=$('#menu'),top=$('.top').getBoundingClientRect().bottom,now=location.hash.slice(1)||'home',my=Account.in();
+function fill(){
+ const now=location.hash.slice(1)||'home',my=Account.in();
  const row=([k,n,i,s])=>`<li><a href="#${k}"${s?` data-spot="${s}"`:k===now?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${t(n)}</span></a></li>`;
- d.innerHTML=`<div class="bar"><h2 id="menu-t">${t(['All features','সব ফিচার'])}</h2><button id="menu-x" aria-label="${t(['Close','বন্ধ করুন'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><nav aria-label="${t(['All features','সব ফিচার'])}">${[...MENU,[['You','আপনি'],[[my?'account':'login',my?['Your account','আপনার অ্যাকাউন্ট']:['Log in','লগ ইন'],'<circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>']]]].map(([h,l])=>`<h3>${t(h)}</h3><ul>${l.map(row).join('')}</ul>`).join('')}</nav><button id="menu-l" lang="${L?'en':'bn'}">${L?'Read in English':'বাংলায় পড়ুন'}</button>`;
+ $('#menu-t').textContent=t(['All features','সব ফিচার']);$('#menu-n').setAttribute('aria-label',t(['All features','সব ফিচার']));$('#menu-x').setAttribute('aria-label',t(['Close','বন্ধ করুন']));
+ $('#menu-n').innerHTML=`${[...MENU,[['You','আপনি'],[[my?'account':'login',my?['Your account','আপনার অ্যাকাউন্ট']:['Log in','লগ ইন'],'<circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>']]]].map(([h,l])=>`<h3>${t(h)}</h3><ul>${l.map(row).join('')}</ul>`).join('')}`;
+}
+function menu(){
+ const d=$('#menu'),top=$('.top').getBoundingClientRect().bottom;fill();
  d.style.setProperty('--top',Math.max(0,top)+'px');d.showModal();d.scrollTop=0}
 $('#more').onclick=menu;
 $('#menu').addEventListener('click',e=>{
  const a=e.target.closest('a');if(a){
   $('#menu').close();spot=a.dataset.spot||'';
   if(a.hash.slice(1)===(location.hash.slice(1)||'home')){e.preventDefault();if(spot)toSpot();else scrollTo(0,0)}}
- else if(e.target.closest('#menu-l')){$('#menu').close();$(L?'#lang-en':'#lang-bn').click()}
  else if(e.target===$('#menu')||e.target.closest('#menu-x'))$('#menu').close()});
-for(const [i,k] of['en','bn'].entries())$('#lang-'+k).onclick=()=>{const s=$('#find')?.value,y=scrollY;L=i;try{localStorage.setItem('rules-lang',k)}catch{}DB?.language(k);render();if(s&&$('#find')){$('#find').value=s;search()}scrollTo(0,y)};
+for(const [i,k] of['en','bn'].entries())$('#lang-'+k).onclick=()=>{const s=$('#find')?.value,y=scrollY;L=i;try{localStorage.setItem('rules-lang',k)}catch{}DB?.language(k);$('#toast').querySelector('[lang=bn]')&&($('#toast').hidden=true);render();fill();if(s&&$('#find')){$('#find').value=s;search()}scrollTo(0,y)};
 $('#brand').onclick=()=>{location.hash='';scrollTo(0,0)};
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
 /* pull the sheet down by its top edge to close it */
@@ -634,6 +637,9 @@ if('serviceWorker'in navigator){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{});else if(safe()&&sw.controller)update()})
  }).catch(e=>console.warn('Offline mode is not available:',e.message))}
 render();
+/* the language buttons are in the menu, so a first visit in English is offered Bangla once */
+if(!L)try{if(!localStorage.getItem('rules-lang')&&!localStorage.getItem('rules-bn-offer')){localStorage.setItem('rules-bn-offer',1);
+ const s='<span lang="bn">বাংলায় পড়তে চান?</span>',b='<span lang="bn">বাংলা</span>';toast([s,s],[b,b],()=>$('#lang-bn').click());bye=setTimeout(()=>$('#toast').hidden=true,15000)}}catch{}
 /* New content shows at once on an untouched list page, otherwise at the next page change. */
 DB?.content().then(d=>{try{localStorage.setItem('rules-content',JSON.stringify({v:1,...d}))}catch{}fresh=d;if(['home','rules','news'].includes(page())&&!$('#find')?.value&&!$('#dlg').open&&!$('#app').contains(document.activeElement)){const y=scrollY;render();scrollTo(0,y)}}).catch(e=>console.warn('Using the built-in rules:',e.message));
 }
