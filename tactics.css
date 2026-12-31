@@ -1,0 +1,17 @@
+/* the list of tactics */
+.tacts{display:grid;gap:22px 28px;margin:18px 0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.tacts>div{display:grid;gap:7px;align-content:start}.tacts h2{font-size:18px}
+.tacts p{padding:9px 0;color:var(--soft);border-bottom:1px solid var(--rule);font-size:15.5px}
+.tacts a{display:grid;gap:3px;padding:14px 16px;border-radius:14px;background:var(--card);color:var(--on);text-decoration:none;line-height:1.35}.tacts a b{font-size:18px;font-weight:800}
+/* one tactic */
+.tactic .text{display:grid;gap:10px;align-content:start}
+.turn{display:grid;gap:14px;margin-top:10px}.turn .q{display:grid;gap:12px;align-content:start}.turn .q>p{font-size:17px;font-weight:600;line-height:1.4}
+.moves{display:grid;gap:8px}.moves button{min-height:50px;padding:8px 16px;border-radius:13px;background:var(--ink);color:var(--on);font-weight:700;font-size:16px}
+.moves [aria-pressed=true]{background:var(--card)}
+.said{display:grid;gap:6px;min-height:150px;align-content:start}.said h3{font-size:19px}.said .yes{color:#8fe3a9}.said .no{color:#ffb3a8}.said .btn{justify-self:start;margin-top:4px}
+.spot{display:grid;gap:18px 30px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.spot h3{font-size:17px;margin-bottom:4px}.spot p{color:var(--soft)}
+@media(min-width:900px) and (min-height:501px){.tactic .text{grid-column:1/-1}.tactic>.film{position:static;grid-column:1/-1;grid-template-columns:minmax(0,7fr) minmax(0,4fr);column-gap:23px}.tactic .film :is(.screen,.angles){grid-column:1}.tactic .told{grid-column:2;grid-row:1/3;align-content:center}
+.turn{grid-template-columns:minmax(0,7fr) minmax(0,4fr);column-gap:23px}}
+/* the way in from Home */
+.tactlink{display:grid;gap:6px;justify-items:start;padding:20px;border-radius:18px;background:linear-gradient(90deg,var(--grass),var(--grass2));color:var(--ink);text-decoration:none}.tactlink .btn{margin-top:8px}
+@media(max-width:899px) and (min-width:360px) and (orientation:portrait){.moves{grid-template-columns:repeat(3,minmax(0,1fr))}.moves button{padding:6px 8px;font-size:15px;line-height:1.25;text-align:center}.said{min-height:120px}}

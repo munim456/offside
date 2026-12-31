@@ -142,6 +142,7 @@ function home(){
  <section class="band"><h2>${t(['See every rule happen','প্রতিটি নিয়ম চোখে দেখুন'])}</h2><div class="swipe shots">${[...new Set(['offside','penalty','fouls','freekick','goal','var',...ORDER()])].map(k=>`<a href="${to(k)}"><img src="art/see-${k}.webp" width="520" height="400" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>${t(LAW[k].t)}</span></a>`).join('')}</div></section>
  <section class="band pitchy"><div><h2>${t(['Tap the pitch to find a rule','মাঠে ট্যাপ করে নিয়ম খুঁজুন'])}</h2><p class="lead">${t(['Each name sits where that rule usually matters.','যে নিয়ম যেখানে বেশি লাগে, নামটি সেখানেই আছে।'])}</p></div>
  <div class="map"><canvas aria-hidden="true"></canvas>${SPOTS.map((s,i)=>{const a=pin(s,'full'),b=pin(s,'wide');return`<button style="--x:${a[0]};--y:${a[1]};--u:${b[0]};--v:${b[1]};--i:${i}" data-law="${s[0]}"${s[4]?' class="hot"':''}><span>${t(s[3])}</span></button>`}).join('')}</div></section>
+ ${Tactics.card()}
  <section class="band"><h2>${t(['What just happened?','এইমাত্র কী হলো?'])}</h2><p class="lead">${t(['Watching a match? Pick what you saw.','ম্যাচ দেখছেন? যা দেখলেন তা বেছে নিন।'])}</p><div class="swipe qs">${Q.map((q,i)=>`<button data-q="${i}">${img(moment(q))}<span>${t(q.t)}</span></button>`).join('')}</div></section>
  <section class="band"><a class="sevenlink" href="#game"><div><h2>${t(['Win all seven','সাতে সাত'])}</h2><p>${t(['Build a team from past World Cup squads and try to win every match, or play a friend’s team.','পুরোনো বিশ্বকাপের দল থেকে একাদশ গড়ুন, সব ম্যাচ জেতার চেষ্টা করুন। বন্ধুর দলের সঙ্গেও খেলা যায়।'])}</p><span class="btn">${t(['Play the game','খেলা শুরু করুন'])}</span></div>${img('trophy')}</a></section>
  <section class="band"><h2>${t(['New this season','এই মৌসুমে নতুন'])}</h2><div class="swipe news">${NEW.map(n=>`<div><b>${num(n[0])}<small>${t(n[1])}</small></b><p>${t(n[2])}</p></div>`).join('')}</div><a class="more" href="#news">${t(['See all changes and what comes next','সব পরিবর্তন ও সামনে যা আসছে'])}</a></section>
@@ -196,7 +197,7 @@ function law(){
  <div class="text"><div class="gist"><h2>${t(['In short','সংক্ষেপে'])}</h2>${gist(k,l.f)}</div>${words(k)&&`<div class="long"><h2>${t(['In more detail','বিস্তারিত'])}</h2><div class="words">${words(k)}</div></div>`}</div>
  <div class="end"><p><a href="${IF}${l.u}/">${t(['Read the official wording','অফিসিয়াল নিয়ম পড়ুন (ইংরেজি)'])}</a></p>${beside(k)}</div></section>`;layout();start()}
 function rules(){
- $('#app').innerHTML=`<section class="band"><h1>${t(['All the rules','সব নিয়ম'])}</h1><p class="lead">${t(['Tap a rule to watch it in 3D and read it in easy words.','যেকোনো নিয়মে ট্যাপ করুন, ৩ডি-তে দেখুন, সহজ ভাষায় পড়ুন।'])}</p>${finder()}<div class="groups">${GROUPS.map(g=>`<div><h2>${t(g[0])}</h2><div class="list">${g[1].split(' ').map(k=>`<button data-law="${k}">${img(PIC[k]||'referee')}<span>${t(LAW[k].t)}<small>${LAW[k].n==='VAR'?t(['Protocol','প্রটোকল']):t(['Law ','আইন '])+num(LAW[k].n)}</small></span></button>`).join('')}</div></div>`).join('')}</div></section>`;
+ $('#app').innerHTML=`<section class="band"><h1>${t(['All the rules','সব নিয়ম'])}</h1><p class="lead">${t(['Tap a rule to watch it in 3D and read it in easy words.','যেকোনো নিয়মে ট্যাপ করুন, ৩ডি-তে দেখুন, সহজ ভাষায় পড়ুন।'])}</p>${finder()}<div class="groups">${GROUPS.map(g=>`<div><h2>${t(g[0])}</h2><div class="list">${g[1].split(' ').map(k=>`<button data-law="${k}">${img(PIC[k]||'referee')}<span>${t(LAW[k].t)}<small>${LAW[k].n==='VAR'?t(['Protocol','প্রটোকল']):t(['Law ','আইন '])+num(LAW[k].n)}</small></span></button>`).join('')}</div></div>`).join('')}</div></section>${Tactics.card()}`;
  $('#find').addEventListener('input',search);
 }
 const ALSO=[
@@ -492,6 +493,7 @@ const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),for
 const Scores=OffsideMatches({$,t,num,DB,toast,bn:()=>L});
 const Check=OffsideCheck({$,$$,t,num,toast,bn:()=>L});
 const Ask=OffsideAsk({$,$$,t,num,to,lawName,wide:()=>WIDE.matches,calm:()=>Art.calm(),data:()=>({LAW,Q,NEW,DET,ALSO,OPTIONAL,EXPLAIN})});
+const Tactics=OffsideTactics({$,$$,t,reel,REELS});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
@@ -509,9 +511,11 @@ check:[Check.page],
 ask:[Ask.page],
 /* every rule has its own address, such as #law-corner */
 law:[law],
+/* opens from Home and the rules page. Every tactic has its own address, such as #tactic-counter */
+tactics:[()=>Tactics.list()],tactic:[()=>{Tactics.topic();start()}],
 /* no icon: these open from the account button, not the menu */
 login:[Account.login],signup:[Account.signup],password:[Account.password],account:[Account.account]};
-const page=()=>{const p=location.hash.slice(1);if(p.startsWith('law-')&&Object.hasOwn(LAW,p.slice(4)))return'law';if(/^match-\d+$/.test(p))return'match';return p!=='law'&&p!=='match'&& Object.hasOwn(PAGES,p)?p:'home'};
+const page=()=>{const p=location.hash.slice(1);if(p.startsWith('law-')&&Object.hasOwn(LAW,p.slice(4)))return'law';if(p.startsWith('tactic-')&&Object.hasOwn(TACTICS,p.slice(7)))return'tactic';if(/^match-\d+$/.test(p))return'match';return p!=='law'&&p!=='match'&&p!=='tactic'&& Object.hasOwn(PAGES,p)?p:'home'};
 let was='home';
 function render(top){
  reset();useFresh();document.documentElement.lang=L?'bn':'en';
@@ -527,7 +531,7 @@ function render(top){
  if(top){scrollTo(0,0);if(!Art.calm()){const o=Object.keys(PAGES),d=Math.sign(o.indexOf(page())-o.indexOf(was));$('#app').animate({opacity:[0,1],translate:[`${d*26}px 0`,'0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}}
  Ask.land();was=page()}
 /* marks the open page in the menu and slides the gold marker to it */
-const TAB={news:'home',matches:'home',match:'home',law:'rules',ask:'rules',check:'offside'};
+const TAB={news:'home',matches:'home',match:'home',law:'rules',ask:'rules',tactics:'rules',tactic:'rules',check:'offside'};
 function tabs(){
  const k=TAB[page()]||page();$$('#nav a').forEach(a=>{if(a.dataset.tab===k)a.setAttribute('aria-current',k===page()?'page':'true');else a.removeAttribute('aria-current')});
  const i=$('#nav [aria-current] i'),b=$('#nav b');b.hidden=!i;if(!i)return;

@@ -312,9 +312,9 @@ function fromPlay(s,o={}){
 /* The flat film starts at once. When the 3D stadium is ready it takes over, and the camera buttons wake up. */
 /* There is one 3D stadium. The film that is on the screen has it, the others stay flat until they are looked at.
    key is a rule, or a list of steps. few: only the first three cameras */
-const kept={all:'tv',few:'top'};
+const kept={all:'tv',few:'top',tactic:'tv'};
 function open(root,key,t,num){
- T=t;N=num;const S=typeof key==='string'?FILMS[key]:key,mode=typeof key==='string'?'all':'few',cv=root.querySelector('.note'),steps=[...root.querySelectorAll('[data-step]')],btn=root.querySelector('.again'),eyes=[...root.querySelectorAll('[data-angle]')];
+ T=t;N=num;const S=typeof key==='string'?FILMS[key]:key,mode=root.dataset.kept||(typeof key==='string'?'all':'few'),cv=root.querySelector('.note'),steps=[...root.querySelectorAll('[data-step]')],btn=root.querySelector('.again'),eyes=[...root.querySelectorAll('[data-angle]')];
  let i=0,u=0,last=0,going=!calm(),from=null,sim=null;const len=s=>s.d||LEN,deep=()=>!!sim&&!sim.lost&&sim.owner===root&&(!S[i].o||!!S[i].m);let seen=0;
  const show=()=>{steps.forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'));btn.dataset.on=going?'1':'';btn.setAttribute('aria-label',going?t(['Pause','থামান']):t(['Play','চালান']));
   root.querySelector('.cap').innerHTML=S.map((s,j)=>`<span${j===i?'':' class="off"'}>${T(s.c)}</span>`).join('');
