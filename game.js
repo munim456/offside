@@ -94,7 +94,8 @@ function draw(squads,open,picked,seen,where=()=>true,rnd=Math.random){
  const ok=squads.map((s,i)=>i).filter(i=>!seen.includes(i)&&where(squads[i],i)&&squads[i][2].some(p=>!picked.includes(p[0])&&open.some(k=>fits(k,p))));
  return ok.length?ok[Math.floor(rnd()*ok.length)]:-1}
 return{FORM,STYLE,GROUP,NEED,fits,strength,overall,tournament,duel,points,tally,draw}})();
-function SevenWins({$,t,num,panel,toast,img,DB}){
+/* ok says whether the person is logged in. Nothing is drawn until they are. */
+function SevenWins({$,t,num,panel,toast,img,DB,ok}){
 const E=SevenEngine,KEY='offside-seven',DATA=2,RULES=4,ROLLS=3;
 /* Raise DATA when the squads or the order of players in squads.json change: saved teams point into it.
    Raise RULES when that, a rating or the engine above changes, so two phones never work out a match differently. */
@@ -138,7 +139,7 @@ const credit=()=>`<p class="fine">${t(['Squads come from the','দলের ত�
 const record=c=>`${num(c.w)}–${num(c.l)}`;
 /* ---------- screens ---------- */
 function page(){
- clearTimeout(timer);
+ clearTimeout(timer);if(!ok())return;
  if(!squads){
   $app().innerHTML=`<section class="band"><h1>${t(['Win all seven','সাতে সাত'])}</h1><p class="lead" role="status">${failed?t(['The squads could not load. Check your internet and try again.','দলগুলো লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']):t(['Getting the squads ready…','দল তৈরি হচ্ছে…'])}</p>${failed?`<button class="btn" data-x="retry" style="margin-top:16px">${t(['Try again','আবার চেষ্টা করুন'])}</button>`:''}</section>`;
   if(!failed)load();return}
@@ -265,7 +266,7 @@ function enter(r){
 const closed=()=>toast(['The room is closed.','রুমটি বন্ধ হয়ে গেছে।']);
 /* asks the server for news every few seconds, only while this page is on screen */
 async function peek(){
- clearTimeout(look);
+ clearTimeout(look);if(!ok())return;
  if(!pass||!DB||!here()||document.visibilityState==='hidden'||watching||busy7){if(pass&&here())look=setTimeout(peek,3000);return}
  const code=pass.code,had=room,was=stage(),shut=offline,busyDraw=()=>rolling||hold||$('#dlg').open;
  try{

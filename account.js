@@ -1,11 +1,12 @@
-/* Offside accounts: log in, sign up, password and account pages. An account is optional; the app works without one. */
+/* Offside accounts: log in, sign up, password and account pages. The quiz and the World Cup game need one; everything else works without. */
 /* EMAILS: Supabase only emails strangers once the project has its own email sender (custom SMTP).
    Turn this on after that is set up. It shows "Forgot your password?". */
 const EMAILS=false;
 function OffsideAccount({$,t,num,panel,toast,DB,render,forget}){
 const KEY='offside-me',NAME=14;
 let me=null;try{const m=JSON.parse(localStorage.getItem(KEY));if(m?.id)me=m}catch{}
-let draft={email:'',pass:'',name:'',no:'10'},busy=false,sent='',stats=null,recovering=false;
+let draft={email:'',pass:'',name:'',no:'10'},busy=false,sent='',stats=null,recovering=false,next='';
+const GAMES={referee:[['Log in to play the quiz','কুইজ খেলতে লগ ইন করুন'],['It is free, and you can see your quiz scores on any phone or computer.','এটি ফ্রি, আর যেকোনো ফোন বা কম্পিউটারে কুইজের স্কোর দেখতে পাবেন।']],game:[['Log in to play the World Cup game','বিশ্বকাপের খেলা খেলতে লগ ইন করুন'],['It is free. Build your eleven from past World Cup squads, or play a friend.','এটি ফ্রি। পুরোনো বিশ্বকাপের দল থেকে একাদশ গড়ুন, বা বন্ধুর সঙ্গে খেলুন।']]},FORMS=['login','signup','password'];
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const latin=v=>String(v).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 const here=()=>location.hash.slice(1);
@@ -76,11 +77,15 @@ function form(checks,wait,run,root=$('#app form')){
   finally{busy=false;if(b.isConnected){b.removeAttribute('aria-busy');b.textContent=was}}})}
 const must=({data,error})=>{if(error)throw error;return data};
 function enter(u,text){remember(u);draft={email:'',pass:'',name:'',no:'10'};recovering=false;$('#dlg').open&&$('#dlg').close();
- if(here()==='account')render(1);else location.hash='account';toast(text)}
+ const to=next||'account';next='';if(here()===to)render(1);else location.hash=to;toast(text)}
 /* ---------- pages ---------- */
+/* Stands in for a game until the person logs in, then brings them back to it. */
+function gate(){
+ next=here();
+ $('#app').innerHTML=`<section class="auth"><div class="jersey">${shirt('',10)}</div><div class="in"><h1>${t(GAMES[next][0])}</h1><p class="lead">${t(GAMES[next][1])}</p><a class="btn wide" href="#signup">${t(['Create an account','অ্যাকাউন্ট খুলুন'])}</a><a class="btn line wide" href="#login">${t(['Log in','লগ ইন'])}</a><p class="swap"><a class="skip" href="#rules">${t(['Read the rules without an account','অ্যাকাউন্ট ছাড়াই নিয়ম পড়ুন'])}</a></p></div></section>`}
 function login(){
  if(me)return account();
- frame(['Log in','লগ ইন'],['See your quiz scores on any phone or computer.','যেকোনো ফোন বা কম্পিউটারে আপনার কুইজের স্কোর দেখুন।'],
+ frame(['Log in','লগ ইন'],['Play the quiz and the World Cup game, and see your quiz scores on any phone or computer.','কুইজ ও বিশ্বকাপের খেলা খেলুন, আর যেকোনো ফোন বা কম্পিউটারে কুইজের স্কোর দেখুন।'],
   email()+pass()+(EMAILS?`<a class="forgot" href="#password">${t(['Forgot your password?','পাসওয়ার্ড ভুলে গেছেন?'])}</a>`:'')+go(['Log in','লগ ইন']),
   `<p class="swap">${t(['New to Offside?','অফসাইডে নতুন?'])} <a href="#signup">${t(['Create an account','অ্যাকাউন্ট খুলুন'])}</a></p><p class="swap"><a class="skip" href="#home">${t(['Continue without an account','অ্যাকাউন্ট ছাড়াই চালিয়ে যান'])}</a></p>`);
  form(['email','pass'],['Logging in…','লগ ইন হচ্ছে…'],async()=>{
@@ -88,7 +93,7 @@ function login(){
 function signup(){
  if(me)return account();
  if(sent)return posted();
- frame(['Create your account','অ্যাকাউন্ট খুলুন'],['Pick your shirt. The quiz answers you have already given come with you.','জার্সি বেছে নিন। আগে দেওয়া কুইজের উত্তরও সঙ্গে থাকবে।'],
+ frame(['Create your account','অ্যাকাউন্ট খুলুন'],['Pick your shirt, then play the quiz and the World Cup game. Quiz answers you gave before come with you.','জার্সি বেছে নিন, তারপর কুইজ ও বিশ্বকাপের খেলা খেলুন। আগে দেওয়া কুইজের উত্তরও সঙ্গে থাকবে।'],
   `<div class="pair">${field('name',['Name on your shirt','জার্সির নাম'],`maxlength="${NAME}" autocomplete="nickname" required`)}${field('no',['Number','নম্বর'],'inputmode="numeric" maxlength="2" autocomplete="off" required')}</div>`+email()+pass(1)+go(['Create account','অ্যাকাউন্ট খুলুন']),
   `<p class="fine">${t(['We save your email, shirt, quiz answers and the times you log in.','আমরা আপনার ইমেইল, জার্সি, কুইজের উত্তর ও লগ ইনের সময় সংরক্ষণ করি।'])} <a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a></p><p class="swap">${t(['Already have an account?','আগেই অ্যাকাউন্ট আছে?'])} <a href="#login">${t(['Log in','লগ ইন'])}</a></p>`);
  form(['name','no','email','newpass'],['Creating your account…','অ্যাকাউন্ট খোলা হচ্ছে…'],async()=>{
@@ -133,22 +138,27 @@ function edit(){
   const c=await DB.client(),{user}=must(await c.auth.updateUser({data:{name:draft.name.trim(),number:draft.no}}));enter(user,['Your shirt is saved.','জার্সি সংরক্ষিত হয়েছে।'])},$('#dlg form'))}
 /* ---------- entries elsewhere in the app ---------- */
 function button(){
+ if(!FORMS.includes(here())&&!GAMES[here()])next='';
  const b=$('#me');if(!b)return;
  b.href=me?'#account':'#login';b.classList.toggle('on',!!me);
  b.setAttribute('aria-label',me?t(['Your account','আপনার অ্যাকাউন্ট']):t(['Log in','লগ ইন']));
  ['login','signup','password','account'].includes(here())?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  b.innerHTML=me?`<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M13 2q7 5 14 0l11 6-4 10-5-2v18H11V16l-5 2L2 8z"/><text x="20" y="25" text-anchor="middle">${num(esc(me.no))}</text></svg>`
   :`<svg class="who" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg><span>${t(['Log in','লগ ইন'])}</span>`}
-const invite=()=>me?'':`<section class="band"><a class="join" href="#signup">${shirt('',10)}<div><h2>${t(['Get your own shirt','নিজের জার্সি নিন'])}</h2><p>${t(['Create an account to keep your quiz scores on every device.','অ্যাকাউন্ট খুলুন, সব ডিভাইসে কুইজের স্কোর রাখুন।'])}</p></div></a></section>`;
+const invite=()=>me?'':`<section class="band"><a class="join" href="#signup">${shirt('',10)}<div><h2>${t(['Get your own shirt','নিজের জার্সি নিন'])}</h2><p>${t(['Create an account to play the quiz and the World Cup game.','কুইজ ও বিশ্বকাপের খেলা খেলতে অ্যাকাউন্ট খুলুন।'])}</p></div></a></section>`;
 /* A link in an email that is too old or already used comes back with an error in the address. */
 const back=new URLSearchParams(location.hash.slice(1));
 if(back.get('error_code')){history.replaceState(null,'',location.pathname+'#login');setTimeout(()=>toast(['That link has expired or was already used. Try again.','লিংকটির মেয়াদ শেষ বা আগে ব্যবহার হয়েছে। আবার চেষ্টা করুন।']))}
+const kept=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch{return false}};
 DB?.client().then(c=>c.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{
  if(busy)return; // the form that is running will finish the change itself
  if(ev==='PASSWORD_RECOVERY'){recovering=true;remember(s?.user);sent='';if(here()==='password')render(1);else location.hash='password';return}
  if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED'){
   if(ev==='SIGNED_IN'&&s&&!s.user.is_anonymous)sent='';
-  if(remember(s?.user)){if(['login','signup','password','account'].includes(here()))render();else button()}}}))).catch(()=>{});
-return{login,signup,password,account,button,invite,in:()=>!!me,
+  /* without internet an old login cannot be renewed yet. It is still kept on this device, so stay logged in */
+  if(!s&&ev==='INITIAL_SESSION'&&me&&kept())return;
+  const had=!!me;
+  if(remember(s?.user)){if([...FORMS,'account'].includes(here())||GAMES[here()]&&had!==!!me)render();else button()}}}))).catch(()=>{});
+return{gate,login,signup,password,account,button,invite,in:()=>!!me,
  fresh(){stats=null},
  forget(){remember(null);if(here()==='account')location.hash='home';else render()}}}
