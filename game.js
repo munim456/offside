@@ -94,8 +94,9 @@ function draw(squads,open,picked,seen,where=()=>true,rnd=Math.random){
  const ok=squads.map((s,i)=>i).filter(i=>!seen.includes(i)&&where(squads[i],i)&&squads[i][2].some(p=>!picked.includes(p[0])&&open.some(k=>fits(k,p))));
  return ok.length?ok[Math.floor(rnd()*ok.length)]:-1}
 return{FORM,STYLE,GROUP,NEED,fits,strength,overall,tournament,duel,points,tally,draw}})();
-/* ok says whether the person is logged in. Nothing is drawn until they are. */
-function SevenWins({$,t,num,panel,toast,img,DB,ok}){
+/* Anyone can play. me gives the id of the account that is logged in, or nothing; only the leaderboard needs one.
+   join opens the log in or sign up page and comes back here afterwards. */
+function SevenWins({$,t,num,panel,toast,img,DB,me,join}){
 const E=SevenEngine,KEY='offside-seven',DATA=2,RULES=4,ROLLS=3;
 /* Raise DATA when the squads or the order of players in squads.json change: saved teams point into it.
    Raise RULES when that, a rating or the engine above changes, so two phones never work out a match differently. */
@@ -139,11 +140,12 @@ const credit=()=>`<p class="fine">${t(['Squads come from the','দলের ত�
 const record=c=>`${num(c.w)}–${num(c.l)}`;
 /* ---------- screens ---------- */
 function page(){
- clearTimeout(timer);if(!ok()){board=null;return}
+ clearTimeout(timer);mine();
  if(!squads){
   $app().innerHTML=`<section class="band"><h1>${t(['Win all seven','সাতে সাত'])}</h1><p class="lead" role="status">${failed?t(['The squads could not load. Check your internet and try again.','দলগুলো লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']):t(['Getting the squads ready…','দল তৈরি হচ্ছে…'])}</p>${failed?`<button class="btn" data-x="retry" style="margin-top:16px">${t(['Try again','আবার চেষ্টা করুন'])}</button>`:''}</section>`;
   if(!failed)load();return}
  if(!room&&asking)ask();else if(room?.mine)versus();else if(g.run)campaign();else if(g.on)build();else setup();
+ if(filled()===11)post();
  $('#where').textContent=$('#app h1').textContent}
 function setup(){
  $app().innerHTML=`<section class="band">${roomCard()}<h1>${room?t(['Build a team to beat your friend','বন্ধুকে হারানোর দল গড়ুন']):t(['Win all seven','সাতে সাত'])}</h1><p class="lead">${t(['Draw a past World Cup squad, take one player, and repeat until you have eleven.','পুরোনো বিশ্বকাপের একটি দল তুলুন, একজন খেলোয়াড় নিন। এগারো জন না হওয়া পর্যন্ত চালিয়ে যান।'])} ${room?t(['Then send your team to the room.','তারপর দলটি রুমে পাঠান।']):t(['Then see if your team can win all seven matches.','তারপর দেখুন আপনার দল সাতটি ম্যাচই জেতে কি না।'])}</p>
@@ -160,14 +162,14 @@ function setup(){
  ['A player can only go where he played at the World Cup. For older squads we often know only defence, midfield or attack.','খেলোয়াড় বিশ্বকাপে যেখানে খেলেছেন, শুধু সেখানেই বসবেন। পুরোনো দলের ক্ষেত্রে অনেক সময় শুধু রক্ষণ, মাঝমাঠ বা আক্রমণ জানা যায়।'],
  ['Three group matches come first. You need four points: three for a win, one for a draw.','প্রথমে তিনটি গ্রুপ ম্যাচ। চার পয়েন্ট লাগবে: জিতলে তিন, ড্র করলে এক।'],
  ['Then four knockout matches. Lose one and you are out. A level match goes to extra time, then penalties.','এরপর চারটি নকআউট ম্যাচ। একটিতে হারলেই বিদায়। সমতা থাকলে অতিরিক্ত সময়, তারপর পেনাল্টি।'],
- ['Your strongest team goes on the leaderboard with your shirt name and number. Total team strength is the ratings of your 11 players added together.','আপনার সবচেয়ে শক্তিশালী দল লিডারবোর্ডে যায়, সঙ্গে থাকে জার্সির নাম ও নম্বর। ১১ জনের রেটিং যোগ করলে দলের মোট শক্তি হয়।'],
+ ['Log in, and your strongest team goes on the leaderboard with your shirt name and number. Total team strength is the ratings of your 11 players added together.','লগ ইন করলে আপনার সবচেয়ে শক্তিশালী দল লিডারবোর্ডে যায়, সঙ্গে থাকে জার্সির নাম ও নম্বর। ১১ জনের রেটিং যোগ করলে দলের মোট শক্তি হয়।'],
  ['Your attack is compared with their defence, and theirs with yours. Luck decides the rest.','আপনার আক্রমণ তাদের রক্ষণের সঙ্গে, আর তাদের আক্রমণ আপনার রক্ষণের সঙ্গে মেলানো হয়। বাকিটা ভাগ্য।']].map(x=>`<li>${t(x)}</li>`).join('')}</ul>`}${credit()}</section>`}
 function build(){
  const n=filled(),done=n===11;
  let act;
  if(done){
   const s=E.strength(eleven());
-  act=`<h2>${t(['Your eleven is ready','আপনার একাদশ তৈরি'])}</h2><p class="total"><b>${num(total())}</b>${t(['Total team strength','দলের মোট শক্তি'])}</p>${g.hide?'':`<dl class="power"><div><dt>${t(['Attack','আক্রমণ'])}</dt><dd>${num(Math.round(s.att))}</dd></div><div><dt>${t(['Defence','রক্ষণ'])}</dt><dd>${num(Math.round(s.def))}</dd></div><div><dt>${t(['Overall','সব মিলিয়ে'])}</dt><dd>${num(E.overall(eleven()))}</dd></div></dl>`}${room?`<button class="btn" data-x="send">${t(['Send my team to the room','আমার দল রুমে পাঠান'])}</button><p class="tip">${t(['You cannot change it after that.','এরপর আর বদলানো যাবে না।'])}</p>`:`<button class="btn" data-x="play">${t(['Start the tournament','টুর্নামেন্ট শুরু করুন'])}</button>${friendly('line')}`}${boardLink()}`;post()}
+  act=`<h2>${t(['Your eleven is ready','আপনার একাদশ তৈরি'])}</h2><p class="total"><b>${num(total())}</b>${t(['Total team strength','দলের মোট শক্তি'])}</p>${g.hide?'':`<dl class="power"><div><dt>${t(['Attack','আক্রমণ'])}</dt><dd>${num(Math.round(s.att))}</dd></div><div><dt>${t(['Defence','রক্ষণ'])}</dt><dd>${num(Math.round(s.def))}</dd></div><div><dt>${t(['Overall','সব মিলিয়ে'])}</dt><dd>${num(E.overall(eleven()))}</dd></div></dl>`}${room?`<button class="btn" data-x="send">${t(['Send my team to the room','আমার দল রুমে পাঠান'])}</button><p class="tip">${t(['You cannot change it after that.','এরপর আর বদলানো যাবে না।'])}</p>`:`<button class="btn" data-x="play">${t(['Start the tournament','টুর্নামেন্ট শুরু করুন'])}</button>${friendly('line')}`}${boardLink()}`}
  else if(hold&&hold.from===undefined)act=`<h2>${full(who(hold.x))}</h2><p>${t(['Tap a glowing place on the pitch.','মাঠের জ্বলজ্বলে একটি জায়গায় ট্যাপ করুন।'])}</p><button class="btn line" data-x="squad">${t(['Pick someone else','অন্য কাউকে নিন'])}</button>`;
  else if(g.now>=0)act=`<div class="drawn"><div><p><b>${team(g.now)}</b><span>${num(squads[g.now][1])}</span></p></div></div><button class="btn" data-x="squad">${t(['Pick a player','খেলোয়াড় বেছে নিন'])}</button>`;
  else act=`<div class="drawn wait" id="reel" aria-hidden="true"><div><p><b>${t(['Which squad is next?','এবার কোন দল?'])}</b><span>${num(1970)}–${num(2026)}</span></p></div></div><button class="btn" data-x="draw">${n?t(['Draw the next squad','পরের দল তুলুন']):t(['Draw a squad','একটি দল তুলুন'])}</button>`;
@@ -195,7 +197,7 @@ function campaign(){
   const [star,k]=[...top].sort((a,b)=>b[1]-a[1])[0]||[];
   const line=c.w===7?['Seven wins out of seven. Your team are world champions.','সাতে সাত। আপনার দল বিশ্বচ্যাম্পিয়ন।']:run.length===7&&run[6].res==='w'?['World champions, but not seven out of seven.','বিশ্বচ্যাম্পিয়ন, তবে সাতে সাত হলো না।']:run.length===3?[`Out in the group with ${E.points(run)} point${E.points(run)===1?'':'s'}. You needed four.`,`গ্রুপেই বিদায়, পয়েন্ট ${num(E.points(run))}। চার দরকার ছিল।`]:[`Out in the ${['round of 16','quarter-final','semi-final','final'][run.length-4]}.`,`${ROUND[run.length-1][1]} থেকে বিদায়।`];
   const cup=run.length===7&&run[6].res==='w';
-  end=`<div class="final${cup?' gold':''}">${img(cup?'trophy':'referee')}<strong>${record(c)}</strong><div><h2>${t(line)}</h2><p>${t([`${c.w} won, ${c.d} drawn, ${c.l} lost. Goals ${c.f}–${c.a}.`,`${num(c.w)} জয়, ${num(c.d)} ড্র, ${num(c.l)} হার। গোল ${num(c.f)}–${num(c.a)}।`])}${star?' '+t([`Top scorer: ${star}, ${k}.`,`সর্বোচ্চ গোলদাতা: ${star}, ${num(k)}টি।`]):''} ${t([`Team rating ${E.overall(eleven())}.`,`দলের রেটিং ${num(E.overall(eleven()))}।`])}</p></div></div><div class="row"><button class="btn" data-x="again">${t(['Build a new team','নতুন দল গড়ুন'])}</button>${friendly('line')}<button class="btn line" data-x="share">${t(['Share result','ফল শেয়ার করুন'])}</button></div>`}
+  end=`<div class="final${cup?' gold':''}">${img(cup?'trophy':'referee')}<strong>${record(c)}</strong><div><h2>${t(line)}</h2><p>${t([`${c.w} won, ${c.d} drawn, ${c.l} lost. Goals ${c.f}–${c.a}.`,`${num(c.w)} জয়, ${num(c.d)} ড্র, ${num(c.l)} হার। গোল ${num(c.f)}–${num(c.a)}।`])}${star?' '+t([`Top scorer: ${star}, ${k}.`,`সর্বোচ্চ গোলদাতা: ${star}, ${num(k)}টি।`]):''} ${t([`Team rating ${E.overall(eleven())}.`,`দলের রেটিং ${num(E.overall(eleven()))}।`])}</p></div></div><div class="row"><button class="btn" data-x="again">${t(['Build a new team','নতুন দল গড়ুন'])}</button>${friendly('line')}<button class="btn line" data-x="share">${t(['Share result','ফল শেয়ার করুন'])}</button></div>${boardLink()}`}
  $app().innerHTML=`<section class="band"><h1>${t(['Your tournament','আপনার টুর্নামেন্ট'])}</h1><div class="seven run"><div class="ctl">${done?end:match(t(ROUND[n]),named(run[n].foe),`<button class="btn line" data-x="skip">${t(['Show all results','সব ফল দেখুন'])}</button>`)}${n?`<ol class="list games">${rows}</ol>`:''}</div><div>${field()}</div></div>${done?credit():''}</section>`;
  if(!done){fresh7=run;kickoff(run[n],()=>g.run===run,()=>step(n+1))}else if(run===fresh7){fresh7=null;if(!calm())$('.final img').animate({scale:[.4,1.08,1],rotate:['-14deg','4deg','0deg'],opacity:[0,1,1]},{duration:700,easing:'ease-out'});if(run.length===7&&run[6].res==='w')Art.confetti()}}
 /* ---------- a match, played live ---------- */
@@ -248,28 +250,33 @@ function step(n){
  if(done){scrollTo(0,0);if(f)$('[data-x=again]').focus({preventScroll:true})}
  else{if(f)$(`[data-x=${f}]`)?.focus({preventScroll:true})}}
 /* ---------- leaderboard ----------
-   A finished eleven is sent once, by its places in squads.json. The database adds up the strength and keeps each player's best. */
+   People who are logged in have a finished eleven sent once, by its places in squads.json; g.sent is the account it went to. The database adds up the strength and keeps each player's best. */
 const total=()=>eleven().reduce((s,x)=>s+x[1][5],0);
-let board=null,posting=false;
+let board=null,owner='',posting=false;
+const mine=()=>{const id=me()||'';if(id!==owner){owner=id;board=null}return id}; // never show one account's place to another
 const nth=n=>{const e=n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th';return n+e};
-const stand=()=>g.sent&&board?.me?t([`Your best team is ${nth(board.me.place)} of ${board.players} on the leaderboard, with ${board.me.strength}.`,`লিডারবোর্ডে ${num(board.players)} জনের মধ্যে আপনার সেরা দল ${num(board.me.place)} নম্বরে, শক্তি ${num(board.me.strength)}।`]):'';
-const boardLink=()=>DB?`<p class="tip" id="stand" role="status">${stand()}</p><button class="btn line" data-x="board">${t(['See the leaderboard','লিডারবোর্ড দেখুন'])}</button>`:'';
+const stand=()=>!mine()?t(['Log in to put this team on the leaderboard. You can play without an account.','এই দল লিডারবোর্ডে তুলতে লগ ইন করুন। খেলতে অ্যাকাউন্ট লাগে না।']):g.sent===owner&&board?.me?t([`Your best team is ${nth(board.me.place)} of ${board.players} on the leaderboard, with ${board.me.strength}.`,`লিডারবোর্ডে ${num(board.players)} জনের মধ্যে আপনার সেরা দল ${num(board.me.place)} নম্বরে, শক্তি ${num(board.me.strength)}।`]):'';
+const joinUp=()=>`<div class="join7"><button class="btn line" data-x="join" data-v="login">${t(['Log in','লগ ইন'])}</button><button class="btn line" data-x="join" data-v="signup">${t(['Create an account','অ্যাকাউন্ট খুলুন'])}</button></div>`;
+/* logging in to another account would leave the room, so visitors in a room are not asked */
+const boardLink=()=>!DB||room&&!mine()?'':`<p class="tip" id="stand" role="status">${stand()}</p>${mine()?'':joinUp()}<button class="btn line" data-x="board">${t(['See the leaderboard','লিডারবোর্ড দেখুন'])}</button>`;
 async function post(){
- if(!DB||!ok()||posting||(g.sent&&board))return;
- posting=true;const mine=g;
- try{board=g.sent?await DB.board('get'):await DB.board('send',{team:{f:g.f,xi:g.xi}});if(g===mine){g.sent=1;keep()}}
+ const id=mine(),team=g;
+ if(!DB||!id||posting||(g.sent===id&&board))return;
+ posting=true;
+ try{const r=g.sent===id?await DB.board('get'):await DB.board('send',{team:{f:g.f,xi:g.xi}});if(mine()!==id)return;board=r;if(g===team){g.sent=id;keep()}}
  catch(e){console.warn('Leaderboard:',e.message);const s=$('#stand');if(s)s.textContent=t(['The leaderboard could not be reached. Your team will be sent next time you open this page.','লিডারবোর্ডে যুক্ত হওয়া যায়নি। পরের বার এই পাতা খুললে আপনার দল পাঠানো হবে।'])}
  finally{posting=false}
- const s=$('#stand');if(s&&board&&g===mine&&g.sent)s.textContent=stand()}
+ const s=$('#stand');if(s&&board&&g===team&&g.sent===id)s.textContent=stand()}
 const clean=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function showBoard(){
  const title=t(['Strongest teams','সবচেয়ে শক্তিশালী দল']),open=body=>panel(t(['Leaderboard','লিডারবোর্ড']),title,`<div class="board7">${body}</div>`);
- open(`<p role="status">${t(['Getting the leaderboard…','লিডারবোর্ড আসছে…'])}</p>`);
- try{board=await DB.board('get')}catch(e){console.warn('Leaderboard:',e.message);const b=$('#dlg[open] .board7');if(b)b.innerHTML=`<p role="alert">${t(LOST)}</p><button class="btn" data-x="board">${t(['Try again','আবার চেষ্টা করুন'])}</button>`;return}
+ if(!mine())return open(`<p>${t(['Log in to see who has built the strongest team, and to put your own name on the list. It is free, and you can play without an account.','কার দল সবচেয়ে শক্তিশালী তা দেখতে আর তালিকায় নিজের নাম তুলতে লগ ইন করুন। এটি ফ্রি, আর খেলতে অ্যাকাউন্ট লাগে না।'])}</p>${joinUp()}<p class="fine">${t(['Other players see your shirt name, shirt number and strength, never your email.','অন্যরা আপনার জার্সির নাম, নম্বর আর শক্তি দেখেন, ইমেইল কখনো নয়।'])}</p>`);
+ const id=owner;open(`<p role="status">${t(['Getting the leaderboard…','লিডারবোর্ড আসছে…'])}</p>`);
+ try{const r=await DB.board('get');if(mine()!==id)return;board=r}catch(e){console.warn('Leaderboard:',e.message);const b=$('#dlg[open] .board7');if(b)b.innerHTML=`<p role="alert">${t(LOST)}</p><button class="btn" data-x="board">${t(['Try again','আবার চেষ্টা করুন'])}</button>`;return}
  if(!$('#dlg[open] .board7'))return;
- const me=board.me,row=(p,n,no,s,own)=>`<li${own?' class="own"':''}><b>${num(p)}</b><i>${no?num(clean(no)):'–'}</i><span>${n?clean(n):t(['Player','খেলোয়াড়'])}${own?`<small>${t(['You','আপনি'])}</small>`:''}</span><strong>${num(s)}</strong></li>`;
- $('#dlg .board7').innerHTML=`<p>${me?t([`You are ${nth(me.place)} of ${board.players}.`,`${num(board.players)} জনের মধ্যে আপনি ${num(me.place)} নম্বরে।`]):t(['Build a full team of 11 and you will be on this list.','১১ জনের দল গড়লেই আপনি এই তালিকায় আসবেন।'])}</p>
- ${board.top.length?`<div class="heads" aria-hidden="true"><span>${t(['Place','স্থান'])}</span><span>${t(['No.','নম্বর'])}</span><span>${t(['Name','নাম'])}</span><span>${t(['Strength','শক্তি'])}</span></div><ol>${board.top.map(x=>row(x.place,x.name,x.number,x.strength,x.me)).join('')}</ol>${me&&!board.top.some(x=>x.me)?`<p class="fine">${t([`The list shows the top 50. Your best team has a strength of ${me.strength}.`,`তালিকায় প্রথম ৫০ জন আছেন। আপনার সেরা দলের শক্তি ${num(me.strength)}।`])}</p>`:''}`:''}
+ const my=board.me,row=(p,n,no,s,own)=>`<li${own?' class="own"':''}><b>${num(p)}</b><i>${no?num(clean(no)):'–'}</i><span>${n?clean(n):t(['Player','খেলোয়াড়'])}${own?`<small>${t(['You','আপনি'])}</small>`:''}</span><strong>${num(s)}</strong></li>`;
+ $('#dlg .board7').innerHTML=`<p>${my?t([`You are ${nth(my.place)} of ${board.players}.`,`${num(board.players)} জনের মধ্যে আপনি ${num(my.place)} নম্বরে।`]):t(['Build a full team of 11 and you will be on this list.','১১ জনের দল গড়লেই আপনি এই তালিকায় আসবেন।'])}</p>
+ ${board.top.length?`<div class="heads" aria-hidden="true"><span>${t(['Place','স্থান'])}</span><span>${t(['No.','নম্বর'])}</span><span>${t(['Name','নাম'])}</span><span>${t(['Strength','শক্তি'])}</span></div><ol>${board.top.map(x=>row(x.place,x.name,x.number,x.strength,x.me)).join('')}</ol>${my&&!board.top.some(x=>x.me)?`<p class="fine">${t([`The list shows the top 50. Your best team has a strength of ${my.strength}.`,`তালিকায় প্রথম ৫০ জন আছেন। আপনার সেরা দলের শক্তি ${num(my.strength)}।`])}</p>`:''}`:''}
  <p class="fine">${t(['Total team strength is the ratings of your 11 players added together. Each player’s strongest team counts. Others see only your shirt name, shirt number and strength.','আপনার ১১ জন খেলোয়াড়ের রেটিং যোগ করলে দলের মোট শক্তি হয়। প্রত্যেকের সবচেয়ে শক্তিশালী দলটি গোনা হয়। অন্যরা শুধু আপনার জার্সির নাম, নম্বর আর শক্তি দেখেন।'])}</p>`}
 /* ---------- playing a friend ----------
    room is what the server says about the room; pass is what this device remembers: the code and how many matches were watched. */
@@ -292,7 +299,7 @@ function enter(r){
 const closed=()=>toast(['The room is closed.','রুমটি বন্ধ হয়ে গেছে।']);
 /* asks the server for news every few seconds, only while this page is on screen */
 async function peek(){
- clearTimeout(look);if(!ok())return;
+ clearTimeout(look);
  if(!pass||!DB||!here()||document.visibilityState==='hidden'||watching||busy7){if(pass&&here())look=setTimeout(peek,3000);return}
  const code=pass.code,had=room,was=stage(),shut=offline,busyDraw=()=>rolling||hold||$('#dlg').open;
  try{
@@ -417,6 +424,7 @@ const ACT={
  play(){hold=null;g.run=E.tournament(squads,eleven(),g.style);g.shown=0;keep();redraw('[data-x=skip]');scrollTo(0,0)},
  skip(){step(g.run.length)},
  again(){ACT.reset()},
+ join(v){$('#dlg').open&&$('#dlg').close();join(v)},
  reset(){clearTimeout(timer);g={...blank(),f:g.f,style:g.style,hide:g.hide};hold=null;keep();redraw('[data-x=start]');scrollTo(0,0)},
  async share(){
   const c=E.tally(g.run),url=location.origin+location.pathname+'#game';

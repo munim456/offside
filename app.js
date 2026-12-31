@@ -489,7 +489,7 @@ const DB=(()=>{
 let fresh=null;
 function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=fresh);fresh=null;IDX=buildIndex()}
 /* ---------- shell ---------- */
-const Seven=SevenWins({$,t,num,panel,toast,img,DB,ok:()=>Account.in()});
+const Seven=SevenWins({$,t,num,panel,toast,img,DB,me:()=>Account.id(),join:to=>Account.visit(to)});
 const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),forget:()=>DO.forget()});
 const Scores=OffsideMatches({$,t,num,DB,toast,bn:()=>L});
 const Check=OffsideCheck({$,$$,t,num,toast,bn:()=>L});
@@ -497,9 +497,9 @@ const Ask=OffsideAsk({$,$$,t,num,to,lawName,wide:()=>WIDE.matches,calm:()=>Art.c
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
-/* the quiz and the game are for people who are logged in */
+/* the quiz is for people who are logged in */
 referee:[()=>Account.in()?referee():Account.gate(),['Quiz','কুইজ'],'<circle cx="9" cy="14" r="5.5"/><circle cx="9" cy="14" r="1.5"/><path d="M9 8.5h12v4h-6.7M12 5.5V3M8 5.5L7 3.5"/>'],
-game:[()=>Account.in()?Seven.page():Account.gate(),['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
+game:[()=>Seven.page(),['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
 news:[news,['New','নতুন']],
 /* opens from the Match scores card on Home */
 matches:[Scores.page],
@@ -621,7 +621,7 @@ const DO={
   catch(e){console.warn(e.message);$('#dlg').close();toast(['Could not delete it. Check your internet and try again.','মোছা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'])}}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;installCard()});
 addEventListener('appinstalled',()=>{ask=null;installCard()});
-addEventListener('offline',()=>toast(Account.in()?['You are offline. The rules, quiz and game still work.','আপনি অফলাইনে আছেন। নিয়ম, কুইজ ও খেলা চলবে।']:['You are offline. The rules still work.','আপনি অফলাইনে আছেন। নিয়মগুলো পড়া যাবে।']));
+addEventListener('offline',()=>toast(Account.in()?['You are offline. The rules, quiz and game still work.','আপনি অফলাইনে আছেন। নিয়ম, কুইজ ও খেলা চলবে।']:['You are offline. The rules and the game still work.','আপনি অফলাইনে আছেন। নিয়ম ও খেলা চলবে।']));
 if('serviceWorker'in navigator){
  const sw=navigator.serviceWorker;let had=!!sw.controller,used=false;
  for(const n of['pointerdown','keydown'])addEventListener(n,()=>used=true,{once:true,capture:true});

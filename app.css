@@ -333,6 +333,7 @@ h1:focus{outline:none}
 .level{min-height:min(400px,calc(100svh - 280px))}.level img{width:min(100%,200px)}.search input{height:42px}.search>svg{top:11px}}
 /* ---------- leaderboard ---------- */
 .total{display:flex;align-items:center;gap:14px;font-weight:700;font-size:17px}.total b{font-size:46px;font-weight:800;font-stretch:80%;line-height:1;color:var(--card)}
+.join7{display:flex;flex-wrap:wrap;gap:10px}.join7 .btn{flex:1 1 130px}
 .board7{display:grid;gap:12px;margin-top:10px}.board7 ol{list-style:none;margin:0;padding:0}
 .board7 li,.heads{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:0 12px}
 .heads{font-size:13px;color:var(--soft)}.board7 li{min-height:46px;border-bottom:1px solid var(--rule)}
