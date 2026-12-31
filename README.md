@@ -114,9 +114,13 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing. E
 
 </details>
 
+## Leaderboard
+
+`supabase/12_leaderboard.sql` keeps each registered player's strongest eleven, ranked by total team strength (the 11 ratings added together). The app sends the picked players and the database adds up their ratings from its own copy of the live `squads.json`, which it reads again every night. After publishing new ratings, run `select game.fetch_squads();` and ten seconds later `select game.store_squads();` in the SQL editor. Other players see only the shirt name, shirt number and strength. To take someone off the list, delete their row in `game_best`.
+
 ## Privacy and data
 
-The app reads its content from Supabase, and saves each visitor's quiz answers, language and game rooms there. Only the quiz and the game need an account, and people can only see their own data. The app checks the login on the device; the database rules do not require it. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later. The `login_history` table notes each sign up and login. Only the project owner can read it, in the Supabase dashboard.
+The app reads its content from Supabase, and saves each visitor's quiz answers, language and game rooms there. Only the quiz and the game need an account, and people can only see their own data, except the shirt names, numbers and strengths on the leaderboard and the teams in a shared room. The app checks the login on the device; the database rules do not require it, except for the leaderboard. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later. The `login_history` table notes each sign up and login. Only the project owner can read it, in the Supabase dashboard.
 
 The key in `app.js` is Supabase's publishable key, which is meant to be public. Never add a secret or `service_role` key to this repository.
 

@@ -95,7 +95,7 @@ function signup(){
  if(sent)return posted();
  frame(['Create your account','অ্যাকাউন্ট খুলুন'],['Pick your shirt, then play the quiz and the World Cup game. Quiz answers you gave before come with you.','জার্সি বেছে নিন, তারপর কুইজ ও বিশ্বকাপের খেলা খেলুন। আগে দেওয়া কুইজের উত্তরও সঙ্গে থাকবে।'],
   `<div class="pair">${field('name',['Name on your shirt','জার্সির নাম'],`maxlength="${NAME}" autocomplete="nickname" required`)}${field('no',['Number','নম্বর'],'inputmode="numeric" maxlength="2" autocomplete="off" required')}</div>`+email()+pass(1)+go(['Create account','অ্যাকাউন্ট খুলুন']),
-  `<p class="fine">${t(['We save your email, shirt, quiz answers and the times you log in.','আমরা আপনার ইমেইল, জার্সি, কুইজের উত্তর ও লগ ইনের সময় সংরক্ষণ করি।'])} <a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a></p><p class="swap">${t(['Already have an account?','আগেই অ্যাকাউন্ট আছে?'])} <a href="#login">${t(['Log in','লগ ইন'])}</a></p>`);
+  `<p class="fine">${t(['We save your email, shirt, quiz answers and the times you log in. Your shirt name and number show on the game’s leaderboard.','আমরা আপনার ইমেইল, জার্সি, কুইজের উত্তর ও লগ ইনের সময় সংরক্ষণ করি। খেলার লিডারবোর্ডে আপনার জার্সির নাম ও নম্বর দেখা যায়।'])} <a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a></p><p class="swap">${t(['Already have an account?','আগেই অ্যাকাউন্ট আছে?'])} <a href="#login">${t(['Log in','লগ ইন'])}</a></p>`);
  form(['name','no','email','newpass'],['Creating your account…','অ্যাকাউন্ট খোলা হচ্ছে…'],async()=>{
   const mail=draft.email.trim(),r=await DB.signup(mail,draft.pass,{name:draft.name.trim(),number:draft.no},home());
   if(r.done)enter(r.user,['Your account is ready.','আপনার অ্যাকাউন্ট তৈরি।']);

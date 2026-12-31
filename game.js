@@ -106,7 +106,7 @@ const STYLES={def:['Defensive','রক্ষণাত্মক'],bal:['Balanced'
 const ROUND=[['Group match 1','গ্রুপ ম্যাচ ১'],['Group match 2','গ্রুপ ম্যাচ ২'],['Group match 3','গ্রুপ ম্যাচ ৩'],['Round of 16','শেষ ষোলো'],['Quarter-final','কোয়ার্টার ফাইনাল'],['Semi-final','সেমিফাইনাল'],['Final','ফাইনাল']];
 const TEAM={'Algeria':'আলজেরিয়া','Angola':'অ্যাঙ্গোলা','Argentina':'আর্জেন্টিনা','Australia':'অস্ট্রেলিয়া','Austria':'অস্ট্রিয়া','Belgium':'বেলজিয়াম','Bolivia':'বলিভিয়া','Bosnia and Herzegovina':'বসনিয়া ও হার্জেগোভিনা','Brazil':'ব্রাজিল','Bulgaria':'বুলগেরিয়া','Cameroon':'ক্যামেরুন','Canada':'কানাডা','Chile':'চিলি','China':'চীন','Colombia':'কলম্বিয়া','Costa Rica':'কোস্টারিকা','Cape Verde':'কেপ ভার্দে','Curaçao':'কুরাসাও','DR Congo':'কঙ্গো গণপ্রজাতন্ত্র','Jordan':'জর্ডান','Uzbekistan':'উজবেকিস্তান','Croatia':'ক্রোয়েশিয়া','Czech Republic':'চেক প্রজাতন্ত্র','Czechoslovakia':'চেকোস্লোভাকিয়া','Denmark':'ডেনমার্ক','East Germany':'পূর্ব জার্মানি','Ecuador':'ইকুয়েডর','Egypt':'মিশর','El Salvador':'এল সালভাদর','England':'ইংল্যান্ড','France':'ফ্রান্স','Germany':'জার্মানি','Ghana':'ঘানা','Greece':'গ্রিস','Haiti':'হাইতি','Honduras':'হন্ডুরাস','Hungary':'হাঙ্গেরি','Iceland':'আইসল্যান্ড','Iran':'ইরান','Iraq':'ইরাক','Israel':'ইসরায়েল','Italy':'ইতালি','Ivory Coast':'আইভরি কোস্ট','Jamaica':'জ্যামাইকা','Japan':'জাপান','Kuwait':'কুয়েত','Mexico':'মেক্সিকো','Morocco':'মরক্কো','Netherlands':'নেদারল্যান্ডস','New Zealand':'নিউজিল্যান্ড','Nigeria':'নাইজেরিয়া','North Korea':'উত্তর কোরিয়া','Northern Ireland':'উত্তর আয়ারল্যান্ড','Norway':'নরওয়ে','Panama':'পানামা','Paraguay':'প্যারাগুয়ে','Peru':'পেরু','Poland':'পোল্যান্ড','Portugal':'পর্তুগাল','Qatar':'কাতার','Republic of Ireland':'আয়ারল্যান্ড প্রজাতন্ত্র','Romania':'রোমানিয়া','Russia':'রাশিয়া','Saudi Arabia':'সৌদি আরব','Scotland':'স্কটল্যান্ড','Senegal':'সেনেগাল','Serbia':'সার্বিয়া','Serbia and Montenegro':'সার্বিয়া ও মন্টেনেগ্রো','Slovakia':'স্লোভাকিয়া','Slovenia':'স্লোভেনিয়া','South Africa':'দক্ষিণ আফ্রিকা','South Korea':'দক্ষিণ কোরিয়া','Soviet Union':'সোভিয়েত ইউনিয়ন','Spain':'স্পেন','Sweden':'সুইডেন','Switzerland':'সুইজারল্যান্ড','Togo':'টোগো','Trinidad and Tobago':'ত্রিনিদাদ ও টোবাগো','Tunisia':'তিউনিসিয়া','Turkey':'তুরস্ক','Ukraine':'ইউক্রেন','United Arab Emirates':'সংযুক্ত আরব আমিরাত','United States':'যুক্তরাষ্ট্র','Uruguay':'উরুগুয়ে','Wales':'ওয়েলস','West Germany':'পশ্চিম জার্মানি','Yugoslavia':'যুগোস্লাভিয়া','Zaire':'জাইর'};
 /* ---------- saved game: stays on this device ---------- */
-const blank=()=>({f:'4-3-3',style:'bal',hide:0,on:0,xi:Array(11).fill(null),seen:[],now:-1,re:ROLLS,run:null,shown:0});
+const blank=()=>({f:'4-3-3',style:'bal',hide:0,on:0,xi:Array(11).fill(null),seen:[],now:-1,re:ROLLS,run:null,shown:0,sent:0});
 let g=blank(),bestRun=null,squads=null,failed=false,hold=null,timer=0,rolling=false;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){bestRun=s.best||null;if(s.v===DATA)g={...g,...s.g}}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:DATA,g,best:bestRun}))}catch{}};
@@ -139,7 +139,7 @@ const credit=()=>`<p class="fine">${t(['Squads come from the','দলের ত�
 const record=c=>`${num(c.w)}–${num(c.l)}`;
 /* ---------- screens ---------- */
 function page(){
- clearTimeout(timer);if(!ok())return;
+ clearTimeout(timer);if(!ok()){board=null;return}
  if(!squads){
   $app().innerHTML=`<section class="band"><h1>${t(['Win all seven','সাতে সাত'])}</h1><p class="lead" role="status">${failed?t(['The squads could not load. Check your internet and try again.','দলগুলো লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']):t(['Getting the squads ready…','দল তৈরি হচ্ছে…'])}</p>${failed?`<button class="btn" data-x="retry" style="margin-top:16px">${t(['Try again','আবার চেষ্টা করুন'])}</button>`:''}</section>`;
   if(!failed)load();return}
@@ -153,19 +153,21 @@ function setup(){
  <fieldset><legend>${t(['How your team plays','দল কীভাবে খেলবে'])}</legend>${seg(STYLES,'style',g.style)}</fieldset>
  <fieldset><legend>${t(['Player ratings','খেলোয়াড়দের রেটিং'])}</legend>${seg({0:['Show them','দেখান'],1:['Hide them (harder)','লুকান (কঠিন)']},'hide',g.hide)}</fieldset>
  <button class="btn" data-x="start">${t(['Start building','দল গড়া শুরু করুন'])}</button></div></div></section>
+ ${room||!DB?'':`<section class="band"><div class="friend"><div><h2>${t(['Leaderboard','লিডারবোর্ড'])}</h2><p>${t(['See who has built the strongest team, and where you stand.','কার দল সবচেয়ে শক্তিশালী আর আপনি কত নম্বরে, দেখুন।'])}</p></div><button class="btn line" data-x="board">${t(['See the leaderboard','লিডারবোর্ড দেখুন'])}</button></div></section>`}
  ${room?'':`<section class="band"><div class="friend"><div><h2>${t(['Play a friend','বন্ধুর সঙ্গে খেলুন'])}</h2><p>${t(['Open a room, send the code, and see whose eleven wins.','একটি রুম খুলুন, কোড পাঠান, দেখুন কার একাদশ জেতে।'])}</p></div>${friendly()}</div></section>`}
  <section class="band"><h2>${t(['How it works','যেভাবে খেলবেন'])}</h2>${`<ul class="facts how7">${[
  ['Not happy with a squad? You get three rolls for every pick, right up to the last player. Each one swaps the country or the year.','দল পছন্দ হয়নি? প্রতিটি খেলোয়াড় নেওয়ার সময় তিনবার করে বদলাতে পারবেন, শেষ জন পর্যন্ত। প্রতিবার দেশ অথবা সাল বদলায়।'],
  ['A player can only go where he played at the World Cup. For older squads we often know only defence, midfield or attack.','খেলোয়াড় বিশ্বকাপে যেখানে খেলেছেন, শুধু সেখানেই বসবেন। পুরোনো দলের ক্ষেত্রে অনেক সময় শুধু রক্ষণ, মাঝমাঠ বা আক্রমণ জানা যায়।'],
  ['Three group matches come first. You need four points: three for a win, one for a draw.','প্রথমে তিনটি গ্রুপ ম্যাচ। চার পয়েন্ট লাগবে: জিতলে তিন, ড্র করলে এক।'],
  ['Then four knockout matches. Lose one and you are out. A level match goes to extra time, then penalties.','এরপর চারটি নকআউট ম্যাচ। একটিতে হারলেই বিদায়। সমতা থাকলে অতিরিক্ত সময়, তারপর পেনাল্টি।'],
+ ['Your strongest team goes on the leaderboard with your shirt name and number. Total team strength is the ratings of your 11 players added together.','আপনার সবচেয়ে শক্তিশালী দল লিডারবোর্ডে যায়, সঙ্গে থাকে জার্সির নাম ও নম্বর। ১১ জনের রেটিং যোগ করলে দলের মোট শক্তি হয়।'],
  ['Your attack is compared with their defence, and theirs with yours. Luck decides the rest.','আপনার আক্রমণ তাদের রক্ষণের সঙ্গে, আর তাদের আক্রমণ আপনার রক্ষণের সঙ্গে মেলানো হয়। বাকিটা ভাগ্য।']].map(x=>`<li>${t(x)}</li>`).join('')}</ul>`}${credit()}</section>`}
 function build(){
  const n=filled(),done=n===11;
  let act;
  if(done){
   const s=E.strength(eleven());
-  act=`<h2>${t(['Your eleven is ready','আপনার একাদশ তৈরি'])}</h2>${g.hide?'':`<dl class="power"><div><dt>${t(['Attack','আক্রমণ'])}</dt><dd>${num(Math.round(s.att))}</dd></div><div><dt>${t(['Defence','রক্ষণ'])}</dt><dd>${num(Math.round(s.def))}</dd></div><div><dt>${t(['Overall','সব মিলিয়ে'])}</dt><dd>${num(E.overall(eleven()))}</dd></div></dl>`}${room?`<button class="btn" data-x="send">${t(['Send my team to the room','আমার দল রুমে পাঠান'])}</button><p class="tip">${t(['You cannot change it after that.','এরপর আর বদলানো যাবে না।'])}</p>`:`<button class="btn" data-x="play">${t(['Start the tournament','টুর্নামেন্ট শুরু করুন'])}</button>${friendly('line')}`}`}
+  act=`<h2>${t(['Your eleven is ready','আপনার একাদশ তৈরি'])}</h2><p class="total"><b>${num(total())}</b>${t(['Total team strength','দলের মোট শক্তি'])}</p>${g.hide?'':`<dl class="power"><div><dt>${t(['Attack','আক্রমণ'])}</dt><dd>${num(Math.round(s.att))}</dd></div><div><dt>${t(['Defence','রক্ষণ'])}</dt><dd>${num(Math.round(s.def))}</dd></div><div><dt>${t(['Overall','সব মিলিয়ে'])}</dt><dd>${num(E.overall(eleven()))}</dd></div></dl>`}${room?`<button class="btn" data-x="send">${t(['Send my team to the room','আমার দল রুমে পাঠান'])}</button><p class="tip">${t(['You cannot change it after that.','এরপর আর বদলানো যাবে না।'])}</p>`:`<button class="btn" data-x="play">${t(['Start the tournament','টুর্নামেন্ট শুরু করুন'])}</button>${friendly('line')}`}${boardLink()}`;post()}
  else if(hold&&hold.from===undefined)act=`<h2>${full(who(hold.x))}</h2><p>${t(['Tap a glowing place on the pitch.','মাঠের জ্বলজ্বলে একটি জায়গায় ট্যাপ করুন।'])}</p><button class="btn line" data-x="squad">${t(['Pick someone else','অন্য কাউকে নিন'])}</button>`;
  else if(g.now>=0)act=`<div class="drawn"><div><p><b>${team(g.now)}</b><span>${num(squads[g.now][1])}</span></p></div></div><button class="btn" data-x="squad">${t(['Pick a player','খেলোয়াড় বেছে নিন'])}</button>`;
  else act=`<div class="drawn wait" id="reel" aria-hidden="true"><div><p><b>${t(['Which squad is next?','এবার কোন দল?'])}</b><span>${num(1970)}–${num(2026)}</span></p></div></div><button class="btn" data-x="draw">${n?t(['Draw the next squad','পরের দল তুলুন']):t(['Draw a squad','একটি দল তুলুন'])}</button>`;
@@ -245,6 +247,30 @@ function step(n){
  page();document.querySelectorAll('.games details').forEach((d,i)=>d.open=!!was[i]);
  if(done){scrollTo(0,0);if(f)$('[data-x=again]').focus({preventScroll:true})}
  else{if(f)$(`[data-x=${f}]`)?.focus({preventScroll:true})}}
+/* ---------- leaderboard ----------
+   A finished eleven is sent once, by its places in squads.json. The database adds up the strength and keeps each player's best. */
+const total=()=>eleven().reduce((s,x)=>s+x[1][5],0);
+let board=null,posting=false;
+const nth=n=>{const e=n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th';return n+e};
+const stand=()=>g.sent&&board?.me?t([`Your best team is ${nth(board.me.place)} of ${board.players} on the leaderboard, with ${board.me.strength}.`,`লিডারবোর্ডে ${num(board.players)} জনের মধ্যে আপনার সেরা দল ${num(board.me.place)} নম্বরে, শক্তি ${num(board.me.strength)}।`]):'';
+const boardLink=()=>DB?`<p class="tip" id="stand" role="status">${stand()}</p><button class="btn line" data-x="board">${t(['See the leaderboard','লিডারবোর্ড দেখুন'])}</button>`:'';
+async function post(){
+ if(!DB||!ok()||posting||(g.sent&&board))return;
+ posting=true;const mine=g;
+ try{board=g.sent?await DB.board('get'):await DB.board('send',{team:{f:g.f,xi:g.xi}});if(g===mine){g.sent=1;keep()}}
+ catch(e){console.warn('Leaderboard:',e.message);const s=$('#stand');if(s)s.textContent=t(['The leaderboard could not be reached. Your team will be sent next time you open this page.','লিডারবোর্ডে যুক্ত হওয়া যায়নি। পরের বার এই পাতা খুললে আপনার দল পাঠানো হবে।'])}
+ finally{posting=false}
+ const s=$('#stand');if(s&&board&&g===mine&&g.sent)s.textContent=stand()}
+const clean=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function showBoard(){
+ const title=t(['Strongest teams','সবচেয়ে শক্তিশালী দল']),open=body=>panel(t(['Leaderboard','লিডারবোর্ড']),title,`<div class="board7">${body}</div>`);
+ open(`<p role="status">${t(['Getting the leaderboard…','লিডারবোর্ড আসছে…'])}</p>`);
+ try{board=await DB.board('get')}catch(e){console.warn('Leaderboard:',e.message);const b=$('#dlg[open] .board7');if(b)b.innerHTML=`<p role="alert">${t(LOST)}</p><button class="btn" data-x="board">${t(['Try again','আবার চেষ্টা করুন'])}</button>`;return}
+ if(!$('#dlg[open] .board7'))return;
+ const me=board.me,row=(p,n,no,s,own)=>`<li${own?' class="own"':''}><b>${num(p)}</b><i>${no?num(clean(no)):'–'}</i><span>${n?clean(n):t(['Player','খেলোয়াড়'])}${own?`<small>${t(['You','আপনি'])}</small>`:''}</span><strong>${num(s)}</strong></li>`;
+ $('#dlg .board7').innerHTML=`<p>${me?t([`You are ${nth(me.place)} of ${board.players}.`,`${num(board.players)} জনের মধ্যে আপনি ${num(me.place)} নম্বরে।`]):t(['Build a full team of 11 and you will be on this list.','১১ জনের দল গড়লেই আপনি এই তালিকায় আসবেন।'])}</p>
+ ${board.top.length?`<div class="heads" aria-hidden="true"><span>${t(['Place','স্থান'])}</span><span>${t(['No.','নম্বর'])}</span><span>${t(['Name','নাম'])}</span><span>${t(['Strength','শক্তি'])}</span></div><ol>${board.top.map(x=>row(x.place,x.name,x.number,x.strength,x.me)).join('')}</ol>${me&&!board.top.some(x=>x.me)?`<p class="fine">${t([`The list shows the top 50. Your best team has a strength of ${me.strength}.`,`তালিকায় প্রথম ৫০ জন আছেন। আপনার সেরা দলের শক্তি ${num(me.strength)}।`])}</p>`:''}`:''}
+ <p class="fine">${t(['Total team strength is the ratings of your 11 players added together. Each player’s strongest team counts. Others see only your shirt name, shirt number and strength.','আপনার ১১ জন খেলোয়াড়ের রেটিং যোগ করলে দলের মোট শক্তি হয়। প্রত্যেকের সবচেয়ে শক্তিশালী দলটি গোনা হয়। অন্যরা শুধু আপনার জার্সির নাম, নম্বর আর শক্তি দেখেন।'])}</p>`}
 /* ---------- playing a friend ----------
    room is what the server says about the room; pass is what this device remembers: the code and how many matches were watched. */
 const PASS='offside-room';
@@ -354,6 +380,7 @@ async function hand(text,url){
   try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);toast(['Copied. Paste it anywhere to share.','কপি হয়েছে। যেকোনো জায়গায় পেস্ট করে শেয়ার করুন।'])}}
   catch(e){if(e.name!=='AbortError')toast(['Could not share from this browser.','এই ব্রাউজার থেকে শেয়ার করা গেল না।'])}}
 const ACT={
+ board(){showBoard()},
  friend(){asking=true;page();scrollTo(0,0)},
  solo(){asking=false;wrong='';page();scrollTo(0,0)},
  async open(){const r=await call('open',{});if(r)settle(r)},
@@ -396,4 +423,4 @@ const ACT={
   const text=t([`My World Cup eleven went ${record(c)} in Offside. Can yours win all seven?`,`অফসাইডে আমার বিশ্বকাপ একাদশের ফল ${record(c)}। আপনার দল কি সাতে সাত করতে পারবে?`]);
   hand(text,url)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)ACT[b.dataset.x](b.dataset.v,+b.dataset.i)});
-return{page(){page();if(pass)peek()},forget(){clearTimeout(timer);clearTimeout(look);room=null;asking=false;watching=false;remember(null);g=blank();bestRun=null;hold=null;try{localStorage.removeItem(KEY)}catch{}}}}
+return{page(){page();if(pass)peek()},forget(){clearTimeout(timer);clearTimeout(look);room=null;asking=false;watching=false;remember(null);board=null;g=blank();bestRun=null;hold=null;try{localStorage.removeItem(KEY)}catch{}}}}

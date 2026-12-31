@@ -471,6 +471,8 @@ const DB=(()=>{
   async score(){
    flush();await idle();const r=must(await(await ready).from('quiz_scores').select('answered,correct'));
    return{answered:r.reduce((n,x)=>n+x.answered,0),correct:r.reduce((n,x)=>n+x.correct,0)}},
+  /* The game's leaderboard, for people with an account. See supabase/12_leaderboard.sql. */
+  board:async(fn,args)=>must(await(await ready).rpc('board_'+fn,args)),
   /* Two-player game rooms. See supabase/05_rooms.sql. */
   async room(fn,args){
    for(let again=0;;again++){
