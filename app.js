@@ -511,7 +511,7 @@ const Tactics=OffsideTactics({$,$$,t,reel,REELS});
 const PAGES={home:[home,['Home','হোম'],'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 9.5h3v5H3M21 9.5h-3v5h3"/><circle cx="12" cy="12" r="2.2"/>'],
 rules:[rules,['Rules','নিয়ম'],'<path d="M12 6.5C10 5 7 4.5 3 4.8V18c4-.3 7 .2 9 1.7 2-1.5 5-2 9-1.7V4.8c-4-.3-7 .2-9 1.7zM12 6.5v13.2"/>'],
 offside:[offside,['Offside 01','অফসাইড ০১'],'<path d="M6 3v18M6 4h13v9H6M12.5 4v9M6 8.5h13"/>'],
-/* the quiz is for people who are logged in */
+/* the quiz is for people who are logged in. It opens from the menu at the top right, not the main bar */
 referee:[()=>Account.in()?referee():Account.gate(),['Quiz','কুইজ'],'<circle cx="9" cy="14" r="5.5"/><circle cx="9" cy="14" r="1.5"/><path d="M9 8.5h12v4h-6.7M12 5.5V3M8 5.5L7 3.5"/>'],
 game:[()=>Seven.page(),['Game','খেলা'],'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.5H3.8c0 3.4 1.3 5 3.6 5.3M17 5.5h3.2c0 3.4-1.3 5-3.6 5.3M12 14v3.5M8 20h8M9.5 17.5h5"/>'],
 news:[news,['New','নতুন']],
@@ -537,7 +537,7 @@ function render(top){
  $('#lang-en').setAttribute('aria-pressed',!L);$('#lang-bn').setAttribute('aria-pressed',!!L);
  $('#foot').innerHTML=`<p>${t(['A plain-language guide with original drawings, based on the Laws of the Game 2026/27. It is not an official publication. In a match, the official text and the referee decide.','ফুটবলের আইন ২০২৬/২৭ অবলম্বনে সহজ ভাষার গাইড, ছবিগুলো নিজস্ব। এটি অফিসিয়াল প্রকাশনা নয়। ম্যাচে অফিসিয়াল নিয়ম ও রেফারির সিদ্ধান্তই চলবে।'])}</p><p><a href="https://www.theifab.com/documents">${t(['Official rule books, this season and past years (IFAB)','অফিসিয়াল নিয়মের বই, এই মৌসুম ও আগের বছরগুলো (IFAB)'])}</a></p><div class="links"><a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a><button data-do="forget">${t(['Delete my saved data','আমার সংরক্ষিত তথ্য মুছুন'])}</button></div><p class="credit">Football data provided by the Football-Data.org API. Lineups and match stats: Highlightly.</p>`;
  $('#nav').setAttribute('aria-label',t(['Main menu','মূল মেনু']));
- if($('#nav').dataset.lang!==String(L)){$('#nav').dataset.lang=L;$('#nav').innerHTML='<b aria-hidden="true"></b>'+Object.entries(PAGES).filter(([,p])=>p[2]).map(([k,p])=>`<a href="#${k}" data-tab="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></i><span>${t(p[1])}</span></a>`).join('')}
+ if($('#nav').dataset.lang!==String(L)){$('#nav').dataset.lang=L;$('#nav').innerHTML='<b aria-hidden="true"></b>'+Object.entries(PAGES).filter(([k,p])=>p[2]&&k!=='referee').map(([k,p])=>`<a href="#${k}" data-tab="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${p[2]}</svg></i><span>${t(p[1])}</span></a>`).join('')}
  tabs();
  Account.button();$('#more').setAttribute('aria-label',t(['All features and language','সব ফিচার ও ভাষা']));$('#foot').hidden=page()!=='home';
  {const a=$('#askref');a.hidden=!['rules','offside','law','news'].includes(page());a.innerHTML=BUBBLE+`<span>${t(['Ask the referee','রেফারিকে জিজ্ঞাসা'])}</span>`}
