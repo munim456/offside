@@ -46,7 +46,7 @@ function sort(text){
  if(/^(www\.)?dropbox\.com$/.test(h)){u.hostname='dl.dropboxusercontent.com';u.searchParams.delete('dl');u.searchParams.delete('raw')}
  return{kind:'file',url:u.href,name:[h.replace(/^www\./,''),h.replace(/^www\./,'')]}}
 function link(){
- const l=sort(TYPED.v);if(l.kind==='bad'){toast(t(['That is not a link. Copy the whole address, starting with https://','এটি লিংক নয়। https:// সহ পুরো ঠিকানাটি কপি করুন।']));return $('#link')?.focus()}
+ const l=sort(TYPED.v);if(l.kind==='bad'){toast(['That is not a link. Copy the whole address, starting with https://','এটি লিংক নয়। https:// সহ পুরো ঠিকানাটি কপি করুন।']);return $('#link')?.focus()}
  drop();if(l.kind==='file'){url=l.url;S=fresh({link:l});watch()}else{S=fresh({stage:'help',link:l});draw()}}
 function help(e){
  const l=S.link,n=t(l.name).replace(/[&<]/g,''),site=l.kind==='site',save=l.kind==='cloud';
@@ -146,7 +146,7 @@ async function demo(){
  drop();const me=job;busy=['Opening the example…','নমুনা খোলা হচ্ছে…'];part=.3;draw();
  try{const f=await fetch(DEMO);if(!f.ok)throw 0;const b=await f.blob();if(me!==job)return;busy='';url=URL.createObjectURL(b);S=fresh({demo:true});watch()}
  catch{if(me===job)fail(['The example did not load. Check your internet and try again.','নমুনা আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'])}}
-function fail(m){busy='';S=fresh();draw();toast(t(m))}
+function fail(m){busy='';S=fresh();draw();toast(m)}
 /* ---------- choosing ---------- */
 function drop(){if(url.startsWith('blob:'))URL.revokeObjectURL(url);url='';job++;busy='';mode='who';zoom=1;eye='clip'}
 async function chosen(e){
@@ -165,7 +165,7 @@ function tap(e){
  else if(k==='back'){job++;S=fresh({stage:'moment',at:S.at,demo:S.demo,link:S.link,start:S.start});mode='who';draw()}
  else if(k==='step'){v.pause();v.currentTime=Math.min(Math.max(0,v.currentTime+a/25),v.duration||60)}
  else if(k==='play'){if(v.paused){if(v.ended||v.currentTime>=v.duration-.05)v.currentTime=0;v.playbackRate=.25;v.play().catch(()=>{})}else v.pause()}
- else if(k==='go'){v.pause();if(v.readyState<2||v.seeking)return toast(t(['The clip is still opening. Try again in a moment.','ভিডিও এখনো খুলছে। একটু পরে আবার চাপুন।']));S.at=v.currentTime;look(v,v.videoWidth,v.videoHeight)}
+ else if(k==='go'){v.pause();if(v.readyState<2||v.seeking)return toast(['The clip is still opening. Try again in a moment.','ভিডিও এখনো খুলছে। একটু পরে আবার চাপুন।']);S.at=v.currentTime;look(v,v.videoWidth,v.videoHeight)}
  else if(k==='eye'){eye=a;if(a!=='clip')mode=S.auto?'':'who';draw();centre()}
  else if(k==='mode'){mode=a||'';eye='clip';if(a==='lines')zoom=1;draw();if(a==='lines')centre();const p=$('#vc .pic'),y=p.getBoundingClientRect().top-$('.top').offsetHeight-10;if(y<0)scrollBy({top:y,behavior:'smooth'})}
  else if(k==='zoom'){if(deep)deep.zoom(+a>0?1.35:1/1.35);else grow(zoom+ +a)}
@@ -196,7 +196,7 @@ async function look(src,w,h){
   S={...fresh({stage:'report',at:old.at,photo:old.photo,demo:old.demo,link:old.link}),W,H,pic:c,mask,people,who:-1,dir:1,balls,ball:AI.ballNear(balls,people)?.at||null,g:g?g.g.map(l=>l.map(p=>[...p])):[[[W*.35,H*.35],[W*.3,H*.8]],[[W*.65,H*.35],[W*.7,H*.8]]],lines:g?g.n:0,from:'pass',then:'plays',half:'opp',keeper:'no'};
   if(g)alone();
   mode=S.auto?'':g?'who':'lines';zoom=innerWidth<900?2:1;busy='';draw();centre()
- }catch(err){if(me!==job)return;console.warn('Offside check',err);busy='';S=url?fresh({stage:'moment',at:S.at,demo:S.demo,link:S.link}):fresh();draw();toast(t(err.message==='load'||!navigator.onLine?['The AI did not download. Check your internet and try again.','এআই ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:['The check stopped. Close other apps and try again.','যাচাই থেমে গেছে। অন্য অ্যাপ বন্ধ করে আবার চেষ্টা করুন।']))}}
+ }catch(err){if(me!==job)return;console.warn('Offside check',err);busy='';S=url?fresh({stage:'moment',at:S.at,demo:S.demo,link:S.link}):fresh();draw();toast(err.message==='load'||!navigator.onLine?['The AI did not download. Check your internet and try again.','এআই ডাউনলোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:['The check stopped. Close other apps and try again.','যাচাই থেমে গেছে। অন্য অ্যাপ বন্ধ করে আবার চেষ্টা করুন।'])}}
 /* ---------- who is who ---------- */
 const cam=()=>AI.camera(S.g,S.people,S.W,S.H);
 function roles(){
@@ -333,7 +333,7 @@ function hands(cv){
   if(mode==='ball'){S.ball=p;S.ballSet=true;return draw()}
   const d=o=>Math.hypot(Math.max(o.x0-p[0],0,p[0]-o.x1),Math.max(o.y0-p[1],0,p[1]-o.y1))+near(p,[(o.x0+o.x1)/2,(o.y0+o.y1)/2])*.05,i=S.people.map((o,n)=>n).sort((a,b)=>d(S.people[a])-d(S.people[b]))[0],o=S.people[i],hit=o&&d(o)<22*u();
   if(!mode)return;if(mode==='who'){if(hit)choose(i);return}
-  if(hit){if(i===S.who)return toast(t(['This is the player being checked.','এই খেলোয়াড়কেই যাচাই করা হচ্ছে।']));const all=['att','def','gk','out'];o.role=all[(all.indexOf(o.role)+1)%4];o.fixed=true}
+  if(hit){if(i===S.who)return toast(['This is the player being checked.','এই খেলোয়াড়কেই যাচাই করা হচ্ছে।']);const all=['att','def','gk','out'];o.role=all[(all.indexOf(o.role)+1)%4];o.fixed=true}
   else{const c=cam(),h=c?1.8*(p[1]-c.v[1])/c.up:AI.median(S.people.map(q=>q.y1-q.y0));if(!(h>4))return;S.people.push({x0:p[0]-h*.2,x1:p[0]+h*.2,y0:p[1]-h,y1:p[1],team:-1,role:'def',fixed:true,s:1})}
   if(!S.keeperSet)S.keeper=S.people.some(q=>q.role==='gk')?'yes':'no';draw()}}
 /* ---------- the report as one picture ---------- */
@@ -358,7 +358,7 @@ async function share(){
  if(deep)deep.draw();
  const blob=await new Promise(f=>p.toBlob(f,'image/jpeg',.9)),file=new File([blob],'offside-report.jpg',{type:'image/jpeg'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],text})}catch{}return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(t(['The report picture is saved.','রিপোর্টের ছবি সেভ হয়েছে।']))}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(['The report picture is saved.','রিপোর্টের ছবি সেভ হয়েছে।'])}
 /* a screenshot pasted on a computer */
 addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]].find(f=>f.type.startsWith('image/'));if(f&&$('#clip')){e.preventDefault();take(f)}});
 addEventListener('resize',()=>S.stage==='report'&&!busy&&(deep?deep.draw():size()));
