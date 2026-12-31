@@ -150,9 +150,15 @@ function home(){
  <section class="band" id="install" hidden></section>`;
  $('#find').addEventListener('input',search);installCard();passing();Scores.start();
  const v=$('.open video'),b=$('.open .hold'),show=()=>{b.dataset.on=v.paused?'':'1';b.setAttribute('aria-label',v.paused?t(['Play the film','ভিডিও চালান']):t(['Pause the film','ভিডিও থামান']))};
- v.muted=true;v.onplay=v.onpause=show;b.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();$('.open .redo').onclick=()=>{v.currentTime=0;v.play().catch(()=>{})};show();
- /* the film rests while it is off the screen */
- let own=false;new IntersectionObserver(([e],io)=>{if(!v.isConnected)return io.disconnect();if(!e.isIntersecting&&!v.paused){own=true;v.pause()}else if(e.isIntersecting&&own){own=false;v.play().catch(()=>{})}},{threshold:.1}).observe(v)}
+ /* the film never stops by itself: only its own button pauses it. When the phone pauses it (another app, a call, battery saver), it starts again by itself or at the next tap.
+    It rests while it is far off the screen and is moving again before it comes back */
+ let held=Art.calm(),near=true;const off=new AbortController(),on={signal:off.signal,passive:true};
+ const go=()=>{if(!v.isConnected)return off.abort();if(!held&&near&&!document.hidden&&v.paused)v.play().catch(()=>{})};
+ v.muted=true;v.onplay=show;v.onpause=()=>{show();setTimeout(go,300)};v.oncanplay=v.onended=go;
+ b.onclick=()=>{held=!v.paused;held?v.pause():go()};$('.open .redo').onclick=()=>{held=false;v.currentTime=0;go()};show();
+ document.addEventListener('visibilitychange',go,on);for(const k of['pageshow','focus'])addEventListener(k,go,on);
+ for(const k of['touchend','click'])document.addEventListener(k,e=>{if(!e.target.closest?.('.open .again'))go()},on);
+ new IntersectionObserver(([e],io)=>{if(!v.isConnected)return io.disconnect();near=e.isIntersecting;near?go():v.pause()},{rootMargin:'300px 0px'}).observe(v)}
 /* the ball is passed around the home pitch from one rule to the next */
 function passing(){
  const cv=$('.map canvas'),pins=$$('.map button'),wide=WIDE.matches,to=[7,4,3,5,2,6,8,10,11,9];let hit=-1;
