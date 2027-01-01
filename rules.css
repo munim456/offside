@@ -67,7 +67,7 @@
 .law-kickoff .facts{gap:0}.law-kickoff .facts li{padding:14px 0}.law-kickoff .facts li+li{border-top:3px solid #ffffff4d}
 .law-kickoff .words{perspective:1400px;gap:10px}
 .law-kickoff .qa{gap:0;width:100%;padding:0;transform-style:preserve-3d;transition:transform .6s var(--glide)}.law-kickoff .qa[aria-expanded=true]{transform:rotateX(180deg)}
-.law-kickoff .face{position:relative;grid-area:1/1;display:grid;align-content:center;height:100%;min-height:80px;padding:13px 14px;border-radius:26px;background:linear-gradient(#ffd760,#f7bd22);color:var(--on);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.law-kickoff .face{position:relative;grid-area:1/1;display:grid;align-content:center;height:100%;min-height:80px;padding:13px 14px;border-radius:26px;background:linear-gradient(#fff,#f3e3e7);color:var(--on);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .law-kickoff .face b{padding-right:29px;font-size:19px;line-height:1.2;font-stretch:86%;font-weight:800}
 .law-kickoff .face:first-child::after{content:"";position:absolute;right:20px;top:50%;width:22px;height:22px;margin-top:-11px;border:3px solid;border-right-color:#0000;border-radius:50%;rotate:45deg}
 .law-kickoff .reply{transform:rotateX(180deg);background:var(--ink);line-height:1.45}
@@ -88,7 +88,7 @@
 /* fouls: no card, yellow card, red card */
 .cases{display:grid;gap:8px}
 .law-fouls .cases{grid-template-columns:repeat(3,minmax(0,1fr))}.law-fouls .cases li{display:grid;align-content:end;min-height:112px;padding:10px;border-radius:10px;background:var(--ink);color:var(--on);font-weight:700;line-height:1.25;font-size:14px}
-.law-fouls .cases li:nth-child(2){background:var(--card)}.law-fouls .cases li:nth-child(3){background:var(--red);color:#fff}
+.law-fouls .cases li:nth-child(2){background:#f9c83a}.law-fouls .cases li:nth-child(3){background:var(--red);color:#fff}
 .law-fouls .words{gap:0}.law-fouls .qa{padding:14px 0;gap:8px;justify-items:start}.law-fouls .qa h3{padding:6px 10px;border-radius:5px;background:var(--ink);color:var(--on);rotate:-1.2deg}.law-fouls .qa:nth-child(even) h3{rotate:1deg}
 
 /* free kicks: direct and indirect side by side, then a wall */

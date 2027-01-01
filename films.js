@@ -5,7 +5,7 @@
      b: the ball [[time, x, y, height, curve], ...], m: marks on the grass and labels, o: a drawing without the pitch} */
 const Film=(()=>{
 const {clamp,mix,ease,out,calm}=Art;
-const RED='#e0241c',GOOD='#1d8f4a',GOLD='#f9c83a',CREAM='#fff5ef',INK='#2b0811';
+const RED='#e0241c',GOOD='#1d8f4a',GOLD='#ffffff',CREAM='#fff5ef',INK='#2b0811';
 const LOOK={bad:[RED,'#fff'],good:[GOOD,'#fff'],gold:[GOLD,INK],plain:[CREAM,INK]};
 const IDLE={us:'us_stand0',them:'them_stand180',gk:'gk_ready',ref:'ref_stand',as:'as_down'};
 const pic=n=>{const i=new Image;i.src='art/'+n+'.webp';i.onload=Art.again;return i},PIC={},get=n=>PIC[n]??=pic(n),ready=i=>i.complete&&i.naturalWidth;
@@ -16,7 +16,7 @@ field:[
 {v:'wide',c:['The pitch is a rectangle. The two long sides are called touchlines. The two short sides are called goal lines.','মাঠ একটি আয়তক্ষেত্র। লম্বা দুই পাশকে বলে টাচলাইন। ছোট দুই পাশকে বলে গোললাইন।'],
  m:[['path',[[0,0],[0,105],[68,105],[68,0],[0,0]],.2,2.4],['tag',['Touchline, 90 to 120 m','টাচলাইন, ৯০ থেকে ১২০ মি.'],4,52,'gold',1.4],['tag',['Goal line, 45 to 90 m','গোললাইন, ৪৫ থেকে ৯০ মি.'],40,14,'plain',2.4]]},
 {v:'wide',z:[34,14,2.1],c:['The big box is the penalty area. It goes 16.5 m into the pitch. The small box inside it is the goal area, 5.5 m deep.','বড় বক্সটি পেনাল্টি এলাকা। এটি মাঠের ভেতরে ১৬.৫ মিটার। ভেতরের ছোট বক্সটি গোল এলাকা, গভীরতা ৫.৫ মিটার।'],
- m:[['area',13.84,0,54.16,16.5,'#f9c83a66',.4],['area',24.84,0,43.16,5.5,'#ffffff77',2.2],['tag',['Penalty area','পেনাল্টি এলাকা'],50,9,'gold',.8],['tag',['Goal area','গোল এলাকা'],27,3,'plain',2.6]]},
+ m:[['area',13.84,0,54.16,16.5,'#ffffff66',.4],['area',24.84,0,43.16,5.5,'#ffffff77',2.2],['tag',['Penalty area','পেনাল্টি এলাকা'],50,9,'gold',.8],['tag',['Goal area','গোল এলাকা'],27,3,'plain',2.6]]},
 {z:[34,-1,2.5],c:['The goal is 7.32 m wide and 2.44 m high. The posts and the crossbar must be white.','গোলপোস্ট ৭.৩২ মিটার চওড়া ও ২.৪৪ মিটার উঁচু। পোস্ট ও ক্রসবার সাদা হতে হবে।'],
  a:[['gk',[[0,34,1.2]]]],m:[['dist',[30.3,2.4],[37.7,2.4],'7.32 m',.5],['dist',[39.6,0,0],[39.6,0,5.4],'2.44 m',1.6]]},
 {z:[25,16,2.2],c:['A line is part of the box it marks. A foul on the line of the penalty area is inside the box, so it is a penalty.','দাগ তার বক্সেরই অংশ। পেনাল্টি এলাকার দাগের ওপর ফাউল হলে সেটি বক্সের ভেতরেই ধরা হয়, তাই পেনাল্টি।'],
@@ -138,7 +138,7 @@ freekick:[
  a:[['us',[[0,42,29]]],['them',[[0,34.6,17.4]],{p:[[0,'them_wall']]}],['them',[[0,36.8,16.8]],{p:[[0,'them_wall']]}],['them',[[0,39,16.4]],{p:[[0,'them_wall']]}],['us',[[0,46,16]],{ring:1}]],b:[[0,40,26]],m:[['circle',40,26,9.15,.4],['dist',[40,26],[38.6,17],'9.15 m',.8],['dist',[40.2,18],[44.6,18],'1 m',2.4]]}],
 penalty:[
 {z:[34,11,1.8],c:['If a defender makes a direct free kick foul inside their own penalty area, the other team gets a penalty.','ডিফেন্ডার নিজের পেনাল্টি এলাকায় প্রত্যক্ষ ফ্রি কিকের ফাউল করলে অন্য দল পেনাল্টি পায়।'],
- a:[['us',[[0,24,20],[1.6,31,11]],{p:[[1.6,'us_fall90'],[2.4,'us_down90']]}],['them',[[0,40,8],[1.3,35,10.4],[1.9,33,11]],{p:[[1.2,'!them_slide90',1],[3,'them_stand180']]}],['gk',[[0,34,1.4]]],['ref',[[0,44,18]],{p:[[2,'ref_whistle'],[3,'ref_point',1]]}]],b:[[0,25.4,18.8],[1.6,32.6,9.4],[2.6,38,5]],m:[['area',13.84,0,54.16,16.5,'#f9c83a40',.2],['tag',['Penalty','পেনাল্টি'],34,6,'bad',2.6]]},
+ a:[['us',[[0,24,20],[1.6,31,11]],{p:[[1.6,'us_fall90'],[2.4,'us_down90']]}],['them',[[0,40,8],[1.3,35,10.4],[1.9,33,11]],{p:[[1.2,'!them_slide90',1],[3,'them_stand180']]}],['gk',[[0,34,1.4]]],['ref',[[0,44,18]],{p:[[2,'ref_whistle'],[3,'ref_point',1]]}]],b:[[0,25.4,18.8],[1.6,32.6,9.4],[2.6,38,5]],m:[['area',13.84,0,54.16,16.5,'#ffffff40',.2],['tag',['Penalty','পেনাল্টি'],34,6,'bad',2.6]]},
 {z:[34,12,1.5],c:['The ball goes on the spot, 11 m from goal. Everyone except the kicker and the goalkeeper waits outside the box and behind the ball.','বল বসে গোল থেকে ১১ মিটার দূরের স্পটে। কিকার ও গোলরক্ষক ছাড়া সবাই বক্সের বাইরে, বলের পেছনে থাকে।'],
  a:[['us',[[0,32,16.4]],{ring:1}],['gk',[[0,34,0]]],['us',[[0,22,21]]],['them',[[0,27,22]]],['them',[[0,42,22]]],['us',[[0,47,21]]]],b:[[0,34,11]],m:[['dist',[34,10.6],[34,.4],'11 m',.5],['path',[[13.84,0],[13.84,16.5],[54.16,16.5],[54.16,0]],1.2,1]]},
 {z:[34,7,2],c:['The goalkeeper must have at least part of one foot on the goal line, or behind it, when the ball is kicked.','কিকের মুহূর্তে গোলরক্ষকের অন্তত এক পায়ের কিছু অংশ গোললাইনের ওপর বা পেছনে থাকতে হবে।'],
@@ -147,7 +147,7 @@ penalty:[
  a:[['us',[[0,30,19],[1.6,31.8,12.6]],{p:[[1.6,'us_back0'],[1.8,'us_kick0'],[2.8,'us_stand0']]}],['gk',[[0,34,0],[.9,34,0],[1.7,34,4]],{p:[[2,'!gk_dive']],slide:[2,-1.6]}],['ref',[[0,45,10]],{p:[[2.8,'ref_whistle',1]]}]],b:[[0,34,11],[1.8,34,11],[2.3,36,4.4,2],[3.1,41,10]],m:[['path',[[28,0],[40,0]],0,.6],['tag',['Too early','আগেই এগিয়েছে'],27,5,'bad',1.7,3],['tag',['Kick again','আবার কিক'],34,3,'bad',3.1]]}],
 throwin:[
 {z:[8,20,2],c:['When all of the ball goes over the touchline, the team that did not touch it last gets a throw-in.','পুরো বল টাচলাইন পেরোলে, যে দল শেষে ছোঁয়নি তারা থ্রো-ইন পায়।'],
- a:[['them',[[0,12,20]],{p:[[.6,'them_kick90',1],[1.3,'them_stand180']]}],['us',[[0,14,28],[2,14,28],[4.4,1,20]]],['as',[[0,-3,28]],{p:[[2,'as_side']]}]],b:[[0,10.4,19.4],[.7,10.4,19.4],[1.9,-3,16.4]],m:[['tag',['Yellow’s throw','হলুদ দলের থ্রো'],9,12,'gold',2.2]]},
+ a:[['them',[[0,12,20]],{p:[[.6,'them_kick90',1],[1.3,'them_stand180']]}],['us',[[0,14,28],[2,14,28],[4.4,1,20]]],['as',[[0,-3,28]],{p:[[2,'as_side']]}]],b:[[0,10.4,19.4],[.7,10.4,19.4],[1.9,-3,16.4]],m:[['tag',['White’s throw','সাদা দলের থ্রো'],9,12,'gold',2.2]]},
 {z:[4,20,2.8],c:['Face the pitch. Keep part of both feet on the line or behind it. Throw with both hands from behind and over your head.','মাঠের দিকে মুখ করুন। দুই পায়ের কিছু অংশ দাগে বা দাগের বাইরে রাখুন। দুই হাতে, মাথার পেছন থেকে ওপর দিয়ে ছুড়ুন।'],
  a:[['us',[[0,-.8,20]],{p:[[0,'us_throw90'],[2.4,'us_thrown90'],[3.2,'us_stand0']]}],['them',[[0,9,17]]]],b:[[0,.2,19.4,6.4],[2.4,.2,19.4,6.4],[3.7,16,13,0,2]],m:[['path',[[0,40],[0,0]],0,.5],['tag',['Both hands','দুই হাতে'],5,13.6,'good',.6],['tag',['Feet on or behind the line','পা দাগে বা বাইরে'],5,24.5,'good',1.4]]},
 {z:[4,20,2.8],c:['One foot in the air, or only one hand? That is a wrong throw, and the other team takes it instead.','এক পা শূন্যে, বা এক হাতে ছোড়া? সেটি ভুল থ্রো। তখন অন্য দল থ্রো নেয়।'],
@@ -202,7 +202,7 @@ function under(F,m,u,w){
   const P=a[0],L=P.slice(1).map((p,i)=>Math.hypot(p[0]-P[i][0],p[1]-P[i][1]));let left=L.reduce((s,n)=>s+n,0)*q;const R=[P[0]];
   for(let i=0;i<L.length&&left>0;i++){const s=Math.min(1,left/L[i]);R.push([mix(P[i][0],P[i+1][0],s),mix(P[i][1],P[i+1][1],s)]);left-=L[i]}
   F.stroke(R,GOLD,2.6*W)}
- if(k==='circle'){const q=out(clamp((u-a[3])/.7));if(q>0){const p=[];for(let i=0;i<=56;i++){const t=i/56*2*Math.PI*q;p.push([a[0]+a[2]*Math.cos(t),a[1]+a[2]*Math.sin(t)])}if(q===1)F.shape(p,'#f9c83a2e');F.stroke(p,GOLD,2*W,[5*W,5*W])}}
+ if(k==='circle'){const q=out(clamp((u-a[3])/.7));if(q>0){const p=[];for(let i=0;i<=56;i++){const t=i/56*2*Math.PI*q;p.push([a[0]+a[2]*Math.cos(t),a[1]+a[2]*Math.sin(t)])}if(q===1)F.shape(p,'#ffffff2e');F.stroke(p,GOLD,2*W,[5*W,5*W])}}
  if(k==='dist'){const q=out(clamp((u-a[3])/.6)),[p,r]=a;if(q>0){const e=[0,1,2].map(i=>mix(p[i]||0,r[i]||0,q));F.stroke([p,e],'#2b0811aa',4.4*W);F.stroke([p,e],'#fff',2.2*W)}}
  if(k==='screen'){const [x,y]=F.px(a[0],a[1]),s=F.unit(a[0],a[1]);const c=F.c;c.fillStyle='#1a0509';c.fillRect(x-s*.3,y-s*4,s*.6,s*4);c.beginPath();c.roundRect(x-s*3,y-s*8,s*6,s*4.4,s*.5);c.fill();c.fillStyle='#2f9c55';c.fillRect(x-s*2.6,y-s*7.6,s*5.2,s*3.6);c.fillStyle='#fff';c.beginPath();c.moveTo(x-s*.6,y-s*6.8);c.lineTo(x+s*.9,y-s*5.8);c.lineTo(x-s*.6,y-s*4.8);c.fill()}}
 /* labels are drawn at screen size, so the zoom does not change them */
@@ -221,7 +221,7 @@ function over(c,w,h,P,m,u){
  if(k==='count'){const [from,t0,t1,X,Y]=a;if(u<t0)return;const q=clamp((u-t0)/(t1-t0)),[x,y]=P(X,Y),n=Math.min(from,Math.floor(q*from)+1);dial(c,clamp(x,40,w-40),clamp(y,40,h-40),clamp(w/13,26,44),q,N(n),q>=1?RED:GOLD)}
  if(k==='clock'){const [X,Y,t0,t1]=a;if(u<t0)return;const q=clamp((u-t0)/(t1-t0)),[x,y]=P(X,Y);dial(c,clamp(x,40,w-40),clamp(y,40,h-40),clamp(w/13,26,44),q,N(q>=1?'1:00':'0:'+String(Math.floor(q*60)).padStart(2,'0')))}
  if(k==='puff'){const q=(u-a[2])/.5;if(q<=0||q>=1)return;const [x,y]=P(a[0],a[1],a[3]||1);c.save();c.globalAlpha=1-q;c.strokeStyle='#fff';c.lineWidth=3;for(let i=0;i<9;i++){const t=i*.698,r=w*.02+q*w*.055;c.beginPath();c.moveTo(x+Math.cos(t)*r*.55,y+Math.sin(t)*r*.55);c.lineTo(x+Math.cos(t)*r,y+Math.sin(t)*r);c.stroke()}c.restore()}
- if(k==='coin'&&u>a[2]){const q=clamp((u-a[2])/1.8),[x,y]=P(a[0],a[1],3+16*q*(1-q)),r=w*.024,s=Math.abs(Math.cos(q*22));c.beginPath();c.ellipse(x,y,r,Math.max(2,r*(q===1?.62:s)),0,0,7);c.fillStyle=GOLD;c.fill();c.strokeStyle='#a87506';c.lineWidth=2;c.stroke()}}
+ if(k==='coin'&&u>a[2]){const q=clamp((u-a[2])/1.8),[x,y]=P(a[0],a[1],3+16*q*(1-q)),r=w*.024,s=Math.abs(Math.cos(q*22));c.beginPath();c.ellipse(x,y,r,Math.max(2,r*(q===1?.62:s)),0,0,7);c.fillStyle=GOLD;c.fill();c.strokeStyle='#7d6a70';c.lineWidth=2;c.stroke()}}
 /* ---------- whole teams ---------- */
 const TEAM=[[34,103],[12,88],[26,91],[42,91],[56,88],[14,72],[28,75],[40,75],[54,72],[27,58],[41,58]];
 const squad=(kind,u)=>kind==='play'||kind==='leave'?plain('ready',9).map((p,i)=>{
@@ -273,7 +273,7 @@ tv(c,w,h,u,F0){room(c,w,h);const W=w*.8,H=W/1.62,x=(w-W)/2,y=h*.08;c.fillStyle='
 shootout(c,w,h,u){
  pitch(c,w,h,{z:[34,6,1.9],a:[['us',[[0,31.8,12.6]],{p:[[0,'us_back0'],[.5,'us_kick0']]}],['gk',[[0,34,0]],{p:[[.6,'!gk_dive',Math.floor(u/1.2)%2]],slide:[.6,Math.floor(u/1.2)%2?-2.6:2.6]}]],b:[[0,34,11],[.5,34,11],[.95,Math.floor(u/1.2)%2?31.6:36.4,-1.8,1.4]]},u%1.2,null);
  const A=[1,1,0,1,1],B=[1,0,1,1,0],n=Math.floor(u/.62),s=clamp(w/17,20,38),x=w/2-s*2.7;c.fillStyle='#1c040be8';c.beginPath();c.roundRect(w/2-s*5,h-s*4.1,s*10,s*3.7,s*.5);c.fill();
- [[A,'#fbc62c',T(['Yellow','হলুদ'])],[B,'#7f9dff',T(['Blue','নীল'])]].forEach(([r,col,name],j)=>{const y=h-s*(j?1.25:2.95);big(c,name,x-s*.4,y,s*.62,col,'right');let g=0;r.forEach((v,i)=>{const on=i*2+j<n;if(on)g+=v;c.beginPath();c.arc(x+s*.6+i*s*1.05,y,s*.38,0,7);c.fillStyle=on?v?GOOD:RED:'#ffffff2e';c.fill()});big(c,N(g),w/2+s*4.15,y,s*.95)})}};
+ [[A,'#ffffff',T(['White','সাদা'])],[B,'#7f9dff',T(['Blue','নীল'])]].forEach(([r,col,name],j)=>{const y=h-s*(j?1.25:2.95);big(c,name,x-s*.4,y,s*.62,col,'right');let g=0;r.forEach((v,i)=>{const on=i*2+j<n;if(on)g+=v;c.beginPath();c.arc(x+s*.6+i*s*1.05,y,s*.38,0,7);c.fillStyle=on?v?GOOD:RED:'#ffffff2e';c.fill()});big(c,N(g),w/2+s*4.15,y,s*.95)})}};
 /* ---------- the pitch with its camera ---------- */
 const AR=1.42;
 function pitch(c,w,h,s,u,prev){
@@ -351,10 +351,10 @@ function open(root,key,t,num){
   still(j,at,a){from=null;i=j;u=at;going=false;if(sim){claim(a);sim.jump()}show();settle=2;st.kick()}}}
 /* one moment of one step, for still pictures */
 const still=(c,w,h,key,i,u)=>{const s=FILMS[key][i];s.o?DRAW[s.o](c,w,h,u):pitch(c,w,h,s,u,null)};
-/* the ten kicks of a shoot-out: a gold ball for a goal, a cross for a miss */
+/* the ten kicks of a shoot-out: a white ball for a goal, a cross for a miss */
 function pips(c,w,h,[ta,tb],u,N){const r=clamp(w/44,8,13),x0=w/2-r*2.7*2,y=r*2.2,A=[1,0,1,1,u>ta?1:-1],B=[1,1,0,1,u>tb?0:-1];
  c.save();c.fillStyle='#17040ae0';c.beginPath();c.roundRect(x0-r*5.4,y-r*1.6,r*21.4,r*6.2,r);c.fill();
- [A,B].forEach((t,j)=>{const yy=y+j*r*2.9;c.beginPath();c.arc(x0-r*3.2,yy,r*.95,0,7);c.fillStyle=j?'#2a55e0':'#f9c83a';c.fill();
+ [A,B].forEach((t,j)=>{const yy=y+j*r*2.9;c.beginPath();c.arc(x0-r*3.2,yy,r*.95,0,7);c.fillStyle=j?'#2a55e0':'#ffffff';c.fill();
   t.forEach((v,i)=>{const x=x0+i*r*2.7;c.beginPath();c.arc(x,yy,r*.95,0,7);if(v===1){c.fillStyle='#22a45d';c.fill()}else{c.strokeStyle=v?'#ffffff70':'#e0241c';c.lineWidth=2;if(v===0){c.fillStyle='#e0241c';c.fill();c.strokeStyle='#fff';c.beginPath();c.moveTo(x-r*.4,yy-r*.4);c.lineTo(x+r*.4,yy+r*.4);c.moveTo(x+r*.4,yy-r*.4);c.lineTo(x-r*.4,yy+r*.4)}c.stroke()}});
   c.fillStyle='#fff';c.font=`800 ${r*1.7}px "Anek Bangla",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(N(t.filter(v=>v===1).length),x0+r*14,yy+1)});c.restore()}
 return{FILMS,open,fromPlay,still,where,label,dial,squad,pips}})();

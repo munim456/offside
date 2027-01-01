@@ -5,7 +5,7 @@
    that website allows it, which YouTube, Facebook and the like do not. For those the page explains the screenshot way instead. */
 function OffsideCheck({$,$$,t,num,toast,bn}){
 const AI=OffsideAI,OW=OffsideWatch,MAX=1920,RATE=12.5,LONG=20,DEMO='art/check-demo.mp4';
-const COL={att:'#f9c83a',def:'#5b86ff',gk:'#f2549b',out:'#ffffff80'};
+const COL={att:'#ffffff',def:'#5b86ff',gk:'#f2549b',out:'#ffffff80'};
 let S=null,url='',busy='',part=0,job=0,mode='who',zoom=1,eye='clip';
 const fresh=(o={})=>({stage:'pick',name:'',demo:false,at:0,...o});
 S=fresh();
@@ -85,7 +85,7 @@ async function watch(){
   const k=Math.min(1,MAX/Math.max(v.videoWidth,v.videoHeight)),from=S.start||0,till=Math.min(all,from+LONG);W=Math.round(v.videoWidth*k);H=Math.round(v.videoHeight*k);
   await OW.load();if(!on())return;
   const[c,x]=canvas(W,H),[a,ax]=canvas(480,Math.round(480*H/W)),[b,bx]=canvas(8,8),part_=cutter(c),shots=[];ax.imageSmoothingQuality=bx.imageSmoothingQuality='high';
-  const look=async at=>{await jump(v,at);x.drawImage(v,0,0,W,H)},live=s=>{const l=$('#live');if(!l)return;const w=Math.min(960,W),q=w/W;if(l.width!==w){l.width=w;l.height=Math.round(H*q)}const y=l.getContext('2d');y.drawImage(c,0,0,l.width,l.height);if(!s)return;y.lineWidth=1.5;y.strokeStyle='#fff';for(const p of s.people)y.strokeRect(p.x0*q,p.y0*q,(p.x1-p.x0)*q,(p.y1-p.y0)*q);const o=s.balls[0];if(o&&o.s>.4){y.strokeStyle='#f9c83a';y.lineWidth=2.5;y.beginPath();y.arc(o.x*q,o.y*q,8,0,7);y.stroke()}};
+  const look=async at=>{await jump(v,at);x.drawImage(v,0,0,W,H)},live=s=>{const l=$('#live');if(!l)return;const w=Math.min(960,W),q=w/W;if(l.width!==w){l.width=w;l.height=Math.round(H*q)}const y=l.getContext('2d');y.drawImage(c,0,0,l.width,l.height);if(!s)return;y.lineWidth=1.5;y.strokeStyle='#fff';for(const p of s.people)y.strokeRect(p.x0*q,p.y0*q,(p.x1-p.x0)*q,(p.y1-p.y0)*q);const o=s.balls[0];if(o&&o.s>.4){y.strokeStyle='#ffffff';y.lineWidth=2.5;y.beginPath();y.arc(o.x*q,o.y*q,8,0,7);y.stroke()}};
   /* how tall people are in this clip decides the size the pictures are read at */
   let tall=0;for(const f of[.02,.35,.7]){await look(from+(till-from)*f);if(!on())return;live();const im=x.getImageData(0,0,W,H),p=(await AI.find(W,H,part_)).filter(q=>!q.ball&&AI.onPitch(im,q));if(!on())return;if(p.length>3){tall=AI.median(p.map(q=>q.y1-q.y0));break}}
   if(!tall){S.stage='unsure';S.why='people';return draw()}
@@ -266,7 +266,7 @@ function report(e){
  <div class="near"><div class="seg">${!mode?'':mode==='who'?`<button data-vc="next:-1">${t(['Previous','আগের জন'])}</button><button data-vc="next:1">${t(['Next','পরের জন'])}</button>`:`<button data-vc="mode:${S.auto?'':'who'}">${t(['Done','হয়ে গেছে'])}</button>`}<button data-vc="zoom:-1" aria-label="${t(['Zoom out','ছোট করুন'])}">−</button><button data-vc="zoom:1" aria-label="${t(['Zoom in','বড় করুন'])}">+</button></div>
  ${!mode||mode==='who'&&!S.auto?'':`<p class="say">${t(HINT[mode])}</p>`}
  <p class="fine">${eye==='clip'?'':t(drawn)+' '}${t(['Pinch or use − and + to zoom. Drag to move.','দুই আঙুলে বা − ও + দিয়ে ছোট-বড় করুন। টেনে সরান।'])}</p>
- ${S.who<0?'':`<div class="key">${[['att',['Attackers','আক্রমণকারী']],['def',['Defenders','ডিফেন্ডার']],['gk',['Goalkeeper','গোলরক্ষক']]].map(([k,l])=>`<span><i style="background:${COL[k]}"></i>${t(l)}</span>`).join('')}${r.need?'':[['#f9c83a',['Player checked','যাচাই করা খেলোয়াড়']],['#ff2f4f',r.by==='ball'?['Offside line: the ball','অফসাইড লাইন: বল']:['Offside line','অফসাইড লাইন']]].map(([c,l])=>`<span><i class="bar" style="background:${c}"></i>${t(l)}</span>`).join('')}</div>`}</div>
+ ${S.who<0?'':`<div class="key">${[['att',['Attackers','আক্রমণকারী']],['def',['Defenders','ডিফেন্ডার']],['gk',['Goalkeeper','গোলরক্ষক']]].map(([k,l])=>`<span><i style="background:${COL[k]}"></i>${t(l)}</span>`).join('')}${r.need?'':[['#ffffff',['Player checked','যাচাই করা খেলোয়াড়']],['#ff2f4f',r.by==='ball'?['Offside line: the ball','অফসাইড লাইন: বল']:['Offside line','অফসাইড লাইন']]].map(([c,l])=>`<span><i class="bar" style="background:${c}"></i>${t(l)}</span>`).join('')}</div>`}</div>
  ${r.need?`<div class="call warn" role="status"><strong>${t(r.need==='lines'?['Set the pitch lines','মাঠের দাগ বসান']:r.need==='who'?['Tap the player to check','যাকে যাচাই করবেন, তাকে ট্যাপ করুন']:['Mark a defender','একজন ডিফেন্ডার চিহ্নিত করুন'])}</strong><p>${t(r.need==='lines'?['The AI is not sure which way the pitch runs. Drag the two red lines onto pitch lines or grass stripes that run side to side.','মাঠ কোন দিকে গেছে, এআই নিশ্চিত নয়। লাল দাগ দুটি টেনে মাঠের আড়াআড়ি দাগ বা ঘাসের ডোরার ওপর বসান।']:r.need==='who'?['That is the one who gets the pass. The AI then writes the report.','অর্থাৎ যে পাস পেয়েছে। তারপর এআই রিপোর্ট লিখবে।']:['Choose “Teams” and tap the defenders until their boxes are blue.','“দল” বেছে ডিফেন্ডারদের ওপর ট্যাপ করুন, যতক্ষণ না বক্স নীল হয়।'])}</p></div>`
  :`<div class="call ${s[0]}" role="status"><strong>${t(s[1])}</strong><p>${t(s[2])}</p></div>`}
  ${S.auto?'':`<div class="fix"><fieldset><legend>${t(['Something wrong? Fix it here','কিছু ভুল? এখানে ঠিক করুন'])}</legend>${tools()}</fieldset></div>`}</div>
@@ -301,7 +301,7 @@ function paint(x,u,clean){
   const o=document.createElement('canvas');o.width=S.W;o.height=S.H;const y=o.getContext('2d');
   if(r.line){
    const[a,b]=across(c,r.line),far=S.dir>0?S.W*9:-S.W*9;y.fillStyle='#d6183c55';y.beginPath();y.moveTo(...a);y.lineTo(a[0]+far,a[1]);y.lineTo(b[0]+far,b[1]);y.lineTo(...b);y.fill();
-   const l=(p,col,w)=>{const[s,e]=across(c,p);y.strokeStyle=col;y.lineWidth=w*u;y.beginPath();y.moveTo(...s);y.lineTo(...e);y.stroke()};l(r.at,'#f9c83a',2.5);l(r.line,'#ff2f4f',3)}
+   const l=(p,col,w)=>{const[s,e]=across(c,p);y.strokeStyle=col;y.lineWidth=w*u;y.beginPath();y.moveTo(...s);y.lineTo(...e);y.stroke()};l(r.at,'#ffffff',2.5);l(r.line,'#ff2f4f',3)}
   else{y.strokeStyle='#ffffff90';y.lineWidth=u;for(let i=-2;i<4;i+=.125){const[s,e]=across(c,[S.W*i,S.H]);y.beginPath();y.moveTo(...s);y.lineTo(...e);y.stroke()}}
   y.globalCompositeOperation='destination-in';y.drawImage(S.mask,0,0);x.drawImage(o,0,0)}
  S.people.forEach((p,i)=>{const on=i===S.who,sec=p===r.second&&r.v;if(p.role==='out'&&clean)return;x.strokeStyle='#0008';x.lineWidth=(on||sec?5:3.5)*u;x.strokeRect(p.x0,p.y0,p.x1-p.x0,p.y1-p.y0);x.strokeStyle=S.who<0?['#fff','#fff'][p.team]||COL.out:COL[p.role];x.lineWidth=(on||sec?3:1.5)*u;x.strokeRect(p.x0,p.y0,p.x1-p.x0,p.y1-p.y0)});
@@ -344,7 +344,7 @@ async function share(){
  const W=1080,pad=48,p=document.createElement('canvas'),x=p.getContext('2d'),font=(w,z)=>x.font=`${w} ${z}px "Anek Bangla",sans-serif`,out=[];let y=0;
  const w=S.people[S.who],q=r.second,cw=Math.min(S.W,Math.max(S.W*.45,(Math.max(w.x1,q.x1)-Math.min(w.x0,q.x0))*1.7)),ch=Math.min(S.H,cw*.62),cx=Math.min(S.W-cw,Math.max(0,(w.x0+q.x1)/2-cw/2)),cy=Math.min(S.H-ch,Math.max(0,(w.y1+q.y1)/2-ch*.55)),ph=Math.round(W*ch/cw);
  const words=(v,wt,z,col,gap,left=pad,wide=W-pad*2)=>{font(wt,z);let l='';const put=()=>{out.push([l,wt,z,col,left,y+=z*1.35]);l=''};for(const a of strip(v).split(' ')){if(l&&x.measureText(l+' '+a).width>wide)put();l+=(l?' ':'')+a}if(l)put();y+=gap};
- y=ph+34;words(t(s[1]),800,68,s[0]==='off'?'#ff8d86':'#f9c83a',4);words(t(s[2]),400,34,'#fff5ef',22);
+ y=ph+34;words(t(s[1]),800,68,s[0]==='off'?'#ff8d86':'#ffffff',4);words(t(s[2]),400,34,'#fff5ef',22);
  for(const[h,v]of rows(r,true)){words(t(h),600,26,'#ecc6cb',-6);words(v,500,32,'#fff5ef',14)}
  words(t(['A learning tool, not an official decision.','শেখার জন্য, অফিসিয়াল সিদ্ধান্ত নয়।'])+' munim456.github.io/offside',400,25,'#ecc6cb',30);
  /* the three drawings under each other's names, in one row */

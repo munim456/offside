@@ -1,6 +1,6 @@
 /* Tactics: why teams play the way they do. #tactics is the list, #tactic-tikitaka and so on are the topics.
    The twelve systems are in tactics-systems.js. This file turns them into films and pages, and holds the counter-attack,
-   which has a moment where you choose what the player with the ball does. Yellow (us) always attacks towards y = 0. */
+   which has a moment where you choose what the player with the ball does. White (us) always attacks towards y = 0. */
 const PLAYS=(()=>{
 const at=(k,u)=>{let i=0;while(i<k.length-1&&k[i+1][0]<=u)i++;const a=k[i],b=k[i+1];if(!b)return a.slice(1,3);const q=Math.max(0,(u-a[0])/(b[0]-a[0]));return[a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q]};
 /* '*34,25>34,41@1-3.4': a player to watch who runs from one place to another between 1 and 3.4 seconds. g is a goalkeeper */
@@ -34,11 +34,11 @@ return{play,shape,at}})();
 const TACTICS={
 counter:{t:['Counter-attack','কাউন্টার অ্যাটাক'],s:'',w:['The idea behind many of these teams','এসব দলের অনেকের পেছনের ভাবনা'],p:['Win the ball, then attack before the other team gets back.','বল কেড়ে নিন, প্রতিপক্ষ ফেরার আগেই আক্রমণ করুন।'],
 film:[
-{v:'wide',z:[34,62,1.25],d:6.5,c:['Blue attack with many players. Look at the empty grass behind them. Yellow stay close together and wait.','নীল দল অনেক খেলোয়াড় নিয়ে আক্রমণে। তাদের পেছনের ফাঁকা মাঠটা দেখুন। হলুদ দল কাছাকাছি থেকে অপেক্ষা করছে।'],
+{v:'wide',z:[34,62,1.25],d:6.5,c:['Blue attack with many players. Look at the empty grass behind them. White stay close together and wait.','নীল দল অনেক খেলোয়াড় নিয়ে আক্রমণে। তাদের পেছনের ফাঁকা মাঠটা দেখুন। সাদা দল কাছাকাছি থেকে অপেক্ষা করছে।'],
  a:[['them',[[0,40,64],[3,36,71]],{ring:1}],['them',[[0,12,68],[3,15,75]]],['them',[[0,57,68],[3,54,75]]],['them',[[0,27,60],[3,26,67]]],['them',[[0,47,60],[3,46,66]]],['them',[[0,29,46],[3,29,49]]],['them',[[0,41,46],[3,41,49]]],
   ['us',[[0,21,82],[3,20,84]]],['us',[[0,30,84],[3,29,86]]],['us',[[0,40,84],[3,39,86]]],['us',[[0,49,82],[3,48,84]]],['us',[[0,31,75],[3,30,78]]],['us',[[0,42,75],[3,41,78]]],['us',[[0,35,57],[3,35,58]]]],
- b:[[0,40.5,65],[3,36.4,72]],m:[['area',8,20,60,43,'#f9c83a55',3],['tag',['Empty space','ফাঁকা জায়গা'],34,31,'gold',3.4]]},
-{v:'wide',z:[34,74,1.9],d:5,c:['Blue try a pass through the middle. A Yellow player reads it, steps in front and takes the ball.','নীল দল মাঝখান দিয়ে পাস দিতে যায়। হলুদ দলের একজন আগেই বুঝে সামনে এসে বল কেড়ে নেয়।'],
+ b:[[0,40.5,65],[3,36.4,72]],m:[['area',8,20,60,43,'#ffffff55',3],['tag',['Empty space','ফাঁকা জায়গা'],34,31,'gold',3.4]]},
+{v:'wide',z:[34,74,1.9],d:5,c:['Blue try a pass through the middle. A White player reads it, steps in front and takes the ball.','নীল দল মাঝখান দিয়ে পাস দিতে যায়। সাদা দলের একজন আগেই বুঝে সামনে এসে বল কেড়ে নেয়।'],
  a:[['them',[[0,36,71]],{p:[[1,'them_kick180'],[1.8,'them_stand180']]}],['them',[[0,26,67]]],['them',[[0,46,66]]],['them',[[0,33,81]]],
   ['us',[[0,29,79],[1.1,29,79],[1.9,33.6,76.6]],{ring:1}],['us',[[0,42,78]]],['us',[[0,24,86]]],['us',[[0,40,86]]],['us',[[0,35,59]]]],
  b:[[0,36.2,72],[1.1,36.2,72],[1.9,34.2,76.2]],m:[['tag',['Ball won','বল কেড়ে নিয়েছে'],33.6,76.6,'good',2.1]]},

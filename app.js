@@ -107,7 +107,7 @@ const img=(n,c='',s=420)=>`<img src="art/${n}.webp" width="${s}" height="${s}" a
 const PIC={field:'field',ball:'ballp',players:'players',kit:'kit',referee:'referee',officials:'officials',var:'var',time:'time',kickoff:'kickoff',inout:'inout',goal:'goalp',offside:'offside',fouls:'fouls',freekick:'freekick',penalty:'penalty',throwin:'throwin',goalkick:'goalkick',corner:'corner'};
 const moment=q=>/disallowed/.test(q.k)?'goalp':/sent off/.test(q.k)?'redcard':/onside/.test(q.k)?'officials':/retake/.test(q.k)?'penalty':/eight/.test(q.k)?'keeper':/injury/.test(q.k)?'waiting':PIC[q.r?.[0]]||'referee';
 const TAG={off:['Offside','অফসাইড'],on:['Play on','খেলা চলবে'],goal:['Goal','গোল'],still:['Still in','এখনো ভেতরে'],out:['Out','বাইরে']};
-const tag=(k,o)=>({text:t(TAG[k]),bg:{off:'#e0241c',out:'#e0241c',goal:'#f9c83a'}[k]||'#fff5ef',ink:/off|out/.test(k)?'#fff':'#2b0811',...o});
+const tag=(k,o)=>({text:t(TAG[k]),bg:{off:'#e0241c',out:'#e0241c',goal:'#fff'}[k]||'#fff5ef',ink:/off|out/.test(k)?'#fff':'#2b0811',...o});
 /* Rules that are easier to see than to read. Same shape as the offside examples. */
 const DEMO={
 kickoff:{view:'attack',plain:1,us:[[33,54.6],[24,60],[46,59]],them:[[34,3],[24,41],[44,41],[34,38]],chase:0,path:[[34,52.5],[25.5,58]],tags:[]},
@@ -533,7 +533,7 @@ const page=()=>{const p=location.hash.slice(1);if(p.startsWith('law-')&&Object.h
 let was='home';
 function render(top){
  reset();useFresh();document.documentElement.lang=L?'bn':'en';
- $('#brand').innerHTML=`<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2v24" stroke="#fff5ef" stroke-width="2.4" stroke-linecap="round"/><path d="M4 3h9v7H4zM13 10h9v7h-9z" fill="#d42a20"/><path d="M13 3h9v7h-9zM4 10h9v7H4z" fill="#f9c83a"/></svg>${t(['Offside','অফসাইড'])}`;
+ $('#brand').innerHTML=`<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2v24" stroke="#fff5ef" stroke-width="2.4" stroke-linecap="round"/><path d="M4 3h9v7H4zM13 10h9v7h-9z" fill="#d42a20"/><path d="M13 3h9v7h-9zM4 10h9v7H4z" fill="#fff"/></svg>${t(['Offside','অফসাইড'])}`;
  $('#lang-en').setAttribute('aria-pressed',!L);$('#lang-bn').setAttribute('aria-pressed',!!L);
  $('#foot').innerHTML=`<p>${t(['A plain-language guide with original drawings, based on the Laws of the Game 2026/27. It is not an official publication. In a match, the official text and the referee decide.','ফুটবলের আইন ২০২৬/২৭ অবলম্বনে সহজ ভাষার গাইড, ছবিগুলো নিজস্ব। এটি অফিসিয়াল প্রকাশনা নয়। ম্যাচে অফিসিয়াল নিয়ম ও রেফারির সিদ্ধান্তই চলবে।'])}</p><p><a href="https://www.theifab.com/documents">${t(['Official rule books, this season and past years (IFAB)','অফিসিয়াল নিয়মের বই, এই মৌসুম ও আগের বছরগুলো (IFAB)'])}</a></p><div class="links"><a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a><button data-do="forget">${t(['Delete my saved data','আমার সংরক্ষিত তথ্য মুছুন'])}</button></div><p class="credit">Football data provided by the Football-Data.org API. Lineups and match stats: Highlightly.</p>`;
  $('#nav').setAttribute('aria-label',t(['Main menu','মূল মেনু']));
@@ -544,7 +544,7 @@ function render(top){
  PAGES[page()][0]();{const h=$('#app h1');h.tabIndex=-1;$('#where').textContent=h.textContent;document.title=page()==='home'?t(['Offside: football rules made simple','অফসাইড: সহজ ভাষায় ফুটবলের নিয়ম']):h.textContent+' | '+t(['Offside','অফসাইড']);if(top)h.focus({preventScroll:true})}past();
  if(top){scrollTo(0,0);if(!Art.calm()){const o=Object.keys(PAGES),d=Math.sign(o.indexOf(page())-o.indexOf(was));$('#app').animate({opacity:[0,1],translate:[`${d*26}px 0`,'0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}}
  Ask.land();was=page()}
-/* marks the open page in the menu and slides the gold marker to it */
+/* marks the open page in the menu and slides the white marker to it */
 const TAB={news:'home',matches:'home',match:'home',law:'rules',ask:'rules',tactics:'rules',tactic:'rules',check:'offside'};
 function tabs(){
  const k=TAB[page()]||page();$$('#nav a').forEach(a=>{if(a.dataset.tab===k)a.setAttribute('aria-current',k===page()?'page':'true');else a.removeAttribute('aria-current')});

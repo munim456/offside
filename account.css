@@ -17,7 +17,7 @@
 .fld{display:grid;gap:6px;align-content:start}.fld label{font-weight:600}
 .fld input{width:100%;height:52px;border:0;border-radius:14px;padding:0 11px;background:var(--ink);color:var(--on);font-size:15px;color-scheme:light;appearance:none;-webkit-appearance:none}
 .fld input[aria-invalid]{box-shadow:inset 0 0 0 3px #ff6a5c}
-.fld input:-webkit-autofill{-webkit-text-fill-color:var(--on);box-shadow:inset 0 0 0 60px #fff0c2}
+.fld input:-webkit-autofill{-webkit-text-fill-color:var(--on);box-shadow:inset 0 0 0 60px #fff}
 .eye{position:relative}.eye input{padding-inline-end:84px}
 .eye button{position:absolute;inset:4px 4px 4px auto;min-width:68px;padding:0 10px;border-radius:11px;color:var(--bg);font-weight:700;font-size:13.5px;text-align:center}.eye button:focus-visible{outline-color:var(--bg);outline-offset:-3px}
 .hint,.auth .fine{margin:0;color:var(--soft);font-size:13.5px;line-height:1.4}

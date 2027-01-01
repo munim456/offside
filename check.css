@@ -14,7 +14,7 @@
 .vc progress{width:100%;height:12px;border-radius:6px;accent-color:var(--card)}
 .vc .say{padding:10px 12px;border-radius:14px;background:var(--raise);font-weight:600;line-height:1.35}
 .vc fieldset{border:0;margin:0;padding:0}.vc legend{padding:0;margin-bottom:7px;font-weight:700}
-.vc .rep{display:grid;gap:10px}.vc .call.close{background:#7a5a00}
+.vc .rep{display:grid;gap:10px}.vc .call.close{background:#6b4a56}
 .vc .rep table{width:100%;border-collapse:collapse}.vc .rep th,.vc .rep td{padding:8px 0;border-top:1px solid var(--rule);text-align:start;vertical-align:top;line-height:1.35}.vc .rep th{width:42%;padding-inline-end:10px;font-weight:600;color:var(--soft)}
 .vc .fine{color:var(--soft);font-size:13.5px;line-height:1.45}
 @media(min-width:900px) and (min-height:501px){.vc.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:23px;align-items:start}.vc .pic{margin-inline:0;border-radius:20px;max-height:64svh}.vc .drop{padding:39px}}
