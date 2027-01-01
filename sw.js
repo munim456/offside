@@ -1,11 +1,11 @@
 /* Keeps the app on the device so it opens fast and works without internet.
    Change VERSION every time any file below changes. Phones then offer the update. */
-const VERSION='2027-01-02.6';
+const VERSION='2027-01-02.7';
 const CACHE='offside-'+VERSION,FONTS='offside-fonts-1',AI='offside-ai-1',BANGLA='fonts/anek-bangla-bengali.woff2';
 const CORE=['./','app.css','rules.css','app.js','art.js','men.js','sim.js','explain.js','films.js','vendor/three-0.188.0.js','account.js','account.css','matches.js','matches.css','offside-ai.js','offside-watch.js','offside-angles.js','check.js','check.css','ask-brain.js','ask.js','ask.css','tactics-systems.js','tactics.js','tactics.css','game.js','squads.json','privacy.html','delete-account.html','manifest.webmanifest','icon-192.png','fonts/anek-bangla-latin.woff2','vendor/supabase-2.120.0.js',
  ...'ballp balls big-chain big-kit corner field fouls freekick goalkick goalp inout keeper kickoff kit men officials offside penalty pitch-attack pitch-full pitch-scene pitch-wide players redcard referee shirtgk shirtus tackle throwin time trophy var waiting'.split(' ').map(n=>`art/${n}.webp`),
  ...'field ball players kit referee officials var time kickoff inout goal offside fouls freekick penalty throwin goalkick corner'.split(' ').map(n=>`art/see-${n}.webp`),
- 'art/men-data.js','art/man-a.webp','art/man-b.webp','art/man-c.webp','art/cloth.webp','art/crowd.webp','art/hero-tall.webp','art/hero-tall.mp4','art/hero-wide.webp'];
+ 'art/men-data.js','art/man-a.webp','art/man-b.webp','art/man-c.webp','art/cloth.webp','art/crowd.webp','art/cta-watch.webp','art/cta-test.webp','art/hero-tall.webp','art/hero-tall.mp4','art/hero-wide.webp'];
 /* iPhones ask for a video in pieces, so a saved video has to be handed out the same way */
 async function piece(r,f){
  const m=/^bytes=(\d+)-(\d*)$/.exec(r.headers.get('range')||'');if(!m)return f;
