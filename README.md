@@ -120,6 +120,8 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing. E
 
 `supabase/12_leaderboard.sql` keeps each registered player's strongest eleven, ranked by total team strength (the 11 ratings added together). The app sends the picked players and the database adds up their ratings from its own copy of the live `squads.json`, which it reads again every night. After publishing new ratings, run `select game.fetch_squads();` and ten seconds later `select game.store_squads();` in the SQL editor. Other players see only the shirt name, shirt number and strength. To take someone off the list, delete their row in `game_best`.
 
+`supabase/13_safe_names.sql` keeps rude shirt names off the list. The database checks each name for bad words in English and Bangla, and players can report a name. Whoever reports a name stops seeing it, and after three reports nobody else sees it. Look at reports in the `reported_names` table, and set `decision` to `hide` or `show` to settle one.
+
 ## Privacy and data
 
 The app reads its content from Supabase, and saves each visitor's quiz answers, language and game rooms there. Only the quiz and the game's leaderboard need an account, and people can only see their own data, except the shirt names, numbers and strengths on the leaderboard and the teams in a shared room. The app checks the login on the device; the database rules do not require it, except for the leaderboard. Creating an account keeps the answers they already gave. Answers given offline wait on the device and are sent later. The `login_history` table notes each sign up and login. Only the project owner can read it, in the Supabase dashboard.

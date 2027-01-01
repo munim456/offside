@@ -486,6 +486,8 @@ const DB=(()=>{
    return{answered:r.reduce((n,x)=>n+x.answered,0),correct:r.reduce((n,x)=>n+x.correct,0)}},
   /* The game's leaderboard, for people with an account. See supabase/12_leaderboard.sql. */
   board:async(fn,args)=>must(await(await ready).rpc('board_'+fn,args)),
+  /* The database knows the rude words. If it cannot answer, the name is allowed here and the leaderboard still hides it. See supabase/13_safe_names.sql. */
+  async nameOk(name){try{return must(await(await ready).rpc('name_ok',{name}))!==false}catch(e){console.warn('Name not checked:',e.message);return true}},
   /* Two-player game rooms. See supabase/05_rooms.sql. */
   async room(fn,args){
    for(let again=0;;again++){
@@ -593,7 +595,7 @@ $('#menu').addEventListener('click',e=>{
   $('#menu').close();spot=a.dataset.spot||'';
   if(a.hash.slice(1)===(location.hash.slice(1)||'home')){e.preventDefault();if(spot)toSpot();else scrollTo(0,0)}}
  else if(e.target===$('#menu')||e.target.closest('#menu-x'))$('#menu').close()});
-for(const [i,k] of['en','bn'].entries())$('#lang-'+k).onclick=()=>{const s=$('#find')?.value,y=scrollY;L=i;try{localStorage.setItem('rules-lang',k)}catch{}DB?.language(k);$('#toast').querySelector('[lang=bn]')&&($('#toast').hidden=true);render();fill();if(s&&$('#find')){$('#find').value=s;search()}scrollTo(0,y)};
+for(const [i,k] of['en','bn'].entries())$('#lang-'+k).onclick=()=>{const s=$('#find')?.value,y=scrollY;L=i;try{localStorage.setItem('rules-lang',k)}catch{}DB?.language(k);render();fill();if(s&&$('#find')){$('#find').value=s;search()}scrollTo(0,y)};
 $('#brand').onclick=()=>{location.hash='';scrollTo(0,0)};
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
 /* pull the sheet down by its top edge to close it */
@@ -651,9 +653,6 @@ if('serviceWorker'in navigator){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{});else if(safe()&&sw.controller)update()})
  }).catch(e=>console.warn('Offline mode is not available:',e.message))}
 render();
-/* the language buttons are in the menu, so a first visit in English is offered Bangla once */
-if(!L)try{if(!localStorage.getItem('rules-lang')&&!localStorage.getItem('rules-bn-offer')){localStorage.setItem('rules-bn-offer',1);
- const s='<span lang="bn">বাংলায় পড়তে চান?</span>',b='<span lang="bn">বাংলা</span>';toast([s,s],[b,b],()=>$('#lang-bn').click());bye=setTimeout(()=>$('#toast').hidden=true,15000)}}catch{}
 /* New content shows at once on an untouched list page, otherwise at the next page change. */
 DB?.content().then(d=>{try{localStorage.setItem('rules-content',JSON.stringify({v:1,...d}))}catch{}fresh=d;if(['home','rules','news'].includes(page())&&!$('#find')?.value&&!$('#dlg').open&&!$('#app').contains(document.activeElement)){const y=scrollY;render();scrollTo(0,y)}}).catch(e=>console.warn('Using the built-in rules:',e.message));
 }

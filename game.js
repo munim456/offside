@@ -273,10 +273,17 @@ async function showBoard(){
  if(!mine())return open(`<p>${t(['Log in to see who has built the strongest team, and to put your own name on the list. It is free, and you can play without an account.','কার দল সবচেয়ে শক্তিশালী তা দেখতে আর তালিকায় নিজের নাম তুলতে লগ ইন করুন। এটি ফ্রি, আর খেলতে অ্যাকাউন্ট লাগে না।'])}</p>${joinUp()}<p class="fine">${t(['Other players see your shirt name, shirt number and strength, never your email.','অন্যরা আপনার জার্সির নাম, নম্বর আর শক্তি দেখেন, ইমেইল কখনো নয়।'])}</p>`);
  const id=owner;open(`<p role="status">${t(['Getting the leaderboard…','লিডারবোর্ড আসছে…'])}</p>`);
  try{const r=await DB.board('get');if(mine()!==id)return;board=r}catch(e){console.warn('Leaderboard:',e.message);const b=$('#dlg[open] .board7');if(b)b.innerHTML=`<p role="alert">${t(LOST)}</p><button class="btn" data-x="board">${t(['Try again','আবার চেষ্টা করুন'])}</button>`;return}
+ flag='';list7()}
+/* the list itself; flag is the row whose name is being reported */
+let flag='';
+const say7=m=>{const s=$('#dlg .ask7 p')||$('#dlg .board7>p');if(s){s.setAttribute('role','status');s.textContent=t(m)}};
+function list7(){
  if(!$('#dlg[open] .board7'))return;
- const my=board.me,row=(p,n,no,s,own)=>`<li${own?' class="own"':''}><b>${num(p)}</b><i>${no?num(clean(no)):'–'}</i><span>${n?clean(n):t(['Player','খেলোয়াড়'])}${own?`<small>${t(['You','আপনি'])}</small>`:''}</span><strong>${num(s)}</strong></li>`;
- $('#dlg .board7').innerHTML=`<p>${my?t([`You are ${nth(my.place)} of ${board.players}.`,`${num(board.players)} জনের মধ্যে আপনি ${num(my.place)} নম্বরে।`]):t(['Build a full team of 11 and you will be on this list.','১১ জনের দল গড়লেই আপনি এই তালিকায় আসবেন।'])}</p>
- ${board.top.length?`<div class="heads" aria-hidden="true"><span>${t(['Place','স্থান'])}</span><span>${t(['No.','নম্বর'])}</span><span>${t(['Name','নাম'])}</span><span>${t(['Strength','শক্তি'])}</span></div><ol>${board.top.map(x=>row(x.place,x.name,x.number,x.strength,x.me)).join('')}</ol>${my&&!board.top.some(x=>x.me)?`<p class="fine">${t([`The list shows the top 50. Your best team has a strength of ${my.strength}.`,`তালিকায় প্রথম ৫০ জন আছেন। আপনার সেরা দলের শক্তি ${num(my.strength)}।`])}</p>`:''}`:''}
+ const my=board.me,row=x=>{
+  const n=x.name?clean(x.name):t(['Player','খেলোয়াড়']),can=x.name&&x.tag&&!x.me;
+  return`<li${x.me?' class="own"':''}><b>${num(x.place)}</b><i>${x.number?num(clean(x.number)):'–'}</i><span>${n}${x.me?`<small>${t(['You','আপনি'])}</small>`:''}</span><strong>${num(x.strength)}</strong>${can?`<button class="flag" data-x="flag" data-v="${clean(x.tag)}" aria-expanded="${flag===x.tag}" aria-label="${t([`Report the name ${n}`,`${n} নামটি রিপোর্ট করুন`])}">${t(['Report','রিপোর্ট'])}</button>`:''}${can&&flag===x.tag?`<div class="ask7"><p>${t(['Is this name rude or hurtful? You will stop seeing it, and we will check it.','নামটি কি অশালীন বা আপত্তিকর? আপনি এটি আর দেখবেন না, আর আমরা যাচাই করব।'])}</p><button class="btn" data-x="report">${t(['Report name','নাম রিপোর্ট করুন'])}</button><button class="btn line" data-x="flag" data-v="">${t(['Cancel','বাতিল'])}</button></div>`:''}</li>`};
+ $('#dlg .board7').innerHTML=`<p>${my?t([`You are ${nth(my.place)} of ${board.players}.`,`${num(board.players)} জনের মধ্যে আপনি ${num(my.place)} নম্বরে।`]):t(['Build a full team of 11 and you will be on this list.','১১ জনের দল গড়লেই আপনি এই তালিকায় আসবেন।'])}</p>${my?.hidden?`<p>${t(['Other players cannot see your shirt name, because it was reported or has a word we do not allow. You can change it on your account page.','আপনার জার্সির নাম অন্যরা দেখতে পাচ্ছেন না, কারণ নামটি রিপোর্ট হয়েছে বা এতে এমন শব্দ আছে যা দেওয়া যায় না। অ্যাকাউন্ট পাতায় নাম বদলাতে পারেন।'])}</p>`:''}
+ ${board.top.length?`<div class="heads" aria-hidden="true"><span>${t(['Place','স্থান'])}</span><span>${t(['No.','নম্বর'])}</span><span>${t(['Name','নাম'])}</span><span>${t(['Strength','শক্তি'])}</span></div><ol>${board.top.map(row).join('')}</ol>${my&&!board.top.some(x=>x.me)?`<p class="fine">${t([`The list shows the top 50. Your best team has a strength of ${my.strength}.`,`তালিকায় প্রথম ৫০ জন আছেন। আপনার সেরা দলের শক্তি ${num(my.strength)}।`])}</p>`:''}`:''}
  <p class="fine">${t(['Total team strength is the ratings of your 11 players added together. Each player’s strongest team counts. Others see only your shirt name, shirt number and strength.','আপনার ১১ জন খেলোয়াড়ের রেটিং যোগ করলে দলের মোট শক্তি হয়। প্রত্যেকের সবচেয়ে শক্তিশালী দলটি গোনা হয়। অন্যরা শুধু আপনার জার্সির নাম, নম্বর আর শক্তি দেখেন।'])}</p>`}
 /* ---------- playing a friend ----------
    room is what the server says about the room; pass is what this device remembers: the code and how many matches were watched. */
@@ -388,6 +395,12 @@ async function hand(text,url){
   catch(e){if(e.name!=='AbortError')toast(['Could not share from this browser.','এই ব্রাউজার থেকে শেয়ার করা গেল না।'])}}
 const ACT={
  board(){showBoard()},
+ flag(v){const was=flag;flag=v;list7();$(`#dlg .board7 ${v?'[data-x=report]':`[data-v="${was}"]`}`)?.focus({preventScroll:true})},
+ async report(){
+  const id=mine(),tag=flag,b=$('#dlg [data-x=report]');if(!id||!tag||!b||b.disabled)return;
+  b.disabled=true;b.setAttribute('aria-busy','true');
+  try{const r=await DB.board('report',{tag});if(mine()!==id)return;board=r;flag='';list7();$('#shut')?.focus({preventScroll:true});say7(['Reported. Thank you.','রিপোর্ট হয়েছে। ধন্যবাদ।'])}
+  catch(e){console.warn('Report:',e.message);b.disabled=false;b.removeAttribute('aria-busy');say7(e.code==='23514'?['You have reported many names today. Try again tomorrow.','আজ অনেক নাম রিপোর্ট করেছেন। কাল আবার চেষ্টা করুন।']:LOST)}},
  friend(){asking=true;page();scrollTo(0,0)},
  solo(){asking=false;wrong='';page();scrollTo(0,0)},
  async open(){const r=await call('open',{});if(r)settle(r)},
