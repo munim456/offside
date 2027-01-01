@@ -35,6 +35,7 @@ const WRONG={
  email_address_invalid:['email',['This email address does not work. Try another one.','এই ইমেইল ঠিকানা কাজ করছে না। অন্যটি দিন।']],
  email_not_confirmed:['email',['Open the link we emailed you first, then log in.','আগে আমাদের ইমেইলের লিংকটি খুলুন, তারপর লগ ইন করুন।']],
  weak_password:['pass',['This password is too easy to guess. Try a longer one.','এই পাসওয়ার্ড সহজে অনুমান করা যায়। আরও লম্বা দিন।']],
+ rude_name:['name',['This name has a word we do not allow. Choose another one.','এই নামে এমন শব্দ আছে যা দেওয়া যায় না। অন্য নাম দিন।']],
  same_password:['pass',['This is your current password. Choose a different one.','এটি আপনার এখনকার পাসওয়ার্ড। অন্য একটি দিন।']],
  busy:['all',['Too many tries. Wait a few minutes, then try again.','অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।']],
  net:['all',['Could not connect. Check your internet and try again.','সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']],
@@ -92,13 +93,15 @@ function login(){
   `<p class="swap">${t(['New to Offside?','অফসাইডে নতুন?'])} <a href="#signup">${t(['Create an account','অ্যাকাউন্ট খুলুন'])}</a></p><p class="swap"><a class="skip" href="#${next==='game'?next:'home'}">${t(['Continue without an account','অ্যাকাউন্ট ছাড়াই চালিয়ে যান'])}</a></p>`);
  form(['email','pass'],['Logging in…','লগ ইন হচ্ছে…'],async()=>{
   const u=await DB.login(draft.email.trim(),draft.pass);enter(u,['You are logged in.','আপনি লগ ইন করেছেন।'])})}
+const polite=async()=>{if(!await DB.nameOk(draft.name.trim()))throw Object.assign(Error('Rude name'),{code:'rude_name'})};
 function signup(){
  if(me)return account();
  if(sent)return posted();
  frame(['Create your account','অ্যাকাউন্ট খুলুন'],['Pick your shirt, then play the quiz and join the World Cup game’s leaderboard. Quiz answers you gave before come with you.','জার্সি বেছে নিন, তারপর কুইজ খেলুন আর বিশ্বকাপের খেলার লিডারবোর্ডে নাম তুলুন। আগে দেওয়া কুইজের উত্তরও সঙ্গে থাকবে।'],
   `<div class="pair">${field('name',['Name on your shirt','জার্সির নাম'],`maxlength="${NAME}" autocomplete="nickname" required`)}${field('no',['Number','নম্বর'],'inputmode="numeric" maxlength="2" autocomplete="off" required')}</div>`+email()+pass(1)+go(['Create account','অ্যাকাউন্ট খুলুন']),
-  `<p class="fine">${t(['We save your email, shirt, quiz answers and the times you log in. If you build a team in the game, your shirt name and number show on its leaderboard.','আমরা আপনার ইমেইল, জার্সি, কুইজের উত্তর ও লগ ইনের সময় সংরক্ষণ করি। খেলায় দল গড়লে লিডারবোর্ডে আপনার জার্সির নাম ও নম্বর দেখা যায়।'])} <a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a></p><p class="swap">${t(['Already have an account?','আগেই অ্যাকাউন্ট আছে?'])} <a href="#login">${t(['Log in','লগ ইন'])}</a></p>`);
+  `<p class="fine">${t(['We save your email, shirt, quiz answers and the times you log in. If you build a team in the game, your shirt name and number show on its leaderboard. By creating an account you agree to the name rules on the Privacy page.','আমরা আপনার ইমেইল, জার্সি, কুইজের উত্তর ও লগ ইনের সময় সংরক্ষণ করি। খেলায় দল গড়লে লিডারবোর্ডে আপনার জার্সির নাম ও নম্বর দেখা যায়। অ্যাকাউন্ট খুললে গোপনীয়তা পাতার নামের নিয়মে আপনি রাজি।'])} <a href="privacy.html">${t(['Privacy','গোপনীয়তা'])}</a></p><p class="swap">${t(['Already have an account?','আগেই অ্যাকাউন্ট আছে?'])} <a href="#login">${t(['Log in','লগ ইন'])}</a></p>`);
  form(['name','no','email','newpass'],['Creating your account…','অ্যাকাউন্ট খোলা হচ্ছে…'],async()=>{
+  await polite();
   const mail=draft.email.trim(),r=await DB.signup(mail,draft.pass,{name:draft.name.trim(),number:draft.no},home());
   if(r.done)enter(r.user,['Your account is ready.','আপনার অ্যাকাউন্ট তৈরি।']);
   else{sent=mail;draft.pass='';render(1)}})}
@@ -137,6 +140,7 @@ function edit(){
  panel(t(['Your account','আপনার অ্যাকাউন্ট']),t(['Your shirt','আপনার জার্সি']),`<form novalidate class="auth-f"><div class="pair">${field('name',['Name on your shirt','জার্সির নাম'],`maxlength="${NAME}" autocomplete="nickname" required`)}${field('no',['Number','নম্বর'],'inputmode="numeric" maxlength="2" autocomplete="off" required')}</div>${go(['Save shirt','জার্সি সংরক্ষণ করুন'])}</form>`);
  $('#dlg').addEventListener('close',()=>{if(me&&here()==='account')$('.jersey').innerHTML=shirt(me.name,me.no)},{once:true});
  form(['name','no'],['Saving…','সংরক্ষণ হচ্ছে…'],async()=>{
+  await polite();
   const c=await DB.client(),{user}=must(await c.auth.updateUser({data:{name:draft.name.trim(),number:draft.no}}));enter(user,['Your shirt is saved.','জার্সি সংরক্ষিত হয়েছে।'])},$('#dlg form'))}
 /* ---------- entries elsewhere in the app ---------- */
 function button(){

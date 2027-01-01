@@ -486,6 +486,8 @@ const DB=(()=>{
    return{answered:r.reduce((n,x)=>n+x.answered,0),correct:r.reduce((n,x)=>n+x.correct,0)}},
   /* The game's leaderboard, for people with an account. See supabase/12_leaderboard.sql. */
   board:async(fn,args)=>must(await(await ready).rpc('board_'+fn,args)),
+  /* The database knows the rude words. If it cannot answer, the name is allowed here and the leaderboard still hides it. See supabase/13_safe_names.sql. */
+  async nameOk(name){try{return must(await(await ready).rpc('name_ok',{name}))!==false}catch(e){console.warn('Name not checked:',e.message);return true}},
   /* Two-player game rooms. See supabase/05_rooms.sql. */
   async room(fn,args){
    for(let again=0;;again++){
