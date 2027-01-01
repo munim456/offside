@@ -9,21 +9,21 @@ THINGS = (13, 20, 62, 74, .12, .25)   # no skin in the picture: orange shine cou
 METAL = {'trophy', 'time'}   # silver keeps the deep shine of the metal
 KIND = dict(kit=THINGS, officials=THINGS, referee=THINGS, time=THINGS, trophy=THINGS, var=THINGS)
 SKIP = {'fouls', 'redcard', 'cloth', 'man-a', 'man-b', 'man-c', 'balls', 'ballp', 'field'}
-def white(c, k=PEOPLE, metal=False):
+def weight(c, k):
     mx, mn = c.max(-1), c.min(-1); d = mx - mn + 1e-6; r, g, b = c[..., 0], c[..., 1], c[..., 2]
     h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60; s = d / (mx + 1e-6)
-    w = step(h, k[0], k[1]) * (1 - step(h, k[2], k[3])) * step(s, k[4], k[5]); w = w[..., None]
+    w = step(h, k[0], k[1]) * (1 - step(h, k[2], k[3])) * step(s, k[4], k[5]); return w
+def white(c, k=PEOPLE, metal=False):
+    mx = c.max(-1); w = weight(c, k)[..., None]
     v = np.clip(mx * 1.02, 0, 1)[..., None] * np.array([.975, .97, .98], np.float32)
     if metal: y = (c @ np.array([.3, .59, .11], np.float32))[..., None]; v = np.clip(.12 + 1.02 * y ** 1.25 + .25 * np.clip(y - .75, 0, 1), 0, 1) * np.array([.97, .975, 1], np.float32)
     return c * (1 - w) + v * w
-def near(m, r):
-    """how much of the square around each pixel is in the mask"""
-    p = np.pad(m.astype(np.float64), ((r + 1, r), (r + 1, r)), mode='edge').cumsum(0).cumsum(1); n = 2 * r + 1; return ((p[n:, n:] - p[:-n, n:] - p[n:, :-n] + p[:-n, :-n]) / n / n).astype(np.float32)
 def film(c):
-    """the Home film: a whole area of skin keeps its dim brown shadows, and the small spots in the crowd and the bright cream cloth turn white"""
-    mx, mn = c.max(-1), c.min(-1); d = mx - mn + 1e-6; h = np.where(mx == c[..., 0], (c[..., 1] - c[..., 2]) / d * 60, 999); s = d / (mx + 1e-6)
-    core = near((h > 6) & (h < 34) & (s > .25) & (mx > .08) & (mx < .93), 9) > .93; skin = step(near(core, 17), .004, .03)   # solid skin, and a little around it
-    lo = np.minimum(24 + 9 * skin, 33 - 9 * step(mx, .5, .88)); k = .09 * step(mx, .82, .92); return white(c, (lo, lo + 5, 62, 74, .13 - k, .27 - 1.7 * k))
+    """the Home film: yellow turns white, bright cream cloth a little earlier, and the amber shine that is left on skin and in the crowd turns into a natural brown"""
+    mx, mn = c.max(-1), c.min(-1); d = mx - mn; h = np.where(mx == c[..., 0], (c[..., 1] - c[..., 2]) / (d + 1e-6) * 60, 999)
+    b = c.copy(); b[..., 1] = np.where((h > 19) & (h < 60), mn + d * (19 + (np.minimum(h, 60) - 19) * .12) / 60, c[..., 1]); u = (1 - step(h, 42, 60))[..., None]; b = c * (1 - u) + b * u
+    lo = 30 - 6 * step(mx, .5, .88); k = .09 * step(mx, .82, .92); q = (lo, lo + 6, 62, 74, .13 - k, .27 - 1.7 * k)
+    w = weight(c, q)[..., None]; v = np.clip(mx * 1.02, 0, 1)[..., None] * np.array([.975, .97, .98], np.float32); return b * (1 - w) + v * w
 def load(p):
     im = bpy.data.images.load(p); W, H = im.size; a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(H, W, 4)
 def save(a, p, kind, q=90):

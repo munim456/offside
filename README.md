@@ -12,7 +12,7 @@ Watch every rule happen in a 3D stadium, make the referee's call, and build a Wo
 
 [Install it](#install-it) · [What's inside](#whats-inside) · [Run it yourself](#run-it-yourself) · [বাংলা](#বাংলা)
 
-<a href="https://munim456.github.io/offside/"><img src="docs/banner.webp" alt="The Offside home page: a goalkeeper dives for the ball, seen from behind the net"></a>
+<a href="https://munim456.github.io/offside/"><img src="docs/banner.webp" alt="The Offside home page: a striker in white runs with open arms after a goal"></a>
 
 </div>
 
@@ -101,6 +101,8 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing. E
 - `explain.js`: the longer explanations under each film.
 - `tools/art/`: the Blender (bpy) scripts that made the pictures.
 - `tools/art/night/`: makes the Home film (`art/hero-*`) with Blender 5.3 on a graphics card: `act.mjs` moves the players, `film.py` draws the four shots, `encode.py` joins them, `fast.py` prepares the file for the web and `poster.py` makes the still pictures. They expect Blender and the MakeHuman assets in `local/3d/`, which is not in git.
+- `tools/art/white/white.py`: the app uses white where it once had yellow. The older scripts still draw yellow shirts, so run this on their finished pictures or film frames. Only the real yellow card stays yellow.
+- `tools/art/cta.py`: the two 3D pictures on the Home buttons (`art/cta-*.webp`).
 - `men.js`, `art/men-data.js`, `art/man-*.webp`, `art/cloth.webp`, `art/crowd.webp`: the footballers in the 3D rules: three bodies with bones, and short recorded movements. `tools/art/men/` makes them.
 - `account.js`, `account.css`: accounts (log in, sign up, password, account page), and the page that asks people to log in before the quiz. People who forget their password get an 8-digit code by email. Supabase sends it through the email account saved in its SMTP settings, with the text in `supabase/reset_email.html` (paste it into the "Reset password" template after changing it). If that email account stops working, set `EMAILS` to `false` in `account.js` to hide the reset.
 - `matches.js`, `matches.css`: match scores and league tables for the top five European leagues and the Champions League. `supabase/08_scores.sql` collects them from [football-data.org](https://www.football-data.org) once a minute; the app only reads that copy. The steps to switch it on are at the top of that file. Every match has its own page with the referee, recent form, league position, top scorers and past meetings, collected by `supabase/09_match_details.sql`. Lineups, goals, cards, substitutions and match statistics come from Highlightly's free plan, collected by `supabase/10_lineups.sql`; its key is saved in the Vault as `highlightly_key`. The page must keep the line "Football data provided by the Football-Data.org API", and must not show club badges, which need each club's consent.
