@@ -101,7 +101,9 @@ let {LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}={
 /* The last copy that came from Supabase, so the newest rules show at once and without internet. */
 let BANK=QuizBank;
 try{const c=JSON.parse(localStorage.getItem('rules-content'));if(c?.v===1&&c.QUIZ?.length&&c.QUIZ.every(q=>q.lv>=0)){({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=c);if(c.BANK?.length)BANK=c.BANK}}catch{}
-const SPOTS=[['goal',96,34,['Goal','গোল']],['corner',95,60,['Corner','কর্নার']],['penalty',86,34,['Penalty','পেনাল্টি']],['offside',73,34,['Offside','অফসাইড'],1],['fouls',64,13,['Fouls','ফাউল']],['freekick',64,55,['Free kick','ফ্রি কিক']],['kickoff',50,34,['Kick-off','কিক-অফ']],['throwin',42,10,['Throw-in','থ্রো-ইন']],['players',42,56,['Substitutes','বদলি']],['referee',32,34,['Referee','রেফারি']],['inout',20,11,['Ball out','বল বাইরে']],['var',20,57,['VAR','VAR']],['goalkick',8,34,['Goal kick','গোল কিক']]];
+/* the rules on the Home stadium: key, place in the tall picture (phones) and in the wide one (computers) as a share of its size, name, the big one.
+   The order is the order of the 3D objects in art/pins.webp (tools/art/pins.py) */
+const SPOTS=[['goal',[50,25.5],[17.2,52],['Goal','গোল']],['corner',[79,29.5],[24,30],['Corner','কর্নার']],['penalty',[50,38.5],[28.5,52],['Penalty','পেনাল্টি']],['offside',[21,36],[39.3,52],['Offside','অফসাইড'],1],['fouls',[20,49.5],[41,30],['Fouls','ফাউল']],['freekick',[79.5,42.5],[34,74],['Free kick','ফ্রি কিক']],['kickoff',[50,52],[50,52],['Kick-off','কিক-অফ']],['throwin',[18.5,63],[52,74],['Throw-in','থ্রো-ইন']],['players',[81,55.5],[56,30],['Substitutes','বদলি']],['referee',[50,65.5],[60.7,52],['Referee','রেফারি']],['inout',[18,76.5],[70,74],['Ball out','বল বাইরে']],['var',[81.5,69.5],[72,30],['VAR','VAR']],['goalkick',[50,80],[82.5,52],['Goal kick','গোল কিক']]];
 /* ---------- pictures ---------- */
 const img=(n,c='',s=420)=>`<img src="art/${n}.webp" width="${s}" height="${s}" alt="" class="${c}" draggable="false">`;
 /* the picture for each law, and for each "what just happened" card */
@@ -133,7 +135,6 @@ const finder=()=>`<div class="search"><svg viewBox="0 0 20 20" aria-hidden="true
 const FILMS={};
 const checkCard=()=>`<section class="band ai"><div><h2>${t(['Was it offside? Ask the AI','অফসাইড ছিল কি? এআইকে জিজ্ঞাসা করুন'])}</h2><p class="lead">${t(['Give a clip from a match. The AI finds the players, draws the offside line and writes a report. The clip stays on your phone.','ম্যাচের একটি ভিডিও দিন। এআই খেলোয়াড় খুঁজে অফসাইড লাইন আঁকবে ও রিপোর্ট দেবে। ভিডিও আপনার ফোনেই থাকে।'])}</p><a class="btn go" href="#check">${t(['Check a video','ভিডিও যাচাই করুন'])}</a></div><a class="clip" href="#check" tabindex="-1" aria-hidden="true">${img('offside')}<i></i></a></section>`;
 function home(){
- const FAR={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&FAR[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
  const wide=matchMedia('(min-width:900px),(min-width:560px) and (max-height:500px)').matches,film='art/hero-'+(wide?'wide':'tall');
  $('#app').innerHTML=`<section class="open"><div class="melt"><video muted playsinline loop preload="auto" poster="${film}.webp" aria-hidden="true" tabindex="-1"></video></div>
  <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
@@ -142,7 +143,7 @@ function home(){
  ${Scores.today()}
  <section class="band"><h2>${t(['See every rule happen','প্রতিটি নিয়ম চোখে দেখুন'])}</h2><div class="swipe shots">${[...new Set(['offside','penalty','fouls','freekick','goal','var',...ORDER()])].map(k=>`<a href="${to(k)}"><img src="art/see-${k}.webp" width="520" height="400" alt="" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>${t(LAW[k].t)}</span></a>`).join('')}</div></section>
  <section class="band pitchy" id="by-pitch"><div><h2>${t(['Tap the pitch to find a rule','মাঠে ট্যাপ করে নিয়ম খুঁজুন'])}</h2><p class="lead">${t(['Each name sits where that rule usually matters.','যে নিয়ম যেখানে বেশি লাগে, নামটি সেখানেই আছে।'])}</p></div>
- <div class="map"><canvas aria-hidden="true"></canvas>${SPOTS.map((s,i)=>{const a=pin(s,'full'),b=pin(s,'wide');return`<button style="--x:${a[0]};--y:${a[1]};--u:${b[0]};--v:${b[1]};--i:${i}" data-law="${s[0]}"${s[4]?' class="hot"':''}><span>${t(s[3])}</span></button>`}).join('')}</div></section>
+ <div class="map"><canvas aria-hidden="true"></canvas>${SPOTS.map((s,i)=>`<button style="--x:${s[1][0]};--y:${s[1][1]};--u:${s[2][0]};--v:${s[2][1]};--i:${i}" data-law="${s[0]}"${s[4]?' class="hot"':''}><i aria-hidden="true"></i><span>${t(s[3])}</span></button>`).join('')}</div></section>
  ${Tactics.card()}
  <section class="band" id="by-moment"><h2>${t(['What just happened?','এইমাত্র কী হলো?'])}</h2><p class="lead">${t(['Watching a match? Pick what you saw.','ম্যাচ দেখছেন? যা দেখলেন তা বেছে নিন।'])}</p><div class="swipe qs">${Q.map((q,i)=>`<button data-q="${i}">${img(moment(q))}<span>${t(q.t)}</span></button>`).join('')}</div></section>
  <section class="band"><a class="sevenlink" href="#game"><div><h2>${t(['Win all seven','সাতে সাত'])}</h2><p>${t(['Build a team from past World Cup squads and try to win every match, or play a friend’s team.','পুরোনো বিশ্বকাপের দল থেকে একাদশ গড়ুন, সব ম্যাচ জেতার চেষ্টা করুন। বন্ধুর দলের সঙ্গেও খেলা যায়।'])}</p><span class="btn">${t(['Play the game','খেলা শুরু করুন'])}</span></div>${img('trophy')}</a></section>
@@ -168,13 +169,16 @@ function home(){
 /* the ball is passed around the home pitch from one rule to the next */
 function passing(){
  const cv=$('.map canvas'),pins=$$('.map button'),wide=WIDE.matches,to=[7,4,3,5,2,6,8,10,11,9];let hit=-1;
- const spot=i=>[SPOTS[i][2],105-SPOTS[i][1]];
- Art.stage(cv,wide?'wide':'full',(F,s)=>{
+ const view=wide?'arenaw':'arena',spot=i=>{const[u,v]=SPOTS[i][wide?2:1];return Art.ground(view,u/100+(wide?.05:u>60?-.13:.13),v/100+.03)};
+ /* the objects drop onto the grass one after another the first time the stadium is seen */
+ if(!Art.calm()&&cv.animate)new IntersectionObserver(([e],io)=>{if(!e.isIntersecting)return;io.disconnect();
+  pins.forEach((p,i)=>p.animate([{transform:'translate(-50%,-130%) scale(.7)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1,offset:.6},{transform:'translate(-50%,-58%)',offset:.78},{transform:'translate(-50%,-50%)'}],{duration:620,delay:60+i*55,easing:'ease-out',fill:'backwards'}))},{threshold:.12}).observe(cv);
+ Art.stage(cv,view,(F,s)=>{
   if(Art.calm())return false;
   const T=1.9,n=Math.floor(s/T),k=Math.min(1,(s-n*T)/1.25),a=spot(to[n%to.length]),b=spot(to[(n+1)%to.length]),d=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  const e=Art.ease(k),x=Art.mix(a[0],b[0],e),y=Art.mix(a[1],b[1],e)+4.6;
+  const e=Art.ease(k),x=Art.mix(a[0],b[0],e),y=Art.mix(a[1],b[1],e);
   F.ball(x,y,4*Math.min(9,d*.16)*k*(1-k),d*e,b[0]-a[0],b[1]-a[1]);
-  if(k===1&&hit!==n){hit=n;pins[to[(n+1)%to.length]]?.firstChild.animate({scale:[1,1.13,1]},{duration:420,easing:'ease-out'})}
+  if(k===1&&hit!==n){hit=n;pins[to[(n+1)%to.length]]?.firstChild.animate({scale:[1,1.16,1]},{duration:420,easing:'ease-out'})}
   return n<24})}
 /* ---------- one rule: the film, its steps and the words ---------- */
 const film=k=>reel(Film.FILMS[k],t(LAW[k].t),`data-film="${k}"`,Sim.ANGLES);
