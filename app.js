@@ -99,7 +99,8 @@ let {LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}={
 [["Can a defender step off the pitch to catch someone offside?","ডিফেন্ডার মাঠের বাইরে গিয়ে কাউকে অফসাইডে ফেলতে পারে?"],["No. They are treated as being on the line until play next stops, or until their team plays the ball out of its penalty area towards halfway. Leaving deliberately is a yellow card.","না। খেলা না থামা পর্যন্ত, বা তার দল বল মাঝমাঠের দিকে নিজেদের পেনাল্টি এরিয়ার বাইরে না পাঠানো পর্যন্ত, তাকে লাইনের ওপর ধরা হয়। ইচ্ছা করে বের হলে হলুদ কার্ড।"]],
 [["Where is the free kick taken?","ফ্রি কিক কোথা থেকে হয়?"],["It is an indirect free kick from where the offence happened, meaning where the player got involved. That can even be in their own half.","যেখানে অপরাধ হয়েছে, অর্থাৎ যেখানে খেলোয়াড় খেলায় জড়িয়েছে, সেখান থেকে পরোক্ষ ফ্রি কিক। সেটি তার নিজের অর্ধেও হতে পারে।"]]]};
 /* The last copy that came from Supabase, so the newest rules show at once and without internet. */
-try{const c=JSON.parse(localStorage.getItem('rules-content'));if(c?.v===1&&c.QUIZ?.length&&c.QUIZ.every(q=>q.lv>=0))({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=c)}catch{}
+let BANK=QuizBank;
+try{const c=JSON.parse(localStorage.getItem('rules-content'));if(c?.v===1&&c.QUIZ?.length&&c.QUIZ.every(q=>q.lv>=0)){({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=c);if(c.BANK?.length)BANK=c.BANK}}catch{}
 const SPOTS=[['goal',96,34,['Goal','গোল']],['corner',95,60,['Corner','কর্নার']],['penalty',86,34,['Penalty','পেনাল্টি']],['offside',73,34,['Offside','অফসাইড'],1],['fouls',64,13,['Fouls','ফাউল']],['freekick',64,55,['Free kick','ফ্রি কিক']],['kickoff',50,34,['Kick-off','কিক-অফ']],['throwin',42,10,['Throw-in','থ্রো-ইন']],['players',42,56,['Substitutes','বদলি']],['referee',32,34,['Referee','রেফারি']],['inout',20,11,['Ball out','বল বাইরে']],['var',20,57,['VAR','VAR']],['goalkick',8,34,['Goal kick','গোল কিক']]];
 /* ---------- pictures ---------- */
 const img=(n,c='',s=420)=>`<img src="art/${n}.webp" width="${s}" height="${s}" alt="" class="${c}" draggable="false">`;
@@ -226,7 +227,7 @@ function news(){$('#app').innerHTML=`<section class="band"><h1>${t(['New this se
  <section class="band ai"><div><span class="soon">${t(['Coming soon','শিগগিরই আসছে'])}</span><h2>${t(['AI referee for fouls','ফাউলের জন্য এআই রেফারি'])}</h2><p class="lead">${t(['Add a short video of a foul or any other moment. You will get a simple report on how it should be handled in a real match.','ফাউল বা যেকোনো মুহূর্তের ছোট ভিডিও দিন। আসল ম্যাচে সেটি কীভাবে সামলানো উচিত, তার সহজ রিপোর্ট পাবেন।'])}</p>${li([['What happened','কী ঘটেছে'],['The likely decision and any card','সম্ভাব্য সিদ্ধান্ত ও কার্ড'],['How play restarts','খেলা কীভাবে আবার শুরু হবে'],['The rule behind it, and how sure the AI is','কোন নিয়মে, আর এআই কতটা নিশ্চিত']])}<button class="btn" disabled>${t(['Add a video (not active yet)','ভিডিও দিন (এখনো চালু হয়নি)'])}</button></div>
  <div class="clip" aria-hidden="true">${img('tackle')}<i></i></div></section>`}
 function referee(){
- $('#app').innerHTML=`<section class="band"><h1>${t(['You are the referee','এবার আপনি রেফারি'])}</h1><p class="lead">${t(['Watch each play and decide: offside, or play on?','খেলাটি দেখে সিদ্ধান্ত দিন: অফসাইড, নাকি খেলা চলবে?'])}</p><div class="prog" id="prog" aria-hidden="true"></div><div class="quiz" id="quiz"></div></section>`;
+ $('#app').innerHTML=`<section class="band"><h1>${t(['You are the referee','এবার আপনি রেফারি'])}</h1><p class="lead">${t(['New questions every time, about every rule.','প্রতিবার নতুন প্রশ্ন, সব নিয়ম নিয়ে।'])}</p><div class="prog" id="prog" aria-hidden="true"></div><div class="quiz" id="quiz"></div></section>`;
  quiz()}
 const BUBBLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8.5L7 20v-4H4z"/><path d="M8 9.3h8M8 12.3h5"/></svg>';
 const strip=s=>s.toLowerCase().replace(/[-\s]+/g,' ').trim();
@@ -342,19 +343,54 @@ function bindSim(){
  for(const n of['pointerup','pointercancel'])f.addEventListener(n,()=>{if(hold){hold=null;dragging=null;drawSim()}});
  f.addEventListener('keydown',e=>{const g=e.target.closest('[data-d]'),v={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!g||!v)return;e.preventDefault();reset();const p=get(g.dataset.d);move(g.dataset.d,p[0]+v[0],p[1]+v[1],0)})}
 /* ---------- the quiz: a level first, then its questions ---------- */
-const LEVELS=[['Easy','সহজ','The basic offside rule','অফসাইডের মূল নিয়ম'],['Medium','মাঝারি','Rebounds, own half and more','ফিরতি বল, নিজের অর্ধ ও আরও কিছু'],['Hard','কঠিন','The calls people argue about','যেসব সিদ্ধান্ত নিয়ে তর্ক হয়']];
+const LEVELS=[['Easy','সহজ','The rules every fan should know','যে নিয়ম সব ভক্তের জানা দরকার'],['Medium','মাঝারি','Numbers, restarts, cards and offside','মাপ, খেলা শুরু, কার্ড ও অফসাইড'],['Hard','কঠিন','The calls people argue about','যেসব সিদ্ধান্ত নিয়ে তর্ক হয়']],ROUND=[7,10,15];
+const KIND={play:['Watch and decide','দেখে সিদ্ধান্ত দিন'],T:['True or false?','সত্যি না ভুল?'],C:['Which card?','কোন কার্ড?'],G:['Goal or no goal?','গোল, না গোল নয়?'],R:['How does play go on?','খেলা কীভাবে চলবে?'],N:['Know the number','সংখ্যাটি বলুন'],P:['Pick the answer','উত্তর বেছে নিন']};
 let qi=0,ans=[],lv=null,asked=[];
+const kind=q=>KIND[q.k]?q.k:q.o?'P':'play',right=q=>q.o?q.ok:q.off,pool=n=>[...QUIZ,...BANK].filter(q=>q.lv===n);
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Nobody gets a question again until they have had all the others in that level. This remembers what each person has had, oldest first.
+   On a new phone the list starts from the answers saved in the database. "from" is when the level last started over. */
+const Had=(()=>{
+ const KEY='offside-quiz-had',blank=u=>({u,had:[[],[],[]],from:[0,0,0]});let m=null,asked=null;
+ try{m=JSON.parse(localStorage.getItem(KEY))}catch{}
+ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(m))}catch{}},mine=()=>{const u=Account.id()||'';if(m?.u!==u||m.had?.length!==3)m=blank(u);return m};
+ return{
+  async load(){
+   const{u}=mine();if(!DB||!u||asked===u)return;asked=u;
+   try{const rows=await DB.answered();if(mine().u!==u)return;
+    for(const n of[0,1,2]){const ids=new Set(pool(n).map(q=>q.id)),old=rows.filter(([q,at])=>ids.has(q)&&at>m.from[n]&&!m.had[n].includes(q)).map(r=>r[0]);m.had[n]=[...new Set(old),...m.had[n]]}keep()}
+   catch(e){asked=null;console.warn('Earlier answers not loaded:',e.message)}},
+  add(q){const h=mine().had[q.lv];if(!h.includes(q.id)){h.push(q.id);keep()}},
+  forget(){m=null;asked=null;try{localStorage.removeItem(KEY)}catch{}},
+  /* the next round: as many kinds of question as possible, all new to this person */
+  round(n){
+   const all=pool(n),size=Math.min(ROUND[n],all.length),had=new Set(mine().had[n]),out=[];
+   let left=mix(all.filter(q=>!had.has(q.id)));
+   if(left.length<size){ // everything has been used: take what is left, then start over, with the latest ones kept for last
+    out.push(...left);const last=m.had[n].slice(-size);m.had[n]=all.length-out.length-last.length>=size-out.length?last:[];m.from[n]=Date.now();keep();
+    const no=new Set([...m.had[n],...out.map(q=>q.id)]);left=mix(all.filter(q=>!no.has(q.id)))}
+   const total={},now={};for(const q of all)total[kind(q)]=(total[kind(q)]||0)+1;for(const q of left)now[kind(q)]=(now[kind(q)]||0)+1;
+   while(out.length<size){ // take from the kind that has been used least so far, so every round stays mixed
+    const k=Object.keys(now).filter(k=>now[k]).sort((a,b)=>now[b]/total[b]-now[a]/total[a]||now[b]-now[a])[0],i=left.findIndex(q=>kind(q)===k);
+    out.push(left.splice(i,1)[0]);now[k]--}
+   return mix(out)}}})();
+/* choices in a new order each time; numbers, cards and yes-or-no stay in their natural order. The database knows a choice by its first place. */
+const deal=q=>q.o?{...q,turn:/[PR]/.test(kind(q))?mix(q.o.keys()):[...q.o.keys()]}:q;
 /* every start is a new attempt in the database */
-function level(n){qi=0;ans=[];DB?.newAttempt();useFresh();lv=n;asked=n===null?[]:QUIZ.filter(q=>q.lv===n)}
+function level(n){qi=0;ans=[];DB?.newAttempt();useFresh();lv=n;asked=n===null?[]:Had.round(n).map(deal);if(n===null&&Account.in())Had.load()}
 const many=n=>L?`${num(n)}টি প্রশ্ন`:`${n} questions`;
 function quiz(){
  const el=$('#quiz');if(!el)return;
- if(lv===null){$('#prog').innerHTML='';el.className='quiz levels';el.innerHTML=LEVELS.map((l,i)=>{const n=QUIZ.filter(q=>q.lv===i).length;return n?`<button class="level l${i}" data-quiz="l${i}"><i class="cards" aria-hidden="true"></i><span><b>${t(l)}</b><small>${t(l.slice(2))}</small></span><em>${many(n)}</em>${img(['offside','goalp','var'][i])}</button>`:''}).join('');return}
+ if(lv===null){Had.load();$('#prog').innerHTML='';el.className='quiz levels';el.innerHTML=LEVELS.map((l,i)=>{const n=pool(i).length;return n?`<button class="level l${i}" data-quiz="l${i}"><i class="cards" aria-hidden="true"></i><span><b>${t(l)}</b><small>${t(l.slice(2))}</small></span><em>${many(Math.min(n,ROUND[i]))}</em>${img(['offside','goalp','var'][i])}</button>`:''}).join('');return}
  el.className='quiz';const swap=`<button class="change" data-quiz="levels">${t(['Change level','লেভেল বদলান'])}</button>`;
- $('#prog').innerHTML=asked.map((q,i)=>`<i class="${ans[i]===undefined?i===qi?'now':'':ans[i]===q.off?'ok':'no'}"></i>`).join('');
- if(qi>=asked.length){const n=ans.filter((a,i)=>a===asked[i].off).length;el.innerHTML=`<div class="score">${img(n===asked.length?'trophy':'referee')}</div><div class="q"><h3>${L?`${num(asked.length)}টির মধ্যে ${num(n)}টি সঠিক`:`${n} of ${asked.length} calls correct`}</h3><p>${t(['Level:','লেভেল:'])} <b>${t(LEVELS[lv])}</b></p>${lv<2?`<button class="btn" data-quiz="l${lv+1}">${t([`Play ${LEVELS[lv+1][0]}`,`${LEVELS[lv+1][1]} লেভেল খেলুন`])}</button><button class="btn line" data-quiz="l${lv}">${t(['Start again','আবার শুরু করুন'])}</button>`:`<button class="btn" data-quiz="l${lv}">${t(['Start again','আবার শুরু করুন'])}</button>`}${swap}</div>`;if(!Art.calm())el.querySelector('img').animate({scale:[.5,1.06,1],opacity:[0,1,1]},{duration:520,easing:'ease-out'});if(n===asked.length)Art.confetti();return}
- const q=asked[qi],a=ans[qi],done=a!==undefined;
- el.innerHTML=short('q',[Film.fromPlay(q,{line:done&&q.line?secondLast(q):null,tag:done?[TAG[q.off?'off':'on'],q.off?'bad':'good']:null})],t(q.t),'solo')+`<div class="q"><p class="at"><b>${t(LEVELS[lv])}</b> <span>${L?`${num(asked.length)}টির ${num(qi+1)} নম্বর`:`Call ${qi+1} of ${asked.length}`}</span>${swap}</p><p>${t(q.t)}</p>${done?`<div class="call ${q.off?'off':''}" role="status"><strong>${q.off?t(['Offside','অফসাইড']):t(['Play on','খেলা চলবে'])}</strong><p>${a===q.off?t(['You got it right. ','আপনি ঠিক বলেছেন। ']):t(['Not this time. ','এবার হলো না। '])}${t(q.a)}</p></div><button class="btn" data-quiz="next">${qi+1<asked.length?t(['Next call','পরেরটি']):t(['See your score','ফল দেখুন'])}</button>`:`<div class="pick"><button class="btn" data-quiz="1">${t(['Offside','অফসাইড'])}</button><button class="btn" data-quiz="0">${t(['Play on','খেলা চলবে'])}</button></div>`}</div>`;start();if(!Art.calm())el.querySelector(done?'.call':'.q').animate({opacity:[0,1],translate:[done?'0 14px':'28px 0','0 0']},{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})}
+ $('#prog').innerHTML=asked.map((q,i)=>`<i class="${ans[i]===undefined?i===qi?'now':'':ans[i]===right(q)?'ok':'no'}"></i>`).join('');
+ if(qi>=asked.length){const n=ans.filter((a,i)=>a===right(asked[i])).length,more=t(['Play new questions','নতুন প্রশ্ন খেলুন']);el.innerHTML=`<div class="score">${img(n===asked.length?'trophy':'referee')}</div><div class="q"><h3>${L?`${num(asked.length)}টির মধ্যে ${num(n)}টি সঠিক`:`${n} of ${asked.length} calls correct`}</h3><p>${t(['Level:','লেভেল:'])} <b>${t(LEVELS[lv])}</b></p><button class="btn" data-quiz="l${lv}">${more}</button>${lv<2?`<button class="btn line" data-quiz="l${lv+1}">${t([`Play ${LEVELS[lv+1][0]}`,`${LEVELS[lv+1][1]} লেভেল খেলুন`])}</button>`:''}${swap}</div>`;if(!Art.calm())el.querySelector('img').animate({scale:[.5,1.06,1],opacity:[0,1,1]},{duration:520,easing:'ease-out'});if(n===asked.length)Art.confetti();return}
+ const q=asked[qi],a=ans[qi],done=a!==undefined,won=a===right(q);Had.add(q);
+ const say=won?t(['You got it right. ','আপনি ঠিক বলেছেন। ']):t(['Not this time. ','এবার হলো না। ']),next=`<button class="btn" data-quiz="next">${qi+1<asked.length?t(['Next question','পরের প্রশ্ন']):t(['See your score','ফল দেখুন'])}</button>`;
+ const head=`<p class="at"><b>${t(LEVELS[lv])}</b> <span>${L?`${num(asked.length)}টির ${num(qi+1)} নম্বর`:`${qi+1} of ${asked.length}`}</span>${swap}</p><p class="kind">${t(KIND[kind(q)])}</p>`;
+ if(q.o)el.innerHTML=`<div class="see"><img src="art/see-${PIC[q.law]?q.law:'referee'}.webp" width="520" height="400" alt=""></div><div class="q">${head}<p>${t(q.t)}</p><div class="picks k${kind(q)}${q.o.length===4&&q.o.every(o=>o.every(x=>x.length<22))?' pairs':''}">${q.turn.map(i=>`<button class="btn line${done?i===q.ok?' yes':i===a?' wrong':'':''}" data-quiz="p${i}"${done?' disabled':''}>${kind(q)==='C'?`<i class="c${i}" aria-hidden="true"></i>`:''}<span>${t(q.o[i])}</span>${done&&i===q.ok?'<b aria-hidden="true">✓</b>':done&&i===a?'<b aria-hidden="true">✕</b>':''}</button>`).join('')}</div>${done?`<div class="call ${won?'':'off'}" role="status"><strong>${t(q.o[q.ok])}</strong><p>${say}${t(q.a)}</p></div>${next}`:''}</div>`;
+ else{el.innerHTML=short('q',[Film.fromPlay(q,{line:done&&q.line?secondLast(q):null,tag:done?[TAG[q.off?'off':'on'],q.off?'bad':'good']:null})],t(q.t),'solo')+`<div class="q">${head}<p>${t(q.t)}</p>${done?`<div class="call ${q.off?'off':''}" role="status"><strong>${q.off?t(['Offside','অফসাইড']):t(['Play on','খেলা চলবে'])}</strong><p>${say}${t(q.a)}</p></div>${next}`:`<div class="pick"><button class="btn" data-quiz="1">${t(['Offside','অফসাইড'])}</button><button class="btn" data-quiz="0">${t(['Play on','খেলা চলবে'])}</button></div>`}</div>`;start()}
+ if(!Art.calm())el.querySelector(done?'.call':'.q').animate({opacity:[0,1],translate:[done?'0 14px':'28px 0','0 0']},{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})}
 /* nobody is offside in their own half, so the line never goes past halfway */
 const secondLast=s=>Math.min(52.5,s.them.map(q=>q[1]-FR).sort((a,b)=>a-b)[1]);
 const ex=(a,p,l)=>short(p,a.map(s=>Film.fromPlay(s,{line:l?secondLast(s):null,tag:[TAG[l?'off':'on'],l?'bad':'good'],c:s.t.map((x,i)=>`<b>${x}</b> ${s.p[i]}`)})),t(['Examples','উদাহরণ']),'shorts');
@@ -401,7 +437,7 @@ const DB=(()=>{
  const pic=o=>({us:pts(o.us),them:pts(o.them),path:pts(o.path),...(Number.isInteger(o.run)&&{run:o.run})}),LEVEL=['easy','medium','hard'];
  async function content(){
   const c=await ready,all=(t,cols)=>c.from(t).select(cols).order('sort_order').then(must);
-  const [g,l,m,n,x,f,q]=await Promise.all([all('law_groups','*'),all('laws','*,law_facts(*)'),all('match_moments','*,match_moment_reasons(*),match_moment_laws(*)'),all('season_changes','*'),all('offside_examples','*'),all('offside_faqs','*'),all('quiz_questions','*')]);
+  const [g,l,m,n,x,f,q,b]=await Promise.all([all('law_groups','*'),all('laws','*,law_facts(*)'),all('match_moments','*,match_moment_reasons(*),match_moment_laws(*)'),all('season_changes','*'),all('offside_examples','*'),all('offside_faqs','*'),all('quiz_questions','*'),all('quiz_bank','*').catch(()=>[])]);
   if(![g,l,m,n,x,f,q].every(a=>a.length))throw Error('Some content is missing from the database');
   const by=(a,b)=>a.sort_order-b.sort_order,facts=a=>a.sort(by).map(r=>two(r,'text'));
   const ex=b=>x.filter(e=>e.is_offence===b).map(e=>({t:two(e,'title'),p:two(e,'text'),...pic(e.scene)}));
@@ -411,6 +447,7 @@ const DB=(()=>{
    Q:m.map(r=>({t:two(r,'title'),k:r.keywords,f:facts(r.match_moment_reasons),r:r.match_moment_laws.sort(by).map(w=>w.law_slug)})),
    NEW:n.map(r=>[r.figure,two(r,'unit'),two(r,'text')]),IN:ex(true),OUT:ex(false),
    QUIZ:q.map(r=>({id:r.slug,lv:LEVEL.indexOf(r.level),line:+r.show_line,off:+r.is_offside,t:two(r,'question'),a:two(r,'explanation'),...pic(r.scene)})),
+   BANK:b.map(r=>({id:r.slug,lv:LEVEL.indexOf(r.level),law:r.law_slug,k:r.kind,ok:r.answer,t:two(r,'question'),a:two(r,'explanation'),o:r.options.map(o=>o.map(esc))})),
    DET:f.map(r=>[two(r,'question'),two(r,'answer')])}}
  /* Without an account, the first save creates a private anonymous one on their device. */
  let who=null;
@@ -425,7 +462,8 @@ const DB=(()=>{
   language:async(c,u,j)=>must(await c.from('visitor_settings').upsert({user_id:u.id,language:j.v})),
   answer:async(c,u,j)=>{
    if(!made.has(j.a)){once(await c.from('quiz_attempts').insert({id:j.a}));made.add(j.a)}
-   once(await c.from('quiz_answers').insert({attempt_id:j.a,question_slug:j.q,called_offside:j.off}))}};
+   once(j.n===undefined?await c.from('quiz_answers').insert({attempt_id:j.a,question_slug:j.q,called_offside:j.off})
+    :await c.from('quiz_bank_answers').insert({attempt_id:j.a,question_slug:j.q,picked:j.n}))}};
  async function flush(){
   if(busy||!box.length)return;busy=true;clearTimeout(timer);let renewed=false;
   try{
@@ -494,13 +532,19 @@ const DB=(()=>{
   language:v=>save({k:'language',v}),
   newAttempt(){attempt=null},
   answer(q,off){save({k:'answer',a:attempt??=crypto.randomUUID(),q,off})},
+  /* a written question: n is the number of the choice */
+  pick(q,n){save({k:'answer',a:attempt??=crypto.randomUUID(),q,n})},
+  /* which questions this person has answered before, on any device, oldest first */
+  async answered(){
+   const c=await ready,get=f=>c.from(f).select('question_slug,answered_at').order('answered_at',{ascending:false}).limit(1000).then(must);
+   return(await Promise.all([get('quiz_answers'),get('quiz_bank_answers')])).flat().map(r=>[r.question_slug,Date.parse(r.answered_at)]).sort((a,b)=>a[1]-b[1])},
   async forget(){
    const c=await ready,{session}=must(await c.auth.getSession());
    if(session){must(await c.rpc('delete_my_data'));await c.auth.signOut({scope:'local'})}
    box=[];keep();who=null;attempt=null;made.clear()}}
 })();
 let fresh=null;
-function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=fresh);fresh=null;IDX=buildIndex()}
+function useFresh(){if(!fresh||ans.length)return;({LAW,GROUPS,Q,NEW,IN,OUT,QUIZ,DET}=fresh);if(fresh.BANK?.length)BANK=fresh.BANK;fresh=null;IDX=buildIndex()}
 /* ---------- shell ---------- */
 const Seven=SevenWins({$,t,num,panel,toast,img,DB,me:()=>Account.id(),join:to=>Account.visit(to)});
 const Account=OffsideAccount({$,t,num,panel,toast,DB,render:top=>render(top),forget:()=>DO.forget()});
@@ -613,7 +657,7 @@ document.addEventListener('click',e=>{
  else if(d.src){reset();src=d.src;if(shown)shown.b=[...ballPos()];drawSim()}
  else if(d.go){reset();go=+d.go;drawSim()}
  else if(d.do)DO[d.do]();
- else if(d.quiz){if(d.quiz==='next')qi++;else if(d.quiz==='levels')level(null);else if(d.quiz[0]==='l')level(+d.quiz[1]);else{ans[qi]=+d.quiz;Account.fresh();DB?.answer(asked[qi].id,!!ans[qi])}quiz();$('#quiz .btn,#quiz .level')?.focus({preventScroll:true});if(ans[qi]===undefined)scrollTo(0,0);else $('#quiz .btn').scrollIntoView({block:'nearest'})}});
+ else if(d.quiz){if(d.quiz==='next')qi++;else if(d.quiz==='levels')level(null);else if(d.quiz[0]==='l')level(+d.quiz[1]);else{const q=asked[qi];if(ans[qi]!==undefined)return;if(q.o){ans[qi]=+d.quiz.slice(1);DB?.pick(q.id,ans[qi])}else{ans[qi]=+d.quiz;DB?.answer(q.id,!!ans[qi])}Account.fresh()}quiz();$('#quiz .btn:not(:disabled),#quiz .level')?.focus({preventScroll:true});if(ans[qi]===undefined)scrollTo(0,0);else $('#quiz .btn:not(:disabled)').scrollIntoView({block:'nearest'})}});
 /* ---------- install, offline and updates ---------- */
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -634,7 +678,7 @@ const DO={
    ['Choose Add to Home Screen, then tap Add.','Add to Home Screen বেছে নিন, তারপর Add-এ ট্যাপ করুন।']].map(s=>`<li><span>${t(s)}</span></li>`).join('')}</ol>`)},
  forget(){panel(t(['Privacy','গোপনীয়তা']),t(Account.in()?['Delete your account?','আপনার অ্যাকাউন্ট মুছবেন?']:['Delete your saved data?','আপনার সংরক্ষিত তথ্য মুছবেন?']),`<p>${t(Account.in()?['This permanently deletes your account, email, shirt, quiz answers and scores from our database, and your game from this device. It cannot be undone.','এতে আমাদের ডেটাবেস থেকে আপনার অ্যাকাউন্ট, ইমেইল, জার্সি, কুইজের উত্তর ও স্কোর, আর এই ডিভাইস থেকে আপনার খেলা চিরতরে মুছে যাবে। এটি আর ফেরানো যাবে না।']:['This permanently deletes your quiz answers, scores and saved language from our database, and your game from this device. It cannot be undone.','এতে আমাদের ডেটাবেস থেকে আপনার কুইজের উত্তর, স্কোর ও সংরক্ষিত ভাষা, আর এই ডিভাইস থেকে আপনার খেলা চিরতরে মুছে যাবে। এটি আর ফেরানো যাবে না।'])}</p><button class="btn" data-do="forgetNow">${t(Account.in()?['Delete my account','আমার অ্যাকাউন্ট মুছুন']:['Delete my data','আমার তথ্য মুছুন'])}</button>`)},
  async forgetNow(){
-  try{if(!DB)throw Error('No database');await DB.forget();Seven.forget();level(null);$('#dlg').close();Account.forget();toast(['Your saved data is deleted.','আপনার সংরক্ষিত তথ্য মুছে গেছে।'])}
+  try{if(!DB)throw Error('No database');await DB.forget();Seven.forget();Had.forget();level(null);$('#dlg').close();Account.forget();toast(['Your saved data is deleted.','আপনার সংরক্ষিত তথ্য মুছে গেছে।'])}
   catch(e){console.warn(e.message);$('#dlg').close();toast(['Could not delete it. Check your internet and try again.','মোছা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'])}}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;installCard()});
 addEventListener('appinstalled',()=>{ask=null;installCard()});
