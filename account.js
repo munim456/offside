@@ -1,16 +1,21 @@
 /* Offside accounts: log in, sign up, password and account pages. The quiz and the World Cup game's leaderboard need one; everything else works without. */
 /* EMAILS: Supabase only emails strangers once the project has its own email sender (custom SMTP).
-   Turn this on after that is set up. It shows "Forgot your password?". */
-const EMAILS=false;
+   Turn this on after that is set up. It shows "Forgot your password?". The reset email must carry the
+   code ({{ .Token }}), not a link: a link would open the browser instead of the installed app. */
+const EMAILS=true;
 function OffsideAccount({$,t,num,panel,toast,DB,render,forget}){
-const KEY='offside-me',NAME=14;
+const KEY='offside-me',CODED='offside-reset',NAME=14,DIGITS=8;
 let me=null;try{const m=JSON.parse(localStorage.getItem(KEY));if(m?.id)me=m}catch{}
-let draft={email:'',pass:'',name:'',no:'10'},busy=false,sent='',stats=null,recovering=false,next='';
+let draft={email:'',pass:'',name:'',no:'10',code:''},busy=false,sent='',stats=null,next='';
 const GAMES={referee:[['Log in to play the quiz','কুইজ খেলতে লগ ইন করুন'],['It is free, and you can see your quiz scores on any phone or computer.','এটি ফ্রি, আর যেকোনো ফোন বা কম্পিউটারে কুইজের স্কোর দেখতে পাবেন।']]},FORMS=['login','signup','password'];
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const latin=v=>String(v).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
 const here=()=>location.hash.slice(1);
 const home=()=>location.origin+location.pathname;
+/* Where a reset code was sent. Kept for the hour the code works, because a phone may close the app while the person reads the email. */
+const coded=()=>{try{const c=JSON.parse(localStorage.getItem(CODED));return c&&Date.now()-c.at<36e5?c.email:''}catch{return''}};
+const setCoded=email=>{try{email?localStorage.setItem(CODED,JSON.stringify({email,at:Date.now()})):localStorage.removeItem(CODED)}catch{}};
+const typed=(n,v)=>n==='no'||n==='code'?latin(v).replace(/\D/g,'').slice(0,n==='no'?2:DIGITS):v;
 function remember(u){
  const was=JSON.stringify(me);
  me=u&&!u.is_anonymous?{id:u.id,email:u.email||'',name:String(u.user_metadata?.name||'').slice(0,NAME),no:String(u.user_metadata?.number||'10').slice(0,2)}:null;
@@ -37,6 +42,7 @@ const WRONG={
  weak_password:['pass',['This password is too easy to guess. Try a longer one.','এই পাসওয়ার্ড সহজে অনুমান করা যায়। আরও লম্বা দিন।']],
  rude_name:['name',['This name has a word we do not allow. Choose another one.','এই নামে এমন শব্দ আছে যা দেওয়া যায় না। অন্য নাম দিন।']],
  same_password:['pass',['This is your current password. Choose a different one.','এটি আপনার এখনকার পাসওয়ার্ড। অন্য একটি দিন।']],
+ otp_expired:['code',['This code is wrong or too old. Check the newest email, or send a new code.','কোডটি ভুল বা পুরোনো। সবশেষ ইমেইলটি দেখুন, অথবা নতুন কোড পাঠান।']],
  busy:['all',['Too many tries. Wait a few minutes, then try again.','অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।']],
  net:['all',['Could not connect. Check your internet and try again.','সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']],
  other:['all',['That did not work. Try again in a moment.','কাজটি হয়নি। একটু পরে আবার চেষ্টা করুন।']]};
@@ -49,18 +55,19 @@ function why(e){
 function show(id,text){
  const e=$('#e-'+id);if(!e)return;e.textContent=text?t(text):'';
  const i=$('#f-'+id);if(i){text?i.setAttribute('aria-invalid','true'):i.removeAttribute('aria-invalid');if(text)i.focus()}}
-const clear=()=>{for(const k of['email','pass','name','no','all'])show(k)};
+const clear=()=>{for(const k of['email','pass','name','no','code','all'])show(k)};
 const CHECK={
  email:()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(draft.email.trim())||['Enter your full email, like name@example.com.','পুরো ইমেইল লিখুন, যেমন name@example.com।'],
  pass:()=>!!draft.pass||['Enter your password.','পাসওয়ার্ড লিখুন।'],
  newpass:()=>[...draft.pass].length>=8||['Use at least 8 characters.','কমপক্ষে ৮টি অক্ষর দিন।'],
+ code:()=>draft.code.length===DIGITS||['Enter all 8 digits from the email.','ইমেইলের ৮টি সংখ্যাই লিখুন।'],
  name:()=>!!draft.name.trim()||['Enter a name for your shirt.','জার্সির জন্য একটি নাম লিখুন।'],
  no:()=>/^[1-9]\d?$/.test(draft.no)||['Choose a number from 1 to 99.','১ থেকে ৯৯-এর মধ্যে একটি নম্বর দিন।']};
 /* Runs a form: checks it, shows progress on the button, and puts any error beside its field. */
 function form(checks,wait,run,root=$('#app form')){
  root.addEventListener('input',e=>{
   const n=e.target.name;if(!n)return;
-  if(n==='no')e.target.value=latin(e.target.value).replace(/\D/g,'').slice(0,2);
+  if(n==='no'||n==='code')e.target.value=typed(n,e.target.value);
   draft[n]=e.target.value;show2(n);if(n==='name'||n==='no')wear()});
  const show2=n=>{const e=$('#e-'+n);if(e?.textContent){e.textContent='';$('#f-'+n)?.removeAttribute('aria-invalid')}};
  const eye=root.querySelector('#peek');
@@ -68,7 +75,7 @@ function form(checks,wait,run,root=$('#app form')){
  root.addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
   /* password managers can fill a field without an input event */
-  for(const i of root.querySelectorAll('input[name]'))draft[i.name]=i.name==='no'?latin(i.value):i.value;
+  for(const i of root.querySelectorAll('input[name]'))draft[i.name]=typed(i.name,i.value);
   clear();
   const bad=checks.map(k=>[k==='newpass'?'pass':k,CHECK[k]()]).filter(b=>b[1]!==true);
   if(bad.length){for(const b of bad.reverse())show(...b);return}
@@ -77,7 +84,7 @@ function form(checks,wait,run,root=$('#app form')){
   catch(x){const[k,m]=why(x);show($('#e-'+k)?k:'all',m)}
   finally{busy=false;if(b.isConnected){b.removeAttribute('aria-busy');b.textContent=was}}})}
 const must=({data,error})=>{if(error)throw error;return data};
-function enter(u,text){remember(u);draft={email:'',pass:'',name:'',no:'10'};recovering=false;$('#dlg').open&&$('#dlg').close();
+function enter(u,text){remember(u);draft={email:'',pass:'',name:'',no:'10',code:''};$('#dlg').open&&$('#dlg').close();
  const to=next||'account';next='';if(here()===to)render(1);else location.hash=to;toast(text)}
 /* ---------- pages ---------- */
 /* Stands in for the quiz until the person logs in, then brings them back to it. */
@@ -111,19 +118,33 @@ function posted(){
   `<button class="btn line wide" id="other">${t(['Use a different email','অন্য ইমেইল দিন'])}</button>`);
  $('#other').onclick=()=>{sent='';render(1)}}
 function password(){
- if(me||recovering){
+ if(me){
   frame(['Choose a new password','নতুন পাসওয়ার্ড দিন'],['You stay logged in on this device.','এই ডিভাইসে আপনি লগ ইন থাকবেন।'],
    `<input class="gone" type="email" autocomplete="username" value="${esc(me?.email)}" tabindex="-1" aria-hidden="true" readonly>`+pass(1,['New password','নতুন পাসওয়ার্ড'])+go(['Save password','পাসওয়ার্ড সংরক্ষণ করুন']),
    `<p class="swap"><a class="skip" href="#account">${t(['Back to your account','অ্যাকাউন্টে ফিরুন'])}</a></p>`);
-  if(me){draft.name=me.name;draft.no=me.no;wear()}
+  draft.name=me.name;draft.no=me.no;wear();
   return form(['newpass'],['Saving…','সংরক্ষণ হচ্ছে…'],async()=>{
    const c=await DB.client(),{user}=must(await c.auth.updateUser({password:draft.pass}));enter(user,['Your new password is saved.','নতুন পাসওয়ার্ড সংরক্ষিত হয়েছে।'])})}
  if(!EMAILS)return login();
- if(sent)return posted();
- frame(['Reset your password','পাসওয়ার্ড রিসেট করুন'],['We will email you a link to choose a new one.','নতুন পাসওয়ার্ড দেওয়ার লিংক ইমেইলে পাঠাব।'],email()+go(['Email me a link','লিংক পাঠান']),
+ if(coded())return code();
+ frame(['Reset your password','পাসওয়ার্ড রিসেট করুন'],['We will email you a code. Type it here, then choose a new password.','ইমেইলে একটি কোড পাঠাব। সেটি এখানে লিখে নতুন পাসওয়ার্ড দিন।'],email()+go(['Email me a code','কোড পাঠান']),
   `<p class="swap"><a href="#login">${t(['Back to log in','লগ ইনে ফিরুন'])}</a></p>`);
- form(['email'],['Sending…','পাঠানো হচ্ছে…'],async()=>{
-  const c=await DB.client(),mail=draft.email.trim();must(await c.auth.resetPasswordForEmail(mail,{redirectTo:home()}));sent=mail;render(1)})}
+ form(['email'],['Sending…','পাঠানো হচ্ছে…'],async()=>{const mail=draft.email.trim();await send(mail);draft.code='';render(1)})}
+async function send(mail){const c=await DB.client();must(await c.auth.resetPasswordForEmail(mail));setCoded(mail)}
+/* The right code logs the person in, and then they choose the new password. */
+function code(){
+ const mail=coded();
+ frame(['Enter the code','কোডটি লিখুন'],['If this email has an account, an 8-digit code is on its way to it.','এই ইমেইলে অ্যাকাউন্ট থাকলে ৮ সংখ্যার একটি কোড যাচ্ছে।'],
+  `<p class="mail">${esc(mail)}</p>`+field('code',['Code from the email','ইমেইলের কোড'],'inputmode="numeric" autocomplete="one-time-code" required',['It works for one hour. Nothing there after a few minutes? Look in your spam folder.','কোডটি এক ঘণ্টা কাজ করে। কয়েক মিনিটেও না এলে স্প্যাম ফোল্ডার দেখুন।'])+go(['Continue','এগিয়ে যান']),
+  `<button class="btn line wide" id="again">${t(['Send a new code','নতুন কোড পাঠান'])}</button><button class="quiet" id="other">${t(['Use a different email','অন্য ইমেইল দিন'])}</button>`);
+ $('#other').onclick=()=>{if(busy)return;setCoded('');draft.code='';render(1)};
+ $('#again').onclick=async()=>{
+  const b=$('#again');if(busy)return;busy=true;b.setAttribute('aria-busy','true');clear();
+  try{if(!DB)throw Error('fetch');await send(mail);draft.code='';if($('#f-code'))$('#f-code').value='';toast(['We sent a new code. The old one no longer works.','নতুন কোড পাঠানো হয়েছে। আগেরটি আর কাজ করবে না।'])}
+  catch(x){show('all',why(x)[1])}
+  finally{busy=false;b.removeAttribute('aria-busy')}};
+ form(['code'],['Checking…','দেখা হচ্ছে…'],async()=>{
+  const u=await DB.login(mail,'',draft.code);setCoded('');draft.code=draft.pass='';remember(u);render(1)})}
 function account(){
  if(!me)return login();
  const right=stats?.answered?Math.round(stats.correct/stats.answered*100):0;
@@ -158,7 +179,7 @@ if(back.get('error_code')){history.replaceState(null,'',location.pathname+'#logi
 const kept=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k))}catch{return false}};
 DB?.client().then(c=>c.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{
  if(busy)return; // the form that is running will finish the change itself
- if(ev==='PASSWORD_RECOVERY'){recovering=true;remember(s?.user);sent='';if(here()==='password')render(1);else location.hash='password';return}
+ if(ev==='PASSWORD_RECOVERY'){remember(s?.user);sent='';if(here()!=='password')location.hash='password';else if(!$('#f-pass'))render(1);return}
  if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='USER_UPDATED'){
   if(ev==='SIGNED_IN'&&s&&!s.user.is_anonymous)sent='';
   /* without internet an old login cannot be renewed yet. It is still kept on this device, so stay logged in */
@@ -167,4 +188,4 @@ DB?.client().then(c=>c.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{
   if(remember(s?.user)){if([...FORMS,'account'].includes(here())||GAMES[here()]&&had!==!!me)render();else button()}}}))).catch(()=>{});
 return{gate,visit,id:()=>me?.id,login,signup,password,account,button,invite,in:()=>!!me,
  fresh(){stats=null},
- forget(){remember(null);if(here()==='account')location.hash='home';else render()}}}
+ forget(){remember(null);setCoded('');if(here()==='account')location.hash='home';else render()}}}

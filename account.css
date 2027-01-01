@@ -28,6 +28,7 @@
 .forgot{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin:-8px 0}
 .swap{text-align:center}.swap a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}.swap+.swap{margin-top:-14px}.swap .skip{font-weight:400;color:var(--soft)}
 .mail{padding:10px 12px;border-radius:14px;background:var(--raise);font-weight:700;overflow-wrap:anywhere}
+#f-code{font-size:22px;font-weight:700;letter-spacing:.18em}
 .gone{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .auth .sub{font-size:17px}.auth .power{margin-top:-6px}
 .none{display:grid;gap:10px;justify-items:start;padding:12px;border-radius:16px;background:var(--raise)}

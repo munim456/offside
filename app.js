@@ -470,11 +470,11 @@ const DB=(()=>{
     if(user.is_anonymous)return{done:false};
     const r=must(await c.auth.refreshSession());who=null;return{done:true,user:r.user}}
    const r=must(await c.auth.signUp({email,password,options:{data,emailRedirectTo}}));who=null;return{done:!!r.session,user:r.user}}),
-  /* Logging in to an existing account copies those answers over, then deletes the visitor they came from. */
-  login:(email,password)=>hold(async c=>{
+  /* Logging in to an existing account, with the password or a code from a reset email, copies those answers over, then deletes the visitor they came from. */
+  login:(email,password,code)=>hold(async c=>{
    const{session:old}=must(await c.auth.getSession()),guest=old?.user.is_anonymous;
    const had=guest?must(await c.from('quiz_answers').select('attempt_id,question_slug,called_offside').order('answered_at')):[];
-   const{user}=must(await c.auth.signInWithPassword({email,password}));
+   const{user}=must(await(code?c.auth.verifyOtp({email,token:code,type:'recovery'}):c.auth.signInWithPassword({email,password})));
    const ids={},fresh=a=>ids[a]??=crypto.randomUUID();
    box=[...had.map(r=>({k:'answer',a:fresh(r.attempt_id),q:r.question_slug,off:r.called_offside})),...box.map(j=>j.a?{...j,a:fresh(j.a)}:j)];keep();
    if(attempt)attempt=fresh(attempt);who=null;made.clear();
