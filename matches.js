@@ -42,18 +42,21 @@ function minute(m){
  return e<1?t(SAY.IN_PLAY):e<=45?say(e,1):e<64?say('45+'):e-18>90?say('90+'):say(e-18,1)}
 /* the two teams with the score, or the kick-off time, between them */
 const scored=m=>Number.isFinite(m.hg)&&Number.isFinite(m.ag)&&(ON.includes(m.s)||['FINISHED','AWARDED','SUSPENDED'].includes(m.s));
-function face(m){
+function face(m,where){
  const score=scored(m);
  const mid=score?`${num(m.hg)}<i>-</i>${num(m.ag)}`:m.s==='TIMED'?clock(m.at):'<i>-</i>';
  let say=SAY[m.s]?t(SAY[m.s]):m.s==='SCHEDULED'?t(['Time not confirmed','সময় ঠিক হয়নি']):'';
  if(m.s==='IN_PLAY')say=minute(m);
  if(ON.includes(m.s)&&old())say=t(['Last saved score','সর্বশেষ সংরক্ষিত স্কোর']);
  if(Number.isFinite(m.hp)&&Number.isFinite(m.ap)&&m.s==='FINISHED')say=t(['Penalties','টাইব্রেকার'])+' '+num(m.hp)+'-'+num(m.ap);
+ /* the feed can be late to say that a match has begun */
+ if(m.s==='TIMED'&&now()-Date.parse(m.at)>2*6e4)say=t(['Waiting for the score','স্কোরের অপেক্ষায়']);
+ if(where)say=t(LEAGUE[m.c])+(say?', '+say:'');
  return`<span>${team(m.h)}</span><b${score?'':' class="at"'}>${mid}</b><span>${team(m.a)}</span>${say?`<small>${say}</small>`:''}`}
-function row(m){
+function row(m,where){
  const on=ON.includes(m.s);
- return`<li${on&&!old()?' class="on"':''}><a href="#match-${+m.id}">${face(m)}</a></li>`}
-const groups=list=>Object.keys(LEAGUE).map(c=>[c,list.filter(m=>m.c===c)]).filter(([,l])=>l.length).map(([c,l])=>`<div class="lg"><h3>${t(LEAGUE[c])}</h3><ul>${l.map(row).join('')}</ul></div>`).join('');
+ return`<li${on&&!old()?' class="on"':''}><a href="#match-${+m.id}">${face(m,where)}</a></li>`}
+const groups=list=>Object.keys(LEAGUE).map(c=>[c,list.filter(m=>m.c===c)]).filter(([,l])=>l.length).map(([c,l])=>`<div class="lg"><h3>${t(LEAGUE[c])}</h3><ul>${l.map(m=>row(m)).join('')}</ul></div>`).join('');
 const again=()=>`<button class="rf" data-refresh${busy?' aria-busy="true"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 4v4h-4"/></svg>${t(['Refresh','রিফ্রেশ'])}</button>`;
 const fresh=()=>`<div class="bar2">${told()}${again()}</div>`;
 function told(){
@@ -80,7 +83,7 @@ function table(){
 /* a new drawing gives the keyboard focus back to the same button */
 function held(e){
  const f=e.contains(document.activeElement)?document.activeElement:null;if(!f)return'';
- return f.id?'#'+f.id:f.dataset.to?`[data-pick=${f.parentNode.dataset.pick}] [data-to="${f.dataset.to}"]`:'refresh'in f.dataset?'[data-refresh]':f.hash?`#app a[href="${f.hash}"]`:''}
+ return f.id?'#'+f.id:f.dataset.to?`[data-pick=${f.parentNode.dataset.pick}] [data-to="${f.dataset.to}"]`:'refresh'in f.dataset?'[data-refresh]':f.dataset.more?`[data-more=${f.dataset.more}]`:f.hash?`#app a[href="${f.hash}"]`:''}
 function draw(){
  if($('#fixture'))return drawMatch();
  const e=$('#board');if(!e)return drawToday();
@@ -99,20 +102,34 @@ function click(e){
 function page(){
  $('#app').innerHTML=`<section class="band mhead"><h1>${t(['Matches','ম্যাচ'])}</h1><p class="lead">${t(['Scores, kick-off times and tables from Europe’s top five leagues and the Champions League. Times are in your time zone.','ইউরোপের সেরা পাঁচ লিগ ও চ্যাম্পিয়নস লিগের স্কোর, খেলার সময় ও পয়েন্ট তালিকা। সময় আপনার এলাকার।'])}</p></section><div id="board"></div>`;
  $('#board').onclick=click;draw();load()}
-/* The home page shows up to three of today's matches, those being played first. It stays empty until there are scores. */
-const today=()=>'<section class="band" id="today" hidden></section>';
+/* The home page always shows what is being played now, today's matches and tomorrow's, by the day on the viewer's own phone.
+   A long day is cut short, with the next kick-offs first. A day without matches says so. */
+const today=()=>`<section class="band" id="today"></section>`;
+const CUT={now:99,today:6,tomorrow:4};
+let more={};
+const due=m=>!over(m)&&!['POSTPONED','CANCELLED'].includes(m.s);
+function daily(){
+ const all=matches().sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)),on=all.filter(m=>ON.includes(m.s)&&!old()),day=n=>all.filter(m=>dayOf(m.at)===shift(n)&&!on.includes(m));
+ const box=(k,name,list,empty)=>{
+  /* next kick-offs, then the latest results, then matches that are off */
+  const o=[...list.filter(due),...list.filter(over).reverse(),...list.filter(m=>!due(m)&&!over(m))],cut=more[k]?o:o.slice(0,CUT[k]);
+  return`<div class="lg" data-day="${k}"><h3>${name}</h3>${o.length?`<ul>${cut.map(m=>row(m,1)).join('')}</ul>${o.length>CUT[k]?`<button class="btn line" data-more="${k}" aria-expanded="${!!more[k]}">${more[k]?t(['Show fewer','কম দেখান']):t([`Show all ${o.length}`,`সব ${num(o.length)}টি দেখান`])}</button>`:''}`:`<p class="none">${t(empty)}</p>`}</div>`};
+ const d=(n,o)=>fmt(shift(n)+'T12:00',{weekday:'long',day:'numeric',month:'long',...o}),a=day(0),b=day(1),next=all.find(m=>dayOf(m.at)>shift(1)&&due(m)),then=next?[` The next ones are on ${dayName(dayOf(next.at))}.`,` পরের ম্যাচ ${dayName(dayOf(next.at))}।`]:['',''];
+ return fresh()+(on.length?`<div class="live">${box('now',t(['Live now','এখন চলছে']),on)}</div>`:'')+`<div class="days">${box('today',`${t(['Today','আজ'])} <small>${d(0)}</small>`,a,on.length?['No other matches today.','আজ আর কোনো ম্যাচ নেই।']:['No matches today in the top leagues.','সেরা লিগগুলোতে আজ কোনো ম্যাচ নেই।'])}${box('tomorrow',`${t(['Tomorrow','আগামীকাল'])} <small>${d(1)}</small>`,b,['No matches tomorrow in the top leagues.'+then[0],'সেরা লিগগুলোতে আগামীকাল কোনো ম্যাচ নেই।'+then[1]])}</div>`}
 function drawToday(){
- const e=$('#today');if(!e||!board)return;
- const back=held(e);
- const list=matches().filter(m=>dayOf(m.at)===shift(0)).sort((a,b)=>ON.includes(b.s)-ON.includes(a.s)||(a.s==='FINISHED')-(b.s==='FINISHED')).slice(0,3);
- e.innerHTML=`<h2>${t(['Match scores','ম্যাচের স্কোর'])}</h2>${list.length?fresh()+`<div class="lg"><ul>${list.map(row).join('')}</ul></div>`:`<p class="lead">${t(['No matches today in the top leagues.','সেরা লিগগুলোতে আজ কোনো ম্যাচ নেই।'])}</p>`}<a class="btn" href="#matches">${t(['See all scores and tables','সব স্কোর ও তালিকা দেখুন'])}</a>`;e.hidden=false;e.onclick=x=>{if(x.target.closest('[data-refresh]'))refresh()};if(back)$(back)?.focus({preventScroll:true})}
+ const e=$('#today');if(!e)return;
+ /* a copy this old may not reach tomorrow */
+ const back=held(e),use=board&&now()-Date.parse(board.matches.checked_at)<4*864e5;
+ e.innerHTML=`<h2>${t(['Match scores','ম্যাচের স্কোর'])}</h2>${use?daily():`<div class="bar2"><p class="when">${t(state==='fail'?['The scores did not load. Check your internet and try again.','স্কোর আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।']:state==='empty'?['Scores are not switched on yet.','স্কোর এখনো চালু হয়নি।']:['Getting the scores…','স্কোর আনা হচ্ছে…'])}</p>${again()}</div>`}<a class="btn" href="#matches">${t(['See all scores and tables','সব স্কোর ও তালিকা দেখুন'])}</a>`;
+ e.onclick=x=>{const b=x.target.closest('button');if(!b)return;if('refresh'in b.dataset)return refresh();if(b.dataset.more){more[b.dataset.more]=!more[b.dataset.more];b.focus({preventScroll:true});drawToday()}};
+ if(back)$(back)?.focus({preventScroll:true})}
 /* ---------- one match ---------- */
 /* under or beside a match: the ones closest to it in time, its own league first, so a short page is never empty */
 function others(m){
  const at=m?Date.parse(m.at):now(),gap=x=>Math.abs(Date.parse(x.at)-at)+(m&&x.c!==m.c?36e5*6:0);
  const l=matches().filter(x=>x!==m).sort((a,b)=>gap(a)-gap(b)).slice(0,6).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
  if(!l.length)return'';
- return`<aside class="more6"><h2>${t(['Other matches','অন্য ম্যাচ'])}</h2>${[...new Set(l.map(x=>dayOf(x.at)))].map(d=>`<div class="lg"><h3>${dayName(d)}</h3><ul>${l.filter(x=>dayOf(x.at)===d).map(row).join('')}</ul></div>`).join('')}</aside>`}
+ return`<aside class="more6"><h2>${t(['Other matches','অন্য ম্যাচ'])}</h2>${[...new Set(l.map(x=>dayOf(x.at)))].map(d=>`<div class="lg"><h3>${dayName(d)}</h3><ul>${l.filter(x=>dayOf(x.at)===d).map(m=>row(m)).join('')}</ul></div>`).join('')}</aside>`}
 const STAGE={FINAL:['Final','ফাইনাল'],SEMI_FINALS:['Semi-final','সেমিফাইনাল'],QUARTER_FINALS:['Quarter-final','কোয়ার্টার ফাইনাল'],LAST_16:['Round of 16','শেষ ষোলো'],PLAYOFFS:['Play-off','প্লে-অফ']};
 const PART={match:['Match','ম্যাচ'],line:['Lineups','একাদশ'],stats:['Stats','পরিসংখ্যান'],form:['Form','ফর্ম'],season:['Season','মৌসুম'],meet:['Past meetings','আগের দেখা']};
 const matchId=()=>+/^#match-(\d+)$/.exec(location.hash)?.[1];
@@ -253,4 +270,4 @@ async function load(){
 document.addEventListener('visibilitychange',()=>{if(looking()){if(busy&&now()-asked>5e3)restart();draw();load();if($('#fixture')&&extraState!=='ok')details()}});
 function restart(){turn++;busy=false;asked=0}
 addEventListener('online',()=>{asked=0;load();if($('#fixture'))details()});
-return{page,match,today,start(){drawToday();load()}}}
+return{page,match,today,start(){more={};drawToday();load()}}}

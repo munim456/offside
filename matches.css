@@ -16,7 +16,7 @@
 .tb td,.tb th{padding:8px 6px;text-align:end;line-height:1.25;font-weight:400}.tb tr>:nth-child(1){width:30px;text-align:start;padding-inline-start:0;color:var(--soft)}.tb tr>:nth-child(2){text-align:start}
 .tb thead th{font-size:13px;color:var(--soft)}.tb abbr{text-decoration:none}.tb tbody th{font-weight:600;overflow-wrap:anywhere}.tb tbody tr{border-top:1px solid var(--rule)}.tb td b{font-weight:800}
 @media(max-width:599px){.tb .w{display:none}}
-#today .lg{margin:0 0 12px}#today h2{margin-bottom:7px}
+#today .lg{margin:0 0 16px}#today h3 small{font-weight:400;font-size:13px;color:var(--soft);margin-inline-start:5px}#today .lg .btn{margin-top:8px}#today h2{margin-bottom:7px}
 #today .btn{text-decoration:none}#board h2{margin-bottom:10px}
 @media(min-width:900px) and (min-height:501px){#board:has(.tb){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:35px;padding-inline:var(--pad);align-items:start}#board:has(.tb)>.band{padding-inline:0}#board .seg.roll{flex-wrap:wrap;margin-inline:0;padding-inline:0}}
 /* the line above the scores, with the Refresh button */
