@@ -16,6 +16,14 @@ def white(c, k=PEOPLE, metal=False):
     v = np.clip(mx * 1.02, 0, 1)[..., None] * np.array([.975, .97, .98], np.float32)
     if metal: y = (c @ np.array([.3, .59, .11], np.float32))[..., None]; v = np.clip(.12 + 1.02 * y ** 1.25 + .25 * np.clip(y - .75, 0, 1), 0, 1) * np.array([.97, .975, 1], np.float32)
     return c * (1 - w) + v * w
+def near(m, r):
+    """how much of the square around each pixel is in the mask"""
+    p = np.pad(m.astype(np.float64), ((r + 1, r), (r + 1, r)), mode='edge').cumsum(0).cumsum(1); n = 2 * r + 1; return ((p[n:, n:] - p[:-n, n:] - p[n:, :-n] + p[:-n, :-n]) / n / n).astype(np.float32)
+def film(c):
+    """the Home film: a whole area of skin keeps its dim brown shadows, and the small spots in the crowd and the bright cream cloth turn white"""
+    mx, mn = c.max(-1), c.min(-1); d = mx - mn + 1e-6; h = np.where(mx == c[..., 0], (c[..., 1] - c[..., 2]) / d * 60, 999); s = d / (mx + 1e-6)
+    core = near((h > 6) & (h < 34) & (s > .25) & (mx > .08) & (mx < .93), 9) > .93; skin = step(near(core, 17), .004, .03)   # solid skin, and a little around it
+    lo = np.minimum(24 + 9 * skin, 33 - 9 * step(mx, .5, .88)); k = .09 * step(mx, .82, .92); return white(c, (lo, lo + 5, 62, 74, .13 - k, .27 - 1.7 * k))
 def load(p):
     im = bpy.data.images.load(p); W, H = im.size; a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(H, W, 4)
 def save(a, p, kind, q=90):
@@ -23,7 +31,7 @@ def save(a, p, kind, q=90):
 if __name__ == '__main__':
     mode, src, out = A[0], os.path.abspath(A[1]), os.path.abspath(A[2]); os.makedirs(out, exist_ok=True)
     if mode == 'film':
-        for p in sorted(glob.glob(src + '/c-*.png')): a = load(p); a[..., :3] = white(a[..., :3]); save(a, out + '/' + os.path.basename(p), 'PNG')
+        for p in sorted(glob.glob(src + '/c-*.png')): a = load(p); a[..., :3] = film(a[..., :3]); save(a, out + '/' + os.path.basename(p), 'PNG')
     else:
         for p in sorted(glob.glob(src + '/*.webp')):
             n = os.path.basename(p)[:-5]
