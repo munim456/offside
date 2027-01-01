@@ -14,8 +14,9 @@ async function piece(r,f){
  return new Response(b.slice(a,z+1),{status:206,headers:{'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':String(z-a+1),'Content-Range':`bytes ${a}-${z}/${b.byteLength}`}})}
 /* versions before the 3D design wait for a tap on "Update", and people missed it. They are replaced as soon as this one is saved */
 const old=k=>/^offside-2026-12-(2[0-7]\.|28\.\d$)/.test(k);
+/* 'no-cache' asks the server about every file but only downloads the ones that changed, so updates are quick on slow internet */
 self.addEventListener('install',e=>{
- e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(async()=>{if((await caches.keys()).some(old))await self.skipWaiting()}));
+ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'no-cache'})))).then(async()=>{if((await caches.keys()).some(old))await self.skipWaiting()}));
  e.waitUntil(caches.open(FONTS).then(async c=>{if(!await c.match(BANGLA))await c.add(BANGLA)}).catch(()=>{}))});
 self.addEventListener('message',e=>{if(e.data==='update')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

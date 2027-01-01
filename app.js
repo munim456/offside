@@ -134,7 +134,7 @@ const checkCard=()=>`<section class="band ai"><div><h2>${t(['Was it offside? Ask
 function home(){
  const FAR={goal:[101,34],penalty:[89,45],offside:[74,34]},pin=(s,v)=>{const [l,a]=v==='wide'&&FAR[s[0]]||[s[1],s[2]];return Art.pct(v,a,105-l)};
  const wide=matchMedia('(min-width:900px),(min-width:560px) and (max-height:500px)').matches,film='art/hero-'+(wide?'wide':'tall');
- $('#app').innerHTML=`<section class="open"><div class="melt"><video muted playsinline loop preload="auto" poster="${film}.webp" aria-hidden="true" tabindex="-1"></video></div><button class="again redo" aria-label="${t(['Play the film from the start','ভিডিও শুরু থেকে চালান'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4v4h4"/></svg></button>
+ $('#app').innerHTML=`<section class="open"><div class="melt"><video muted playsinline loop preload="auto" poster="${film}.webp" aria-hidden="true" tabindex="-1"></video></div>
  <div class="say"><h1>${t(['Fall in love with football, one rule at a time','একটি একটি নিয়মে ভালোবাসুন ফুটবলকে'])}</h1><p>${t(['Step inside the stadium and see all 18 rules from six cameras.','স্টেডিয়ামে ঢুকুন, ছয়টি ক্যামেরায় দেখুন ১৮টি নিয়ম।'])}</p></div>
  <div class="do"><a class="btn" href="#offside">${t(['Watch offside in 3D','৩ডি-তে অফসাইড দেখুন'])}</a><a class="btn line" href="#referee">${t(['Test yourself','নিজেকে যাচাই করুন'])}</a></div></section>
  <section class="band ask">${finder()}<a class="btn line home-ask" href="#ask">${BUBBLE}<span>${t(['Ask the referee in your own words','নিজের ভাষায় রেফারিকে জিজ্ঞাসা করুন'])}</span></a></section>
@@ -151,9 +151,9 @@ function home(){
  <section class="band" id="install" hidden></section>`;
  $('#find').addEventListener('input',search);installCard();passing();Scores.start();
  const v=$('.open video');
- /* the film never stops and has no pause button. When the phone pauses it (another app, a call, battery saver), it starts again by itself or at the next tap.
+ /* the film never stops and has no buttons. When the phone pauses it (another app, a call, battery saver), it starts again by itself or at the next tap.
     It rests while it is far off the screen and is moving again before it comes back */
- let calm=Art.calm(),near=true;const off=new AbortController(),on={signal:off.signal,passive:true};
+ const calm=Art.calm();let near=true;const off=new AbortController(),on={signal:off.signal,passive:true};
  const go=()=>{if(!v.isConnected)return off.abort();if(v.src&&!calm&&near&&!document.hidden&&v.paused)v.play().catch(()=>{})};
  /* the whole film is loaded before it moves, so a slow connection can never make it stop in the middle */
  (FILMS[film]??=fetch(film+'.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b))).catch(()=>{delete FILMS[film];return film+'.mp4'}).then(u=>{if(v.isConnected){v.src=u;go()}});
@@ -161,9 +161,8 @@ function home(){
  const drift=calm?null:v.animate({scale:[1,1.08]},{duration:7000,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});
  v.addEventListener('playing',()=>{if(!drift)return;const at=getComputedStyle(v).scale;drift.cancel();v.animate({scale:[at,1]},{duration:900,easing:'ease-out'})},{once:true});
  v.muted=true;v.onpause=()=>setTimeout(go,300);v.oncanplay=v.onended=go;
- $('.open .redo').onclick=()=>{calm=false;v.currentTime=0;go()};
  document.addEventListener('visibilitychange',go,on);for(const k of['pageshow','focus'])addEventListener(k,go,on);
- for(const k of['touchend','click'])document.addEventListener(k,e=>{if(!e.target.closest?.('.open .again'))go()},on);
+ for(const k of['touchend','click'])document.addEventListener(k,go,on);
  new IntersectionObserver(([e],io)=>{if(!v.isConnected)return io.disconnect();near=e.isIntersecting;near?go():v.pause()},{rootMargin:'300px 0px'}).observe(v)}
 /* the ball is passed around the home pitch from one rule to the next */
 function passing(){
