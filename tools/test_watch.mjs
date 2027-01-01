@@ -22,8 +22,12 @@ let r=run(men,fly);assert.equal(r.passes.length,1);let p=r.passes[0];assert(at(p
 r=run(men,t=>t>1.3&&t<1.8?null:fly(t));assert.equal(r.passes.length,1);assert(at(r.passes[0].to.tr,700));
 /* the ball goes to an opponent: not a pass to check */
 const lost=men.map(m=>m[0]===700?[700,410,0,BLUE]:m);r=run(lost,fly);assert(r.passes.every(p=>p.same!==true));
+/* a high ball goes over an opponent's head on its way and keeps its line. He did not touch it */
+const high=men.map(m=>m[0]===500?[460,404,0,BLUE]:m),arc=t=>t<1?[212,398]:t<1.45?[212+(t-1)*560,398+(t-1)*10]:t<2.15?[464+(t-1.45)*330,402+(t-1.45)*8]:[695,408];r=run(high,arc);assert.equal(r.passes.length,1);assert(at(r.passes[0].to.tr,700)&&r.passes[0].same===true);
+/* but an opponent who stops the ball there did */
+r=run(high,t=>t<1?[212,398]:t<1.5?[212+(t-1)*478,402]:[451,402]);assert(r.passes.every(p=>p.same!==true));
 /* nobody passes */
 r=run(men,()=>[212,398]);assert.equal(r.passes.length,0);
 /* no ball at all */
 r=run(men,()=>null);assert.equal(r.passes.length,0);
-console.log('Watching: 5 scenes, the pass is found when there is one and only then');
+console.log('Watching: 7 scenes, the pass is found when there is one and only then');

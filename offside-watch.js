@@ -108,7 +108,13 @@ function touches(shots,people,ball){
  keep.sort((p,q)=>p.a-q.a);
  /* a ball that has just been kicked flies past somebody standing next to the passer. That is not a touch unless it changes the way */
  for(let i=1;i<keep.length;i++){const p=keep[i-1],r=keep[i];if(r.b-r.a>2||p.b-p.a<3||r.a-p.b>w+1||p.tr===r.tr)continue;
-  const m=r.a-p.b>1?speed(J[p.b],J[r.a]):null,o=r.vout;if(m&&o&&Math.hypot(m[0]-o[0],m[1]-o[1])>.6*Math.max(4,Math.hypot(...m)))continue;keep.splice(i--,1)}
+  const m=r.a-p.b>1?speed(J[p.b],J[r.a]):null,o=r.vout,other=m=>Math.hypot(m[0]-o[0],m[1]-o[1])>.6*Math.max(4,Math.hypot(...m));
+  /* it may have been still for a part of that time, so the last bit of its way counts too. Then it was kicked just before it set off */
+  if(m&&o&&other(m)){const l=speed(J[r.a-1],J[r.a]);if(!l||Math.hypot(...l)<6||other(l))continue;let k=r.a-1;while(k>p.b){const v=speed(J[k-1],J[k]);if(v&&Math.hypot(...v)<.4*Math.hypot(...l))break;k--}p.b=k;p.j1=J[k].j}
+  keep.splice(i--,1)}
+ /* a high ball goes over people, or past behind them: near them for a moment, on the same way and never much slower. Nobody touched it */
+ const past=r=>{if(!r.vin||!r.vout||(r.b-r.a)*step>.36)return false;const a=Math.hypot(...r.vin),b=Math.hypot(...r.vout);return a>6&&b>a*.45&&b<a*1.3&&(r.vin[0]*r.vout[0]+r.vin[1]*r.vout[1])/a/b>.97};
+ for(let i=1;i<keep.length;i++)if(past(keep[i]))keep.splice(i--,1);
  keep.J=J;return keep}
 /* passes: somebody plays the ball, and the next to touch it is someone else, some way off. team(tr) is 0, 1 or -1 */
 function passes(shots,people,ball,team){
