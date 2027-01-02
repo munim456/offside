@@ -93,7 +93,7 @@ Rules and quiz text can be edited in Supabase at any time, with no publishing. E
 
 <br>
 
-- `index.html`, `app.css`, `app.js`: the app. There is no build step.
+- `index.html`, `app.css`, `app.js`: the app. There is no build step. `offside.css` is the look of the Offside page.
 - The menu at the top right is the `MENU` list in `app.js`. Add a line there when the app gets a new page.
 - `game.js`: the Seven Wins game. `squads.json` holds its World Cup squads and ratings, built by `tools/build_squads.py`. `node tools/test_game.mjs` checks the rules and the difficulty. Two people can also play each other in a room with a code (`supabase/05_rooms.sql`): the server picks one random number per match and both phones work out the same match from it, so raise `RULES` in `game.js` whenever the squads, ratings or game rules change, and `DATA` too if the squads or player order change.
 - `art.js`, `art/`: the moving pictures. The stadium, players, ball and rule pictures are our own 3D renders. `art.js` draws players and the ball over them, and holds the camera numbers each stadium picture was rendered with.
