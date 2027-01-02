@@ -6,6 +6,8 @@ const {clamp,mix,ease,out,calm}=Art,PI=Math.PI,rad=d=>d*PI/180;
 const SIZE=1.04,BALL=.13,LIFT=.4;
 /* the first three are the ones every moving picture has */
 const ANGLES=[['top',['From above','ওপর থেকে']],['line',['On the line','লাইন বরাবর']],['ref',['Referee','রেফারি']],['tv',['TV view','টিভি ভিউ']],['goal',['Behind the goal','গোলের পেছন']],['eyes',['Player’s eyes','খেলোয়াড়ের চোখে']]];
+/* the seventh: a camera that is led like in a film, with depth, glowing light and slow motion. Only the offside page has it */
+const FILM=['film',['Film','ফিল্ম']];
 /* ---------- loading three.js once ---------- */
 let lib=null;
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>no(Error(src));document.head.append(s)});
@@ -176,16 +178,41 @@ function build(cv){
  const LIM=9000,mp=new Float32Array(LIM*3),mc=new Float32Array(LIM*4),mg=new T.BufferGeometry;mg.setAttribute('position',new T.BufferAttribute(mp,3).setUsage(T.DynamicDrawUsage));mg.setAttribute('color',new T.BufferAttribute(mc,4).setUsage(T.DynamicDrawUsage));
  const marks=new T.Mesh(mg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));marks.frustumCulled=false;marks.renderOrder=3;S.add(marks);
  let mn=0;const rgba={},col=new T.Color;const tint=c=>rgba[c]??=(col.set(c.slice(0,7)),[col.r,col.g,col.b,c.length>7?parseInt(c.slice(7),16)/255:1]);
- const quad=(a,b,c,d,color,al=1)=>{if(mn+6>LIM)return;const k=tint(color);for(const p of[a,b,c,a,c,d]){mp.set(p,mn*3);mc.set([k[0],k[1],k[2],k[3]*al],mn*4);mn++}};
+ const quad=(a,b,c,d,color,al=1,hot=1)=>{if(mn+6>LIM)return;const k=tint(color);for(const p of[a,b,c,a,c,d]){mp.set(p,mn*3);mc.set([k[0]*hot,k[1]*hot,k[2]*hot,k[3]*al],mn*4);mn++}};
  const G2=(x,y,z=.02)=>[x-34,-y,z];
  const D={quad,
-  strip(p,q,width,color,al=1){const d=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])||1;let n=[-(q[1]-p[1])/d*width/2,(q[0]-p[0])/d*width/2,0];if(Math.abs(q[2]-p[2])>d*.9)n=[width/2,0,0];quad([p[0]-n[0],p[1]-n[1],p[2]],[p[0]+n[0],p[1]+n[1],p[2]],[q[0]+n[0],q[1]+n[1],q[2]],[q[0]-n[0],q[1]-n[1],q[2]],color,al)},
+  strip(p,q,width,color,al=1,hot=1){const d=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])||1;let n=[-(q[1]-p[1])/d*width/2,(q[0]-p[0])/d*width/2,0];if(Math.abs(q[2]-p[2])>d*.9)n=[width/2,0,0];quad([p[0]-n[0],p[1]-n[1],p[2]],[p[0]+n[0],p[1]+n[1],p[2]],[q[0]+n[0],q[1]+n[1],q[2]],[q[0]-n[0],q[1]-n[1],q[2]],color,al,hot)},
   area(x0,y0,x1,y1,color,al){quad(G2(x0,y0),G2(x1,y0),G2(x1,y1),G2(x0,y1),color,al)},
   ring(x,y,r,wd,color,al=1,n=48,part=1){for(let i=0;i<n;i++){const a=i/n*2*PI*part,b=(i+1)/n*2*PI*part,f=(t,s)=>[x-34+(r+s)*Math.cos(t),-y+(r+s)*Math.sin(t),.022];quad(f(a,0),f(a,wd),f(b,wd),f(b,0),color,al)}},
   /* a shadow that fades out: long and pale, away from one of the floodlights */
   fade(x,y,dx,dy,wd,al){const l=Math.hypot(dx,dy)||1,nx=-dy/l*wd,ny=dx/l*wd,X=x-34,Y=-y;if(mn+6>LIM)return;for(const [a,b,k] of[[X-nx,Y-ny,1],[X+nx,Y+ny,1],[X+dx+nx*.8,Y+dy+ny*.8,0],[X-nx,Y-ny,1],[X+dx+nx*.8,Y+dy+ny*.8,0],[X+dx-nx*.8,Y+dy-ny*.8,0]]){mp.set([a,b,.016],mn*3);mc.set([0,.01,.02,al*k],mn*4);mn++}},
   spot(x,y,r,al){for(let i=0;i<14&&mn+3<=LIM;i++){const a=i/14*2*PI,b=(i+1)/14*2*PI;for(const [px,py,k] of[[0,0,1],[Math.cos(a)*r,Math.sin(a)*r,0],[Math.cos(b)*r,Math.sin(b)*r,0]]){mp.set([x-34+px,-y+py,.017],mn*3);mc.set([0,.01,.02,al*k],mn*4);mn++}}},
   disc(x,y,r,color,al=1,n=40){for(let i=0;i<n;i+=1){const a=i/n*2*PI,b=(i+1)/n*2*PI;quad([x-34,-y,.018],[x-34+r*Math.cos(a),-y+r*Math.sin(a),.018],[x-34+r*Math.cos(b),-y+r*Math.sin(b),.018],[x-34,-y,.018],color,al)}}};
+ /* ---------- the film look: what is near or far of the subject is soft, bright things glow, and the edges are a little darker ---------- */
+ let lens=null;const fx=(()=>{
+  if(!T.WebGLRenderTarget||!R.extensions.has('EXT_color_buffer_float')&&!R.extensions.has('EXT_color_buffer_half_float'))return null;
+  const q=new T.Mesh(new T.PlaneGeometry(2,2)),s2=new T.Scene,c2=new T.OrthographicCamera(-1,1,1,-1,0,1);q.frustumCulled=false;s2.add(q);
+  const V='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',mat=(f,u)=>new T.ShaderMaterial({vertexShader:V,fragmentShader:'varying vec2 v;'+f,uniforms:Object.fromEntries(Object.entries(u).map(([k,x])=>[k,{value:x}])),depthTest:false,depthWrite:false,toneMapped:false}),
+  rt=(n=0)=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:n,depthBuffer:!!n,minFilter:T.LinearFilter,magFilter:T.LinearFilter}),main=rt(4),soft=rt(),b1=rt(),b2=rt(),b3=rt(),b4=rt();main.depthTexture=new T.DepthTexture(4,4);
+  const Z='uniform sampler2D dz;uniform vec3 eye;uniform vec2 foc;float coc(vec2 p){float z=eye.x*eye.y/(eye.y-texture2D(dz,p).x*(eye.y-eye.x));return clamp((z-foc.x)/z*foc.y,-1.,1.);}';
+  const blurM=mat(Z+`uniform sampler2D map;uniform vec2 px;void main(){float c0=coc(v);vec3 s=texture2D(map,v).rgb;float n=1.,m=abs(c0);for(int i=1;i<26;i++){float f=float(i),r=sqrt(f/25.),a=f*2.39996;vec2 p=v+vec2(cos(a),sin(a))*r*px;float c=coc(p),w=smoothstep(r-.25,r+.05,c>c0?min(abs(c),abs(c0)+.0):abs(c));s+=min(texture2D(map,p).rgb,vec3(5.))*w;n+=w;m=max(m,c<c0?abs(c)*w:0.);}gl_FragColor=vec4(s/n,m);}`,{dz:null,eye:new T.Vector3,foc:new T.Vector2,map:null,px:new T.Vector2}),
+  pick=mat('uniform sampler2D map;uniform vec2 px;void main(){vec3 s=vec3(0.);for(int x=0;x<4;x++)for(int y=0;y<4;y++){vec3 c=min(texture2D(map,v+(vec2(float(x),float(y))-1.5)*px).rgb,vec3(9.));float l=max(c.r,max(c.g,c.b));s+=c*max(0.,l-1.05)/max(l,.001);}gl_FragColor=vec4(s/16.,1.);}',{map:null,px:new T.Vector2}),
+  gauss=mat('uniform sampler2D map;uniform vec2 px;void main(){vec3 s=texture2D(map,v).rgb*.2;s+=(texture2D(map,v+px*1.4).rgb+texture2D(map,v-px*1.4).rgb)*.24;s+=(texture2D(map,v+px*3.3).rgb+texture2D(map,v-px*3.3).rgb)*.12;s+=(texture2D(map,v+px*5.2).rgb+texture2D(map,v-px*5.2).rgb)*.04;gl_FragColor=vec4(s,1.);}',{map:null,px:new T.Vector2}),
+  last=mat(`uniform sampler2D map;uniform sampler2D soft;uniform sampler2D g1;uniform sampler2D g2;uniform float time;uniform float shape;
+   void main(){vec4 b=texture2D(soft,v);vec3 c=mix(texture2D(map,v).rgb,b.rgb,smoothstep(.06,.3,b.a));c+=texture2D(g1,v).rgb*.55+texture2D(g2,v).rgb*.5;
+   vec2 q=(v-.5)*vec2(min(shape,1.7),1.);c*=1.-.5*smoothstep(.35,1.05,length(q)*1.15);
+   float l=dot(c,vec3(.25,.65,.1));c=mix(vec3(l),c,1.1);c*=mix(vec3(.93,.97,1.1),vec3(1.05,1.,.95),smoothstep(.0,.55,l));
+   gl_FragColor=vec4(c*1.12,1.);
+   #include <tonemapping_fragment>
+   #include <colorspace_fragment>
+   gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+time*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;}`,{map:null,soft:null,g1:null,g2:null,time:0,shape:1.5});last.toneMapped=true;
+  const pass=(m,to)=>{q.material=m;R.setRenderTarget(to);R.render(s2,c2)},glow=(from,a,b)=>{const u=gauss.uniforms;u.map.value=from;u.px.value.set(1/a.width,0);pass(gauss,a);u.map.value=a.texture;u.px.value.set(0,1/a.height);pass(gauss,b)};let W0=0,H0=0;
+  return(w,h)=>{const k=R.getPixelRatio(),W=Math.max(8,Math.floor(w*k)),H=Math.max(8,Math.floor(h*k));
+   if(W!==W0||H!==H0){W0=W;H0=H;main.setSize(W,H);soft.setSize(W>>1,H>>1);for(const b of[b1,b2])b.setSize(W>>2,H>>2);for(const b of[b3,b4])b.setSize(Math.max(2,W>>4),Math.max(2,H>>4))}
+   R.setRenderTarget(main);R.render(S,cam);R.shadowMap.autoUpdate=false;
+   let u=blurM.uniforms;u.map.value=main.texture;u.dz.value=main.depthTexture;u.eye.value.set(cam.near,cam.far,0);u.foc.value.set(lens.far,lens.blur);u.px.value.set(.013*H/W,.013);pass(blurM,soft);
+   pick.uniforms.map.value=main.texture;pick.uniforms.px.value.set(1/W,1/H);pass(pick,b1);glow(b1.texture,b2,b1);glow(b1.texture,b3,b4);glow(b4.texture,b3,b4);
+   u=last.uniforms;u.map.value=main.texture;u.soft.value=soft.texture;u.g1.value=b1.texture;u.g2.value=b4.texture;u.time.value=(u.time.value+.37)%7;u.shape.value=w/h;pass(last,null);R.shadowMap.autoUpdate=true}})();
  let sizeW=0,sizeH=0,pace=16,seen=0,counted=0;
  const api={stands,men,sun,SUN,T,S,cam,R,ball,card,sign,coin,tele,flags,D,person,start(){men.start();mn=0;card.visible=sign.visible=coin.visible=tele.visible=false;for(const f of flags)f.visible=false},
   crowd(t,joy){timeU.value=t;joyU.value=joy},zone(y,k){zoneU.value=[y,k]},get night(){return nightU.value>0},
@@ -200,7 +227,9 @@ function build(cv){
    const s=focus[2],f=nightU.value?NIGHT:SUN;sun.position.set(focus[0]+f.x*60,focus[1]+f.y*60,f.z*60);sun.target.position.set(focus[0],focus[1],0);const c=sun.shadow.camera;if(c.right!==s){c.left=c.bottom=-s;c.right=c.top=s;c.near=5;c.far=130;c.updateProjectionMatrix()}
    const now=performance.now(),gap=now-seen;seen=now;if(gap<250){pace=pace*.94+gap*.06;if(++counted>50&&pace>38&&sharp>.5){sharp*=.8;counted=0;pace=16;sizeW=0}}
    const d=Math.min(2,devicePixelRatio||1)*sharp;if(sizeW!==w||sizeH!==h){sizeW=w;sizeH=h;R.setPixelRatio(d);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-   cam.updateMatrixWorld();blades.place();R.render(S,cam)}};
+   cam.updateMatrixWorld();blades.place();lens&&fx&&sharp>.6?fx(w,h):R.render(S,cam)},
+  /* lens: how far away the sharp part is, and how soft the rest gets. null is the plain picture */
+  get lens(){return fx?lens:null},set lens(v){lens=v}};
  return api}
 /* ---------- playing a step ---------- */
 const W=(x,y,z=0)=>[x-34,-y,z];
@@ -214,7 +243,7 @@ function reach(s){
   if(!ballKeys(s)||kit==='ref'||kit==='as'||o.stay)return[0,0];
   const hit=(o.p||[]).find(q=>/_kick/.test(q[1])),play=hit||(o.p||[]).find(q=>PLAY.test(q[1])),thrower=(o.p||[]).some(q=>/throw|lift|hold/.test(q[1]));if(thrower||kit==='gk'&&!play)return[0,0];
   let t=null,best=99;const len=s.d||6;
-  if(play){const from=play[0];for(let u=Math.max(0,from-.7);u<from+.7;u+=.05){const b=ballAt(s,u),p=Film.where(keys,u),d=Math.hypot(b.x-p.x,b.y-p.y);const go=ballAt(s,u+.05);if(/hand|head/.test(play[1])?d<best:Math.hypot(go.x-b.x,go.y-b.y)>.05){t=u;best=d;if(!/hand|head/.test(play[1]))break}}if(t===null)t=from}
+  if(o.hit!==undefined)t=o.hit;else if(play){const from=play[0];for(let u=Math.max(0,from-.7);u<from+.7;u+=.05){const b=ballAt(s,u),p=Film.where(keys,u),d=Math.hypot(b.x-p.x,b.y-p.y);const go=ballAt(s,u+.05);if(/hand|head/.test(play[1])?d<best:Math.hypot(go.x-b.x,go.y-b.y)>.05){t=u;best=d;if(!/hand|head/.test(play[1]))break}}if(t===null)t=from}
   else for(let u=0;u<len;u+=.05){const b=ballAt(s,u),p=Film.where(keys,u),d=Math.hypot(b.x-p.x,b.y-p.y);if(d<best-.01){best=d;t=u}}
   const b=ballAt(s,t),p=Film.where(keys,t),d=Math.hypot(b.x-p.x,b.y-p.y);if(d>(play?5:3.3))return[0,0];
   let kicks=null;if(hit){const e=ballAt(s,Math.min(len,t+.7)),far=Math.hypot(e.x-b.x,e.y-b.y);kicks={clip:far<4&&far>.2?'tap':i%2?'strike':'kick'}}
@@ -258,12 +287,26 @@ function apart(all){for(let i=0;i<all.length;i++)for(let j=0;j<i;j++){const a=al
 /* the part of the pitch a step uses, so that the TV and top views always hold everybody */
 function room(s){
  if(s._room)return s._room;const len=s.d||6,X=[],Y=[],Q=s._pts=[];
- for(let u=0;u<=len;u+=len/12){for(const p of cast(s,u))if(p.shown){if(p.kit!=='as'||p.o.p)Q.push([p.x,p.y,u]);if((p.kit!=='gk'||p.y<9)&&p.kit!=='as'&&!(p.kit==='ref'&&p.x<-1)){X.push(p.x);Y.push(p.y)}}const b=ballAt(s,u);if(b){X.push(b.x);Y.push(Math.max(b.y,-2));Q.push([b.x,Math.max(b.y,-2),u])}}
+ for(let u=0;u<=len;u+=len/12){for(const p of cast(s,u))if(p.shown){if(p.kit!=='as'||p.o.p&&!p.o.extra)Q.push([p.x,p.y,u]);if((p.kit!=='gk'||p.y<9)&&p.kit!=='as'&&!(p.kit==='ref'&&p.x<-1)){X.push(p.x);Y.push(p.y)}}const b=ballAt(s,u);if(b){X.push(b.x);Y.push(Math.max(b.y,-2));Q.push([b.x,Math.max(b.y,-2),u])}}
  for(const m of s.m||[]){if(m[0]==='area'){X.push(m[1],m[3]);Y.push(m[2],m[4])}if(m[0]==='circle'){X.push(m[1]-m[3],m[1]+m[3]);Y.push(m[2]-m[3],m[2]+m[3])}if(m[0]==='screen'){X.push(m[1]);Y.push(m[2])}}
  if(s.m)for(const m of s.m){if(m[0]==='area')Q.push([m[1],m[2]],[m[3],m[4]],[m[1],m[4]],[m[3],m[2]]);if(m[0]==='circle')for(const k of[-1,1])Q.push([m[1]+k*m[3],m[2]],[m[1],m[2]+k*m[3]]);if(m[0]==='screen')Q.push([m[1],m[2]]);if(m[0]==='dist')Q.push(m[1],m[2])}
  if(s.v==='wide'&&!s.z){Q.length=0;Q.push([0,0],[68,0],[4,92],[64,92]);return s._room=[34,52.5,46,46]}
  const f=s.z||[34,18];if(!X.length){X.push(f[0]);Y.push(f[1])}const a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);
  return s._room=[(a+b)/2,(c+d)/2,Math.max(3.2,(b-a)/2),Math.max(3.2,(d-c)/2)]}
+/* In the flat drawing a line sits 1.3 m in front of a player, where the boots are drawn. In 3D it touches the body */
+const lineY=(s,y)=>s.real||!s.night||y>52.4?y:y+1;
+/* ---------- the camera of the film ---------- */
+/* a soft way through the places a shot gives: [x, y on the pitch, height] */
+const through=(k,q)=>{if(k.length===1)return k[0];const n=k.length-1,i=Math.min(n-1,Math.floor(q*n)),t=q*n-i,a=k[Math.max(0,i-1)],b=k[i],c=k[i+1],d=k[Math.min(n,i+2)];return b.map((_,j)=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t))};
+const glide=q=>q*q*q*(q*(q*6-15)+10);
+function cine(s,now,people,B,shape){
+ const wide=f=>Math.atan(Math.tan(f*PI/360)*clamp(1.5/shape,1,1.5))*360/PI,sway=(a,b)=>Math.sin(now*a+b)*.6+Math.sin(now*a*2.3+b*3)*.4;
+ if(s.cine){
+  const i=Math.max(0,s.cine.findLastIndex(c=>now>=c.t[0])),c=s.cine[i],q=clamp((now-c.t[0])/(c.t[1]-c.t[0])),e=c.even?mix(q,glide(q),.35):glide(q),at=through(c.at,e),to=through(c.to,e),f=through(c.f||c.to,e);
+  return{at:W(at[0]+sway(.9,i)*.02,at[1]+sway(.7,2)*.02,at[2]+sway(1.1,4)*.012),to:W(to[0],to[1],to[2]+sway(.8,1)*.01),fov:wide(mix(c.fov[0],c.fov[1]??c.fov[0],e)),shot:i,focus:W(...f),blur:c.blur??1.6}}
+ /* any other short play: low and close beside the play, drifting along with the ball */
+ const a=people.find(p=>p.o.ring&&p.shown)||people.find(p=>p.kit==='us')||people[0],b=B&&B.y<70?B:a,x=mix(b.x,a.x,.5),y=mix(b.y,a.y,.5),d=clamp(Math.hypot(b.x-a.x,b.y-a.y)*1.05+7.5,9,34),side=x<16?1:-1,g=.85+now*.05,h=1.5+d*.17;
+ return{at:W(clamp(x+side*Math.sin(g)*d,-4,72),y+Math.cos(g)*d,h),to:W(x,y-1,.9),fov:wide(40),shot:0,soft:1,focus:W(a.x,a.y,1),blur:.9}}
 /* ---------- where the camera stands ---------- */
 function view(name,s,u,people,B,shape){
  const [cx,cy,rx,ry]=room(s),fat=clamp(1.42/shape,1,1.5);
@@ -279,7 +322,7 @@ function view(name,s,u,people,B,shape){
  if(!people.length)switch(name){case'ref':return{at:W(cx+rx*.5+3,cy+ry+9,1.95),to:W(cx,cy-ry*.3,.6),fov:46};case'eyes':return{at:W(cx-1,cy+ry+3,1.75),to:W(cx,Math.min(cy,2),.8),fov:54}}
  if(name==='ref'){const at=ref?[ref.x,ref.y]:[aim[0]+(aim[0]>34?-11:11),aim[1]+9];return frameUp(W(...at,1.95),people,ref,near,shape,B,24)}
  if(name==='line'&&s.along)return s.along==='touch'?{at:W(-.02,near.y+7.5,1.5),to:W(-.02,near.y,.2),fov:34}:{at:W(30.7,-.02,1.35),to:W(34,Math.min(-.02,near.y*.6),.15),fov:44};
- if(name==='line'){const y=line?line[1]:near.y,shut=people.some(p=>p.shown&&p.x<5&&Math.abs(p.y-y)<1.6),at=W(s.right?72.6:-4.6,y+.01,s.real?3.2:shut?3.5:1.85);return line?{at,to:s.real?W(s.focus[0],y,.9):W(34,y,.5),fov:s.real?clamp(620/Math.abs(s.focus[0]-(s.right?72.6:-4.6)),13,30):22}:frameUp(at,people,null,near,shape,B,14)}
+ if(name==='line'){const y=line?lineY(s,line[1]):near.y,shut=people.some(p=>p.shown&&p.x<5&&Math.abs(p.y-y)<1.6),at=W(s.right?72.6:-4.6,y+.01,s.real?3.2:shut?3.5:1.85);return line?{at,to:s.real?W(s.focus[0],y,.9):W(34,y,.5),fov:s.real?clamp(620/Math.abs(s.focus[0]-(s.right?72.6:-4.6)),13,30):22}:frameUp(at,people,null,near,shape,B,14)}
  if(name==='goal')return wide?{at:W(34,-7,6),to:W(aim[0],aim[1],0),fov:clamp(1500/(aim[1]+20),18,40)}:frameUp(W(mix(34,aim[0],.25),-5.6,s.real?6.5:4.3),people,null,near,shape,B,s.real?14:24);
  if(name==='eyes'&&eye){const d=Math.hypot(near.x-eye.x,near.y-eye.y),g=eye.kit==='gk'?[eye.x,eye.y+14]:d<1.2||eye.run?[mix(eye.x,34,.6),Math.min(eye.y-7,2)]:[near.x,near.y],q=Math.hypot(g[0]-eye.x,g[1]-eye.y)||1,ux=(g[0]-eye.x)/q,uy=(g[1]-eye.y)/q,close=people.some(p=>p!==eye&&p.shown&&Math.hypot(p.x-eye.x,p.y-eye.y)<2.2);
   /* with somebody right in front, the camera looks over the shoulder instead */
@@ -330,10 +373,13 @@ function open(cv){
    const a=turn-o.turn;turn=o.turn+Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*11));Object.assign(o,{pose,turn,u})}
   else was.set(p.i,{pose,turn,u,key:p.key});
   return{pose,turn}}
- function frame(note,s,u,dt,w,h,Tx,N){
-  if(!!s.night!==E.night)E.look(s.night);E.zone(0,0);E.start();const B=ballAt(s,u),people=cast(s,u),V=view(angle,s,u,people,B,w/h);
+ /* u is the moment in the play, mu the time on the clock: in slow motion they are not the same. The lines and words follow the clock */
+ let lastU=0;
+ function frame(note,s,u,dt,w,h,Tx,N,mu=u){
+  const film=angle==='film',play=s.warp?Math.max(1e-4,Math.min(dt,u-lastU)):dt;lastU=u;
+  if(!!s.night!==E.night)E.look(s.night);E.zone(0,0);E.start();const B=ballAt(s,u),people=cast(s,u),V=film?cine(s,mu,people,B,w/h):view(angle,s,u,people,B,w/h);
   /* the camera glides to its new place */
-  const c=calm()||!now||dt===0&&!last?1:1-Math.exp(-dt*(last&&last.angle!==angle||last?.s!==s?5.5:7));last={angle,s};
+  const c=calm()||!now||dt===0&&!last||film&&(!V.soft||last?.s!==s||last.angle!==angle)?1:film?1-Math.exp(-dt*2.6):1-Math.exp(-dt*(last&&last.angle!==angle||last?.s!==s?5.5:7));last={angle,s};
   if(!now||c===1)now={at:[...V.at],to:[...V.to],fov:V.fov};else{now.at=now.at.map((a,i)=>mix(a,V.at[i],c));now.to=now.to.map((a,i)=>mix(a,V.to[i],c));now.fov=mix(now.fov,V.fov,c)}
   const cam=E.cam,inside=Math.hypot(now.at[0]-V.at[0],now.at[1]-V.at[1],now.at[2]-V.at[2])<1.2;
   /* dragging looks around */
@@ -342,14 +388,15 @@ function open(cv){
   /* a step near our own goal: the camera looks through the stand behind it. The picture starts just before the edge of the pitch */
   if(s.open&&angle==='tv'){const f=to.map((q,i)=>q-at[i]),l=Math.hypot(...f);near=Math.max(.15,Math.min(...[-36,36].map(x=>((x-at[0])*f[0]+(-109-at[1])*f[1]-at[2]*f[2])/l)))}
   if(Math.abs(cam.fov-fv)>.01||Math.abs(cam.near-near)>.01){cam.fov=fv;cam.near=near;cam.updateProjectionMatrix()}
+  E.lens=film?{far:Math.max(1,(V.focus[0]-at[0])*(to[0]-at[0])+(V.focus[1]-at[1])*(to[1]-at[1])+(V.focus[2]-at[2])*(to[2]-at[2]))/Math.hypot(to[0]-at[0],to[1]-at[1],to[2]-at[2]),blur:look.yaw||look.pitch?0:V.blur}:null;
   /* people and ball are drawn larger when the camera is far away, so they stay easy to see */
   grow=mix(grow,s.close?1:/tv|top/.test(angle)?clamp(Math.hypot(V.at[0]-V.to[0],V.at[1]-V.to[1],V.at[2]-V.to[2])/(angle==='top'?s.short?13:20:21),1,s.v==='wide'?s.short?4:2.6:s.short?2.2:1.6):1,c);const big=grow;
   const heads=[];let hold=null,fl=0;
   if(s.o2)Film.squad(s.o2,u).forEach((p,i)=>{const face=[34-p.x,52.5-p.y];if(p.a>0)E.person(p.kit,Men.pose(p.go?{clip:'jog',t:u+i*.37}:{clip:i%3?'idle':'wait',t:u+i*.77}),p.x-34,-p.y,0,p.go?Math.atan2(-p.go[0],-p.go[1]):Math.atan2(-face[0],-face[1]),0,i+(p.kit==='them'?3:0),false,big,/us|them/.test(p.kit)?i%11+2:1)});
   for(const p of people){
    if(!p.shown)continue;const hide=V.hide===p.i&&inside;
-   if(p.o.ring&&!hide){const t=calm()?0:u*.9%1;D.ring(p.x,p.y,.62,.09,'#ffffff');if(!calm())D.ring(p.x,p.y,.62+t*.5,.06,'#ffffff',1-t)}
-   const body=move(s,p,u,dt),ex=p.kick?(big-1)*p.kick.off[0]:0,ey=p.kick?(big-1)*p.kick.off[1]:0,num=p.kit==='gk'?1:p.kit==='us'||p.kit==='them'?[9,4,7,10,5,11,8,3,6,2][(p.i*3+(p.kit==='us'?0:1))%10]:0;
+   if(p.o.ring&&!hide){const t=calm()?0:mu*.9%1;D.ring(p.x,p.y,.62,.09,'#ffffff');if(!calm())D.ring(p.x,p.y,.62+t*.5,.06,'#ffffff',1-t)}
+   const body=move(s,p,u,play),ex=p.kick?(big-1)*p.kick.off[0]:0,ey=p.kick?(big-1)*p.kick.off[1]:0,num=p.kit==='gk'?1:p.kit==='us'||p.kit==='them'?[9,4,7,10,5,11,8,3,6,2][(p.i*3+(p.kit==='us'?0:1))%10]:0;
    const q=E.person(p.kit,body.pose,p.x-34+ex,-p.y-ey,p.z,body.turn,p.roll,p.i*2+(p.kit==='them'?1:0),hide,big,num);if(s.night&&!hide){const k=big*(p.roll||/fall|down|slide/.test(p.name)?.4:1),f=1/(1+p.z*2),c=Math.cos(body.turn),n=Math.sin(body.turn),[hx,hy]=body.pose.h,X=p.x+ex+(hx*c-hy*n)*SIZE*big,Y=p.y+ey-(hx*n+hy*c)*SIZE*big;D.spot(X,Y,.55*big,.42*f);for(const [dx,dy] of[[-1.5,-1.1],[-.75,1.75],[1.35,.95]])D.fade(X,Y,dx*k,dy*k,.17*big,.2*f)}
    p.head=q.head;p.shin=q.shin;p.neck=q.neck;p.faces=body.turn;heads.push(p);
    const n=p.name;
@@ -365,10 +412,16 @@ function open(cv){
    if(B&&B.go&&!calm())for(let i=0;i<14;i++){const a=ballAt(s,u-i*.028),b=ballAt(s,u-(i+1)*.028);if(u-(i+1)*.028<0||Math.hypot(a.x-b.x,a.y-b.y)>3)break;D.strip(W(a.x,a.y,a.z+BALL),W(b.x,b.y,b.z+BALL),.17*(1-i/14),'#ffffff',.5*(1-i/14))}
   }else E.ball.visible=false;
   const thick=angle==='top'||s.v==='wide'&&angle==='tv'?2.2:1;
-  for(const m of s.m||[]){const [k,...a]=m;
+  const glows=film&&E.lens,hot=glows?2.3:1;
+  for(const m of s.m||[]){const u=mu,[k,...a]=m;
    if(k==='area'){const q=clamp((u-a[5])/.5);if(q)D.area(a[0],a[1],a[2],a[3],a[4],q)}
-   if(k==='zone'){const q=clamp((u-a[1])/.4);if(q&&s.night)E.zone(a[0],q);else if(q){D.area(0,0,68,a[0],'#ff3f5a2c',q);for(let x=0;x<68;x+=2)D.area(x,0,x+1,a[0],'#ff3f5a20',q)}}
-   if(k==='line'){const q=out(clamp((u-a[1])/.6)),y=a[0];if(q){D.strip(W(34-34*q,y,.03),W(34+34*q,y,.03),.13*thick,'#ff2d1e');if(s.night)for(let i=0;i<5;i++)D.quad(W(34-34*q,y,i*.2),W(34+34*q,y,i*.2),W(34+34*q,y,i*.2+.2),W(34-34*q,y,i*.2+.2),'#ff2d3a',.2*(1-i/5)**2);else D.quad(W(34-34*q,y,0),W(34+34*q,y,0),W(34+34*q,y,2.3),W(34-34*q,y,2.3),'#ff3a2b',.13)}}
+   if(k==='zone'){const q=clamp((u-a[1])/.4);if(q&&s.night)E.zone(lineY(s,a[0]),q);else if(q){D.area(0,0,68,a[0],'#ff3f5a2c',q);for(let x=0;x<68;x+=2)D.area(x,0,x+1,a[0],'#ff3f5a20',q)}}
+   if(k==='line'&&glows){const t=clamp((u-a[1])/1.1),q=ease(t),y=lineY(s,a[0]),o=people.find(p=>p.o.ring&&p.kit==='them')?.x??(s.cine?26:34),l=mix(o,0,q),r=mix(o,68,q);if(u>=a[1]){
+     /* a wall of light that grows out of the defender and then settles */
+     const live=.55+.45*(1-clamp((u-a[1]-1.1)/1.4)),H=1.25;D.strip(W(l,y,.03),W(r,y,.03),.1,'#ff1048',1,hot);D.strip(W(l,y,.025),W(r,y,.025),.34,'#ff1048',.25,hot*.6);
+     for(let i=0;i<12;i++){const z=i/12*H;D.quad(W(l,y,z),W(r,y,z),W(r,y,z+H/12),W(l,y,z+H/12),'#ff1450',.3*live*(1-i/12)**1.6,hot*.55)}
+     if(t<1)for(const x of[l,r])for(let i=0;i<6;i++)D.quad(W(x-.05*(6-i),y,0),W(x+.05*(6-i),y,0),W(x+.02*(6-i),y,1.7),W(x-.02*(6-i),y,1.7),'#ffe3ea',.16*(1-t)**.3,hot*1.3)}}
+   else if(k==='line'){const q=out(clamp((u-a[1])/.6)),y=lineY(s,a[0]);if(q){D.strip(W(34-34*q,y,.03),W(34+34*q,y,.03),.13*thick,'#ff2d1e');if(s.night)for(let i=0;i<5;i++)D.quad(W(34-34*q,y,i*.2),W(34+34*q,y,i*.2),W(34+34*q,y,i*.2+.2),W(34-34*q,y,i*.2+.2),'#ff2d3a',.2*(1-i/5)**2);else D.quad(W(34-34*q,y,0),W(34+34*q,y,0),W(34+34*q,y,2.3),W(34-34*q,y,2.3),'#ff3a2b',.13)}}
    if(k==='path'){const q=clamp((u-a[1])/a[2]);if(!q)continue;const Q=a[0],L=Q.slice(1).map((p,i)=>Math.hypot(p[0]-Q[i][0],p[1]-Q[i][1]));let left=L.reduce((x,n)=>x+n,0)*q;for(let i=0;i<L.length&&left>0;i++){const t=Math.min(1,left/L[i]);D.strip(W(...Q[i],.03),W(mix(Q[i][0],Q[i+1][0],t),mix(Q[i][1],Q[i+1][1],t),.03),.16*thick,'#ffffff');left-=L[i]}}
    if(k==='circle'){const q=out(clamp((u-a[3])/.7));if(q){D.ring(a[0],a[1],a[2],.12*thick,'#ffffff',1,64,q);if(q===1)D.disc(a[0],a[1],a[2],'#ffffff',.2)}}
    if(k==='dist'){const q=out(clamp((u-a[3])/.6)),p=[...a[0]],r=[...a[1]];if(p[2]!==undefined||r[2]!==undefined){p[2]=(p[2]||0)*.46;r[2]=(r[2]||0)*.46}if(q)D.strip(W(p[0],p[1],(p[2]||0)+.04),W(mix(p[0],r[0],q),mix(p[1],r[1],q),mix(p[2]||0,r[2]||0,q)+.04),.1*thick,'#ffffff')}
@@ -377,16 +430,16 @@ function open(cv){
    if(k==='guard'&&u>a[0]){const q=clamp((u-a[0])/.5);for(const p of people)for(const j of['L','R']){const b=p.shin?.[j];if(!b)continue;const c=Math.cos(p.faces),n=Math.sin(p.faces),f=(k,x,o)=>[mix(b[0][0],b[1][0],k)+c*x-n*o,mix(b[0][1],b[1][1],k)+n*x+c*o,mix(b[0][2],b[1][2],k)];for(const[x,y]of[[-.045,-.015],[-.015,.015],[.015,.045]]){const d=v=>.062-Math.abs(v)*.5;D.quad(f(.22,x,d(x)),f(.22,y,d(y)),f(.72,y,d(y)-.02),f(.72,x,d(x)-.02),'#ffffff',.72*q)}}}
    if(k==='screen'){E.tele.visible=true;E.tele.position.set(a[0]-34,-a[1],1.7);E.tele.rotation.set(0,0,PI/2)}
    if(k==='coin'&&u>a[2]){const q=clamp((u-a[2])/1.8);E.coin.visible=true;E.coin.scale.setScalar(big*1.6);E.coin.position.set(a[0]-34,-a[1]-.55,1.15+7*q*(1-q));E.coin.rotation.set(PI/2+(q<1?q*40:0),0,0)}}
-  const j=joyful(s),joy=j===undefined?0:clamp((u-j)/.5);if(!calm()&&(joy||(lastT+=1)%2===0))E.crowd(u,joy);
+  const j=joyful(s),joy=j===undefined?0:clamp((mu-j)/.5);if(!calm()&&(joy||(lastT+=1)%2===0))E.crowd(mu,joy);
   const wideShadow=s.v==='wide'?(s.z?26:46):24;E.draw([now.to[0],now.to[1],wideShadow],w,h);
   /* names over heads, distances and counters go on the flat canvas on top */
   const g=note.getContext('2d'),dp=Math.min(3,devicePixelRatio||1);if(note.width!==Math.round(w*dp)||note.height!==Math.round(h*dp)){note.width=Math.round(w*dp);note.height=Math.round(h*dp)}g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,w,h);
   const boxes=[],at2=(p,up=0)=>{const q=put(p);return q&&[q[0]*w,q[1]*h-up]};
-  for(const m of s.m||[]){const [k,...a]=m;
-   if(k==='tag'&&u>=a[4]&&!(a[5]<u)){
+  for(const m of s.m||[]){const u=mu,[k,...a]=m;
+   if(k==='tag'&&u>=a[4]&&!(a[5]<u)&&(a[6]!=='film'||film)){
     const near=heads.filter(p=>!(V.hide===p.i&&inside)).map(p=>[Math.min(Math.hypot(p.x-a[1],(p.y-9-a[2])*.8),Math.hypot(p.x-a[1],p.y-a[2]))-(p.o.ring?3:0),p]).sort((x,y)=>x[0]-y[0])[0];let p;
-    if(m[6]==='ball'&&B)p=at2(W(B.x,B.y,B.z+.5),20);else if(near&&near[0]<9)p=at2([near[1].head.x,near[1].head.y,near[1].head.z+.35],24);else p=at2(W(a[1],a[2],.3),0);
-    if(s.real&&(!p||p[0]<0||p[0]>w||p[1]<-30||p[1]>h))continue;
+    if(m[6]==='side')p=[w*.27,h*.3];else if(m[6]==='ball'&&B)p=at2(W(B.x,B.y,B.z+.5),20);else if(near&&near[0]<9)p=at2([near[1].head.x,near[1].head.y,near[1].head.z+.35],24);else p=at2(W(a[1],a[2],.3),0);
+    if((s.real||film)&&(!p||p[0]<0||p[0]>w||p[1]<-30||p[1]>h))continue;
     p??=[w/2,h*.16];boxes.push([Tx(a[0]),p[0],p[1],a[3],clamp((u-a[4])/.3)])}
    if(k==='dist'&&u>a[3]+.3){const z=((a[0][2]||0)+(a[1][2]||0))/2*.46,p=at2(W((a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,z+.05),0);if(p)boxes.push([N(a[2]).replace(/ m$/,Tx([' m',' মি.'])),p[0],p[1],'plain',clamp((u-a[3]-.3)/.3)])}
    if(k==='part'&&u>a[4]){const q=clamp((u-a[4])/.35),A=at2(W(a[1],a[2],a[3]*big*1.1));if(A){const side=a[5]||1,B2=[clamp(A[0]+side*w*.24,w*.16,w*.84),A[1]-h*.02];const b=[Tx(a[0]),...B2,'plain',q];b.pin=A;boxes.push(b)}}
@@ -402,4 +455,4 @@ function open(cv){
   for(const b of boxes)if(b.pin){g.save();g.globalAlpha=b[4];g.strokeStyle=g.fillStyle='#ffffff';g.lineWidth=2.4;g.beginPath();g.moveTo(...b.pin);g.lineTo(b[1],b[2]);g.stroke();g.beginPath();g.arc(...b.pin,4.5,0,7);g.fill();g.restore()}
   for(const b of boxes)Film.label(g,w,h,...b)}
  return{cv,stage:E,frame,look,get angle(){return angle},set angle(a){angle=a;look.yaw=look.pitch=0},jump(){now=null}}}
-return{ANGLES,KIT,able,get}})();
+return{ANGLES,FILM,KIT,able,get}})();

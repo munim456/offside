@@ -181,9 +181,9 @@ function passing(){
   if(k===1&&hit!==n){hit=n;pins[to[(n+1)%to.length]]?.firstChild.animate({scale:[1,1.16,1]},{duration:420,easing:'ease-out'})}
   return n<24})}
 /* ---------- one rule: the film, its steps and the words ---------- */
-const film=k=>reel(Film.FILMS[k],t(LAW[k].t),`data-film="${k}"`,Sim.ANGLES);
+const film=k=>k==='offside'?reel(Film.FILMS[k],t(LAW[k].t),`data-film="${k}" data-kept="cine"`,[Sim.FILM,...Sim.ANGLES]):reel(Film.FILMS[k],t(LAW[k].t),`data-film="${k}"`,Sim.ANGLES);
 /* the examples, the quiz and the board have the first three cameras */
-const REELS=new Map,short=(id,steps,name,cls='')=>{REELS.set(id,steps);return reel(steps,name,`data-reel="${id}"`,Sim.ANGLES.slice(0,3),cls)};
+const REELS=new Map,short=(id,steps,name,cls='')=>{REELS.set(id,steps);const near=/shorts|mine/.test(cls);return reel(steps,name,`data-reel="${id}"${near?' data-kept="near"':''}`,near?[Sim.FILM,Sim.ANGLES[1],Sim.ANGLES[0]]:Sim.ANGLES.slice(0,3),cls)};
 const reel=(steps,name,data,angles,cls='')=>`<div class="film ${cls}" ${data}><div class="screen"><canvas class="note" role="img" aria-label="${name}"></canvas><button class="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="wait" d="M8 5v14M16 5v14"/></svg></button></div>
  <ol class="told">${steps.map(s=>`<li><button data-step><span>${t(s.c)}</span></button></li>`).join('')}</ol><p class="cap" aria-hidden="true"></p>
  <div class="angles" role="group" aria-label="${t(['Camera','ক্যামেরা'])}">${angles.map(([a,n])=>`<button data-angle="${a}" aria-pressed="false">${t(n)}</button>`).join('')}</div></div>`;
@@ -284,7 +284,7 @@ function verdict(){
  return['',['Play on','খেলা চলবে'],res?['The ball came directly from the restart, so there is no offence.','বল সরাসরি এই রিস্টার্ট থেকে এসেছে, তাই অপরাধ নেই।']:j.r==='ball'?['They were not ahead of the ball when it was played, so there is no offence.','বল খেলার মুহূর্তে সে বলের সামনে ছিল না, তাই অপরাধ নেই।']:['Running past the line after the ball is played is fine. Only the moment of the pass counts.','বল খেলার পরে দৌড়ে লাইন পেরোলে সমস্যা নেই। শুধু পাসের মুহূর্তটাই ধরা হয়।']]}
 /* the same set-up for the three cameras */
 const mine=()=>{const off=judge().pos&&src==='pass',path=[src==='goalkick'?[34,71]:[...ballPos()],go?[Math.max(3,S.A[0]+(34-S.A[0])*.35),Math.max(6,S.A[1]-14)]:[Math.min(62,S.A[0]+13),Math.max(5,S.A[1]-7)]],[x,y]=path[0];
- return Film.fromPlay({us:[S.A,...(src==='goalkick'?[]:[src==='corner'?[-.6,-.6]:[x-1.2,y+1.6]])],them:S.T,path},{line:src==='pass'?judge().line:null,tag:off&&go?[TAG.off,'bad']:[TAG.on,'good'],leave:!go,c:['Your set-up, seen by the three cameras.','আপনার সাজানো খেলা, তিনটি ক্যামেরায়।']})};
+ return Film.fromPlay({us:[S.A,...(src==='goalkick'?[]:[src==='corner'?[-.6,-.6]:[x-1.2,y+1.6]])],them:S.T,path},{line:src==='pass'?judge().line:null,tag:off&&go?[TAG.off,'bad']:[TAG.on,'good'],leave:!go,slow:1,c:['Your set-up, seen by the three cameras.','আপনার সাজানো খেলা, তিনটি ক্যামেরায়।']})};
 let mineKey='';
 const showMine=()=>{const e=$('.mine'),k=JSON.stringify([S,src,go]);if(!e?._film||dragging||k===mineKey)return;mineKey=k;e._film.set([mine()])};
 /* where everyone is drawn. They glide to where the rules say they are. */
@@ -397,7 +397,7 @@ function quiz(){
  if(!Art.calm())el.querySelector(done?'.call':'.q').animate({opacity:[0,1],translate:[done?'0 14px':'28px 0','0 0']},{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})}
 /* nobody is offside in their own half, so the line never goes past halfway */
 const secondLast=s=>Math.min(52.5,s.them.map(q=>q[1]-FR).sort((a,b)=>a-b)[1]);
-const ex=(a,p,l)=>short(p,a.map(s=>Film.fromPlay(s,{line:l?secondLast(s):null,tag:[TAG[l?'off':'on'],l?'bad':'good'],c:s.t.map((x,i)=>`<b>${x}</b> ${s.p[i]}`)})),t(['Examples','উদাহরণ']),'shorts');
+const ex=(a,p,l)=>short(p,a.map(s=>Film.fromPlay(s,{line:l?secondLast(s):null,tag:[TAG[l?'off':'on'],l?'bad':'good'],slow:1,c:s.t.map((x,i)=>`<b>${x}</b> ${s.p[i]}`)})),t(['Examples','উদাহরণ']),'shorts');
 const li=a=>`<ul class="facts">${a.map(x=>`<li>${t(x)}</li>`).join('')}</ul>`;
 /* Three yes or no checks. A ball rolls along the offside line from one check to the next, and the flag gives the answer.
    Each check: [question, what to look for, the answer that ends it, why play goes on] */
@@ -405,17 +405,35 @@ const CHECKS=[
 [['Were they past the line when the pass was played?','পাস দেওয়ার মুহূর্তে সে কি লাইন পেরিয়ে ছিল?'],['In the other team’s half, and closer to the goal line than both the ball and the second-last opponent.','প্রতিপক্ষের অর্ধে, আর বল ও শেষ থেকে দ্বিতীয় প্রতিপক্ষ দুটোর চেয়েই গোললাইনের কাছে।'],0,['Level with the defender, behind the ball or in your own half is always fine.','ডিফেন্ডারের সমান লাইনে, বলের পেছনে বা নিজের অর্ধে থাকলে কখনোই সমস্যা নেই।']],
 [['Did they get involved?','সে কি খেলায় জড়িয়েছে?'],['They played the ball, got in an opponent’s way, or used a rebound or a save.','সে বল খেলেছে, প্রতিপক্ষকে বাধা দিয়েছে, অথবা ফিরতি বল বা সেভের সুবিধা নিয়েছে।'],0,['Standing in an offside position is not an offence if you stay out of play.','খেলায় না জড়ালে শুধু অফসাইড অবস্থানে দাঁড়ানো অপরাধ নয়।']],
 [['Is there an exception?','কোনো ব্যতিক্রম আছে কি?'],['The ball came straight from a throw-in, corner or goal kick, or an opponent deliberately played it. A save does not count.','বল সরাসরি থ্রো-ইন, কর্নার বা গোল কিক থেকে এসেছে, অথবা প্রতিপক্ষ ইচ্ছা করে খেলেছে। সেভ ধরা হয় না।'],1,['The exception makes it legal, even behind the whole defence.','এই ব্যতিক্রমে পুরো রক্ষণের পেছনে থাকলেও বৈধ।']]];
-const FLAG='<svg class="wave" viewBox="0 0 60 84" aria-hidden="true"><path d="M8 4v76" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g class="cloth"><path d="M10 6h42v34H10z" fill="#fff"/><path d="M10 6h21v17H10zM31 23h21v17H31z" fill="#d42a20"/></g></svg>';
+const FLAG='<canvas class="wave" aria-hidden="true"></canvas>';
+/* the assistant's flag as real cloth: narrow strips that follow a wave, lighter where they turn to the light. up: 0 is held down, 1 is raised */
+function drawFlag(cv,up,wind,time){
+ const d=Math.min(3,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ const c=cv.getContext('2d'),L=h*.84,W=w*.66,H=h*.42,n=44;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.translate(w*.2,h*.95);c.rotate((1-up)*1.02);c.translate(0,-L);
+ const y=k=>Math.sin(k*5.2-time*7.5)*k**.8*H*(.05+.11*wind)+k*k*H*.3*(1-wind),turn=k=>Math.cos(k*5.2-time*7.5)*k**.6;
+ for(let i=0;i<n;i++){const a=i/n,b=(i+1.35)/n,x0=a*W*(1-.07*wind),x1=Math.min(1,b)*W*(1-.07*wind),dy=y(a),s=turn(a)*(.25+.75*wind);
+  for(const j of[0,1]){const red=(a<.5)===(j===0),l=1+s*.2;c.fillStyle=red?`rgb(${Math.round(206*l)} ${Math.round(24*l)} ${Math.round(38*l)})`:`rgb(${[238,234,238].map(v=>Math.min(255,Math.round(v*(1+s*.13-.02)))).join(' ')})`;c.fillRect(x0,dy+j*H/2,x1-x0,H/2+.4)}}
+ const g=c.createLinearGradient(-w*.035,0,w*.035,0);g.addColorStop(0,'#8d8689');g.addColorStop(.35,'#fff');g.addColorStop(1,'#6e666a');c.fillStyle=g;c.beginPath();c.roundRect(-w*.035,-h*.02,w*.07,L+h*.02,w*.035);c.fill();
+ c.fillStyle='#2b0811';c.beginPath();c.roundRect(-w*.045,L*.74,w*.09,L*.26,w*.03);c.fill()}
 function bindPath(){
  const root=$('#path'),ball=root.querySelector('.ball'),out=root.querySelector('.ruling'),all=[...root.querySelectorAll('.check')];let at=0,end=null,seen=false;
+ const tape=root.querySelector('.checks'),flag=out.querySelector('.wave'),S={x:0,y:0,x0:0,y0:0,x1:0,y1:0,t:1,far:0,up:0,wind:.15,v:0,set:false,on:false};let last=0,clock=0,timer=0;
  const spot=()=>{const n=all[at].querySelector('.node'),wide=WIDE.matches,r=root.querySelector('.checks').getBoundingClientRect(),q=n.getBoundingClientRect();
   let x=q.left-r.left+q.width/2,y=q.top-r.top+q.height/2;if(end){if(wide)x=r.width-16;else y=r.height-16}
-  root.style.setProperty('--x',x+'px');root.style.setProperty('--y',y+'px')};
+  return[x,y]};
+ /* the ball rolls as far as it turns, and the line lights up behind it */
+ const roll=()=>{const size=42,[x,y]=[S.x,S.y],f=((Math.round(S.far/(Math.PI*size)*16)%16)+16)%16;ball.style.transform=`translate(${x}px,${y}px)`;ball.style.backgroundPositionX=f/15*100+'%';tape.style.setProperty('--lit',(WIDE.matches?x:y)+'px')};
+ const step=now=>{timer=0;if(!root.isConnected)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;clock+=dt;
+  if(S.t<1){const len=Math.hypot(S.x1-S.x0,S.y1-S.y0);S.t=Math.min(1,S.t+dt/Math.max(.55,Math.min(1.25,len/420)));const k=S.t,e=1-(1-k)**3,x=S.x0+(S.x1-S.x0)*e,y=S.y0+(S.y1-S.y0)*e;S.far+=(x-S.x)+(y-S.y);S.x=x;S.y=y;if(S.t===1)land();roll()}
+  const want=end==='off'&&S.t>.72?1:0;S.v+=((want-S.up)*95-S.v*11)*dt;S.up+=S.v*dt;S.wind+=((want?1:.15)-S.wind)*Math.min(1,dt*3);drawFlag(flag,S.up,S.wind,clock);
+  if(S.on)timer=requestAnimationFrame(step)};
+ const wake=()=>{if(!timer&&!Art.calm()){last=performance.now();timer=requestAnimationFrame(step)}};
+ const land=()=>{const n=end?null:all[at].querySelector('.node');n?.animate({boxShadow:['0 0 0 0 #fffc','0 0 0 16px #fff0']},{duration:620,easing:'ease-out'})};
+ const aim=jump=>{const[x,y]=spot();if(jump||!S.set||Art.calm()){Object.assign(S,{x,y,x0:x,y0:y,x1:x,y1:y,t:1,set:true});roll();if(Art.calm()){S.up=end==='off'?1:0;drawFlag(flag,S.up,S.up,.4)}}else{Object.assign(S,{x0:S.x,y0:S.y,x1:x,y1:y,t:0});wake()}};
  const show=()=>{
   all.forEach((c,i)=>{c.dataset.at=i<at?'done':i>at?'later':end?'done':'now';c.querySelectorAll('button').forEach(b=>{b.disabled=i>at;if(i>=at&&!(end&&i===at))b.setAttribute('aria-pressed',false)})});
   const v=!end?['',['The flag is down','পতাকা নামানো'],['Think of a goal you saw. Answer yes or no, and the flag gives the decision.','দেখা কোনো গোলের কথা ভাবুন। হ্যাঁ বা না বলুন, পতাকা সিদ্ধান্ত জানাবে।']]:end==='off'?['off',['Offside','অফসাইড'],['The other team gets an indirect free kick from where the player got involved. There is normally no card.','খেলোয়াড় যেখানে খেলায় জড়িয়েছে, সেখান থেকে অন্য দল পরোক্ষ ফ্রি কিক পায়। সাধারণত কার্ড হয় না।']]:['on',['Play on','খেলা চলবে'],CHECKS[at][3]];
-  out.className='ruling '+v[0];out.querySelector('.say').innerHTML=`<strong>${t(v[1])}</strong><p>${t(v[2])}</p>`;out.querySelector('button').hidden=!end&&!at;spot();
-  if(seen&&!Art.calm()){ball.classList.remove('roll');void ball.offsetWidth;ball.classList.add('roll')}};
+  out.className='ruling '+v[0];out.querySelector('.say').innerHTML=`<strong>${t(v[1])}</strong><p>${t(v[2])}</p>`;out.querySelector('button').hidden=!end&&!at;aim(!seen)};
  all.forEach((c,i)=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{
   const yes=+b.dataset.yes;c.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   at=i;end=yes===CHECKS[i][2]?'on':i===CHECKS.length-1?'off':null;if(!end)at++;
@@ -424,8 +442,8 @@ function bindPath(){
   const next=end?out:all[at],r=next.getBoundingClientRect();if(r.bottom>innerHeight-90)next.scrollIntoView({block:'center',behavior:Art.calm()?'auto':'smooth'})}));
  out.querySelector('button').onclick=()=>{at=0;end=null;show();all[0].querySelector('button').focus({preventScroll:true});if(!WIDE.matches)root.scrollIntoView({behavior:Art.calm()?'auto':'smooth'})};
  show();
- const ro=new ResizeObserver(()=>root.isConnected?spot():ro.disconnect());ro.observe(root);
- const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){seen=true;root.classList.add('in');io.disconnect()}},{threshold:.25});io.observe(root)}
+ const ro=new ResizeObserver(()=>root.isConnected?S.t===1&&aim(true):ro.disconnect());ro.observe(root);
+ const io=new IntersectionObserver(([e])=>{if(!root.isConnected)return io.disconnect();S.on=e.isIntersecting;if(S.on){if(!seen){seen=true;root.classList.add('in')}wake()}},{threshold:.15});io.observe(root)}
 /* the parts of the page, always one tap away */
 function bindParts(){
  const nav=$('.parts'),bar=$('.top'),fit=()=>nav.style.setProperty('--under',(getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0)+'px'),links=[...nav.children],secs=links.map(b=>$('#'+b.dataset.part)),mark=b=>{if(b.hasAttribute('aria-current'))return;links.forEach(x=>x.toggleAttribute('aria-current',x===b));
@@ -442,7 +460,7 @@ function offside(){
  $('#app').innerHTML=`<section class="band rule lay law-offside" id="o-watch"><div class="head"><h1>${t(['The offside rule','অফসাইডের নিয়ম'])}</h1><p class="oneline">${t(['You are offside if you are past the second-last defender when a team-mate passes, and you then join in.','সতীর্থ পাস দেওয়ার মুহূর্তে শেষ থেকে দ্বিতীয় ডিফেন্ডারকে পেরিয়ে থাকলে, আর তারপর খেলায় জড়ালে, আপনি অফসাইড।'])}</p><i class="tape" aria-hidden="true"></i></div>${film('offside')}</section>
  <nav class="parts" aria-label="${t(['Parts of this page','এই পাতার অংশ'])}">${part('o-watch',['Watch it','দেখুন'])}${part('o-check',['Three checks','তিনটি প্রশ্ন'])}${part('o-see',['Examples','উদাহরণ'])}${part('o-try',['Try it','নিজে করুন'])}${part('o-ask',['Questions','প্রশ্নোত্তর'])}</nav>
  <section class="band" id="o-check"><h2>${t(['Make the call in three checks','তিন প্রশ্নে সিদ্ধান্ত নিন'])}</h2>
- <div id="path"><ol class="checks"><i class="tape" aria-hidden="true"></i><i class="ball" aria-hidden="true"></i>${CHECKS.map((c,i)=>`<li class="check"><span class="node" aria-hidden="true">${num(i+1)}</span><div><h3>${t(c[0])}</h3><p>${t(c[1])}</p>${yn(i)}</div></li>`).join('')}</ol>
+ <div id="path"><ol class="checks"><i class="tape" aria-hidden="true"></i><i class="tape lit" aria-hidden="true"></i><i class="ball" aria-hidden="true"></i>${CHECKS.map((c,i)=>`<li class="check"><span class="node" aria-hidden="true">${num(i+1)}</span><div><h3>${t(c[0])}</h3><p>${t(c[1])}</p>${yn(i)}</div></li>`).join('')}</ol>
  <div class="ruling">${FLAG}<div class="say" aria-live="polite"></div><button hidden>${t(['Start again','আবার শুরু'])}</button></div></div></section>
  <section class="band" id="o-see"><div class="split"><div><h2>${t(['Offside or not?','অফসাইড, নাকি নয়?'])}</h2><p class="lead" id="ex-say"></p></div><div class="duo" role="group" aria-label="${t(['Examples','উদাহরণ'])}"><button data-ex="IN">${t(['Offside','অফসাইড'])}</button><button data-ex="OUT">${t(['Not offside','অফসাইড নয়'])}</button></div></div><div id="ex"></div></section>
  <section class="band" id="o-try"><h2>${t(['Move the players yourself','নিজে খেলোয়াড় সরিয়ে দেখুন'])}</h2><p class="lead">${t(['Drag anyone. In the red area, the marked attacker is in an offside position.','যে কাউকে টেনে সরান। লাল অংশে থাকলে চিহ্নিত আক্রমণকারী অফসাইড অবস্থানে।'])}</p>

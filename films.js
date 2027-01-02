@@ -107,15 +107,21 @@ goal:[
 {o:'shootout',d:8,z:[34,8,2],a:[['us',[[0,37,17],[1.2,34.6,11.9]],{p:[[1.2,'us_kick0'],[2.2,'us_cheer']],to:3.8}],['them',[[0,37,17],[4,37,17],[5.2,34.6,11.9]],{p:[[5.2,'them_kick0'],[6.2,'them_stand180']],from:3.8,stay:1}],['gk',[[0,34,0]],{p:[[1.35,'!gk_dive']],to:3.8}],['gk',[[0,34,0]],{p:[[5.35,'!gk_dive']],from:3.8,stay:1}],['ref',[[0,24,7]],{p:[[.2,'ref_whistle'],[2.4,'ref_side']]}]],b:[[0,34,11],[1.3,34,11],[2,31,-1.6,3],[3.79,31,-1.6],[3.8,34,11],[5.3,34,11],[5.95,35.8,.3,2],[6.6,38.4,4]],m:[['pips',[1.9,6]],['tag',['Winner','জয়ী'],24,9,'gold',6.6]],c:['If a cup match must have a winner, it can go to penalties. Each team takes five kicks. If it is still level, they go on one kick each.','কাপ ম্যাচে জয়ী দরকার হলে টাইব্রেকার হতে পারে। প্রতি দল পাঁচটি করে কিক নেয়। তবু সমান থাকলে একটি করে কিক চলতে থাকে।']}],
 offside:[
 {z:[34,14,1.5],c:['<b>Find the line</b> The goalkeeper is usually the last defender. The next one sets the line.','<b>লাইন খুঁজুন</b> সাধারণত গোলরক্ষকই শেষজন। তার আগের ডিফেন্ডারের সমান্তরালে লাইন।'],
- a:[['gk',[[0,34,1.4]]],['them',[[0,26,16]],{ring:1}],['them',[[0,46,20]]],['us',[[0,38,10]]],['us',[[0,24,32]]]],b:[[0,25.6,31]],m:[['line',14.7,1],['tag',['Second-last','শেষ থেকে দ্বিতীয়'],23,10,'plain',1.4]]},
+ a:[['gk',[[0,34,1.4]]],['them',[[0,26,16]],{ring:1}],['them',[[0,46,20]]],['us',[[0,38,10]]],['us',[[0,24,32]]]],b:[[0,25.6,31]],m:[['line',14.7,2.1],['tag',['Second-last','শেষ থেকে দ্বিতীয়'],23,10,'plain',2.9]],
+ wall:6.6,cine:[{t:[0,6.6],at:[[21.8,37,1.35],[18.5,28,1.9],[19.4,21.4,1.9]],to:[[26.5,24,1.2],[27.5,16.5,1],[28.6,14.6,.85]],f:[[26,16,1]],fov:[40,38],even:1}]},
 {z:[34,14,1.5],c:['<b>Freeze the pass</b> The attacker is past the line, so this is an offside position. That alone is not an offence.','<b>পাসের মুহূর্ত ধরুন</b> আক্রমণকারী লাইন পেরিয়ে আছে, তাই অফসাইড অবস্থান। শুধু এটুকু অপরাধ নয়।'],
- a:[['gk',[[0,34,1.4]]],['them',[[0,26,16]]],['them',[[0,46,20]]],['us',[[0,38,10]],{ring:1}],['us',[[0,24,32]],{p:[[1,'us_back0'],[1.6,'us_kick0']]}]],b:[[0,25.6,31]],m:[['zone',14.7,.4],['line',14.7,0],['tag',['Offside position','অফসাইড অবস্থান'],42,5,'plain',1.7]]},
+ a:[['gk',[[0,34,1.4]]],['them',[[0,26,16]]],['them',[[0,46,20]]],['us',[[0,38,10]],{ring:1}],['us',[[0,24,32]],{hit:1.6,p:[[1,'us_back0'],[1.6,'us_kick0']]}]],b:[[0,25.6,31],[1.6,25.6,31],[3.2,39.2,6.6,0,3]],m:[['line',14.7,2.5],['zone',14.7,3.5],['tag',['Offside position','অফসাইড অবস্থান'],42,5,'plain',4.6]],
+ wall:8,warp:[[0,.5],[1.7,1.56],[2.2,1.64],[8,1.66]],cine:[{t:[0,2.1],at:[[28.6,28.7,.5],[28,28.6,.62]],to:[[25.2,31.4,.75],[25.3,31.2,.7]],f:[[25.2,31.3,.5]],fov:[40,34],blur:2},
+  {t:[2.1,7.2],at:[[21.2,35.6,1.5],[18.8,27,2.3],[19.4,20,2.2],[20.6,17.1,1.9]],to:[[26,24,1.1],[27.5,17,.9],[31.5,13.4,.95],[32.4,12.6,1]],f:[[24.5,31.5,1],[27,16,1],[37,11,1],[38,10,1]],fov:[44,33],even:1}]},
 {z:[34,14,1.5],c:['<b>They join in: offside</b> They play the ball. The other team gets an indirect free kick.','<b>খেলায় জড়াল: অফসাইড</b> সে বল খেলল। অন্য দল পরোক্ষ ফ্রি কিক পায়।'],
- a:[['gk',[[0,34,1.4]]],['them',[[0,26,16]]],['them',[[0,46,20]]],['us',[[0,38,10],[1.6,38.6,8]],{ring:1,p:[[1.6,'us_kick0'],[2.4,'us_stand0']]}],['us',[[0,24,32]],{p:[[0,'us_kick0'],[.8,'us_stand0']]}]],b:[[0,25.6,31],[1.6,39.2,6.6,0,3],[2.6,40,5]],m:[['zone',14.7,0],['line',14.7,0],['tag',['Offside','অফসাইড'],42,3,'bad',1.9]]},
+ a:[['gk',[[0,34,1.4]]],['them',[[0,26,16]]],['them',[[0,46,20]]],['us',[[0,38,10],[1.6,38.6,8]],{ring:1,hit:1.6,p:[[1.6,'us_kick0'],[2.4,'us_stand0']]}],['us',[[0,24,32]],{p:[[0,'us_stand0']]}],['as',[[0,-1,15.7]],{extra:1,p:[[0,'as_down'],[2.9,'as_up']]}]],b:[[0,25.6,31],[1.6,39.2,6.6,0,3],[2.3,36.6,1.6]],m:[['zone',14.7,0],['line',14.7,-3],['tag',['Offside','অফসাইড'],42,3,'bad',3.3,4.2],['tag',['Offside','অফসাইড'],-1,15.7,'bad',5.3,'side','film']],
+ wall:8,warp:[[0,.1],[1.4,1.05],[3,1.62],[4.2,2.5],[8,5]],cine:[{t:[0,4.2],at:[[36.2,16.4,1.5],[36.3,13.8,1.25],[35.6,12.2,1.1]],to:[[37.6,9,1.5],[38.6,8,1.15],[38,6,1]],f:[[38.4,9,1],[38.6,8,1]],fov:[46,38],even:1},{t:[4.2,8],at:[[5.6,12.1,1.3],[4.6,12.9,1.45]],to:[[-1,15.5,1.45],[-1,15.5,1.6]],f:[[-1,15.7,1.5]],fov:[36,32],blur:2.2,even:1}]},
 {z:[34,16,1.5],c:['<b>Level is fine</b> Running past the line after the pass is fine too.','<b>সমান লাইনে সমস্যা নেই</b> পাসের পরে দৌড়ে লাইন পেরোলেও সমস্যা নেই।'],
- a:[['gk',[[0,34,1.4]]],['them',[[0,26,16]]],['them',[[0,46,20]]],['us',[[0,38,16],[1.2,38,16],[2.9,37,7]],{ring:1,p:[[2.9,'us_kick0']]}],['us',[[0,24,32]],{p:[[.8,'us_kick0'],[1.8,'us_stand0']]}]],b:[[0,25.6,31],[1.1,25.6,31],[2.9,37.6,5.6,0,3]],m:[['line',14.7,.2],['tag',['Play on','খেলা চলবে'],42,9,'good',2.9]]},
+ a:[['gk',[[0,34,1.4]],{p:[[3,'!gk_dive']]}],['them',[[0,26,16]]],['them',[[0,46,20]]],['us',[[0,38,16],[1.2,38,16],[2.9,37,7]],{ring:1,hit:2.9,p:[[2.9,'us_kick0']]}],['us',[[0,24,32]],{hit:1.1,p:[[1.1,'us_kick0'],[1.9,'us_stand0']]}]],b:[[0,25.6,31],[1.1,25.6,31],[2.9,37,6.4,0,3],[3.5,35.9,-1.4,1]],m:[['line',14.7,.9],['tag',['Level','সমান লাইনে'],42,9,'plain',2.5,4.2],['tag',['Play on','খেলা চলবে'],42,9,'good',6.3]],
+ wall:8.6,warp:[[0,.2],[1.6,1.06],[2.2,1.13],[4.1,1.18],[5,1.8],[6.4,2.88],[7.2,3.15],[8.6,4.4]],cine:[{t:[0,4.1],at:[[49.5,20.5,2.3],[48.5,16.6,2.2]],to:[[36.5,17,1],[35.5,15.8,1]],f:[[38,16,1]],fov:[38,32],even:1},{t:[4.1,8.6],at:[[40.9,20.2,1.4],[40.2,13,1.3],[39.6,10.6,1.45]],to:[[37.6,13,1],[36.9,6.5,.9],[35.8,1,1.1]],f:[[37.8,13,1],[37,7,1],[36.6,5,1]],fov:[46,42],blur:1.2,even:1}]},
 {z:[12,17,1.6],c:['<b>Some restarts are safe</b> No offside straight from a throw-in, goal kick or corner, or in your own half.','<b>কিছু সময় অফসাইড নেই</b> থ্রো-ইন, গোল কিক বা কর্নার থেকে সরাসরি, কিংবা নিজের অর্ধে।'],
- a:[['us',[[0,-.6,22]],{p:[[0,'us_throw90'],[1,'us_thrown90'],[1.7,'us_stand0']]}],['us',[[0,14,9],[2.2,15,8]],{ring:1}],['them',[[0,20,18]]],['them',[[0,28,20]]],['gk',[[0,33,1.4]]]],b:[[0,.4,21.4,6.4],[1,.4,21.4,6.4],[2.2,15.6,7,0,3]],m:[['line',16.7,0],['tag',['Play on','খেলা চলবে'],19,3,'good',2.3]]}],
+ a:[['us',[[0,-.6,22]],{p:[[0,'us_throw90'],[1,'us_thrown90'],[1.7,'us_stand0']]}],['us',[[0,14,9],[2.2,15,8]],{ring:1}],['them',[[0,20,18]]],['them',[[0,28,20]]],['gk',[[0,33,1.4]]]],b:[[0,.4,21.4,6.4],[1,.4,21.4,6.4],[2.2,15.6,7,0,3]],m:[['line',16.7,.8],['tag',['Play on','খেলা চলবে'],19,3,'good',4.2]],
+ wall:7.4,warp:[[0,0],[1.5,.95],[2.5,1.35],[3.9,2.2],[7.4,4.4]],cine:[{t:[0,2.5],at:[[-3.5,25.6,2],[-2.9,24.9,1.95]],to:[[5.5,15.5,1.35],[6.5,14,1.5]],f:[[-.6,22,1.5],[2,19,1.5]],fov:[46,42],even:1},{t:[2.5,7.4],at:[[20.3,14.5,1.3],[19.2,12.6,1.35]],to:[[13.4,8.8,1.4],[14.9,7.9,1]],f:[[14.6,8.4,1]],fov:[44,36],even:1}]}],
 fouls:[
 {z:[33,18,2],c:['A careless trip or push is a foul. The other team gets a free kick, but there is no card.','অসাবধানে ল্যাং মারা বা ধাক্কা দেওয়া ফাউল। অন্য দল ফ্রি কিক পায়, তবে কার্ড হয় না।'],
  a:[['us',[[0,23,23],[1.6,31,18.6]],{p:[[1.6,'us_fall90'],[2.4,'us_down90']]}],['them',[[0,37,15],[1.6,33.6,17.4]],{p:[[1.5,'them_kick90',1],[2.2,'them_stand180']]}],['ref',[[0,42,20]],{p:[[1.9,'ref_whistle'],[3,'ref_side',1]]}]],b:[[0,24.4,22],[1.6,32.8,17],[2.8,37,13]],m:[['tag',['Free kick, no card','ফ্রি কিক, কার্ড নয়'],33,12,'plain',2.2]]},
@@ -173,6 +179,9 @@ corner:[
 /* the offside rule is played at night, under the floodlights, like the film on the Home page */
 for(const s of FILMS.offside)s.night=1;
 const LEN=6;
+/* slow motion: a step can say which moment of the play belongs to which second. The way between them has no corners */
+function warp(s,w){const k=s.warp;if(!k)return w;const n=k.length-1,d=k.slice(1).map((p,i)=>(p[1]-k[i][1])/(p[0]-k[i][0])),m=k.map((_,i)=>i===0?d[0]:i===n?d[n-1]:d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]));
+ if(w<=k[0][0])return k[0][1];if(w>=k[n][0])return k[n][1];let i=0;while(w>k[i+1][0])i++;const h=k[i+1][0]-k[i][0],t=(w-k[i][0])/h,a=t*t*(3-2*t);return k[i][1]*(1-a)+k[i+1][1]*a+h*(t*(1-t)**2*m[i]-t*t*(1-t)*m[i+1])}
 /* ---------- where someone is at a moment ---------- */
 function where(k,u){
  let i=0;while(i<k.length-1&&k[i+1][0]<=u)i++;
@@ -288,8 +297,8 @@ function pitch(c,w,h,s,u,prev){
  const F=Art.frame(c,v,W,H);
  for(const m of s.m||[])under(F,m,u,W/k**.6);
  if(s.o2)teams(F,u,s.o2);
- for(const p of s.a||[])person(F,p,u);
- if(s.b){const b=where(s.b,u);F.ball(b.x,b.y,b.z,b.far,b.dx||0,b.dy||-1)}
+ const at=warp(s,u);for(const p of s.a||[])person(F,p,at);
+ if(s.b){const b=where(s.b,at);F.ball(b.x,b.y,b.z,b.far,b.dx||0,b.dy||-1)}
  F.end();c.restore();
  const P=(x,y,z)=>{const p=F.px(x,y,z);return[p[0]*k+ox,p[1]*k+oy]};
  for(const m of s.m||[])over(c,w,h,P,m,u)}
@@ -306,16 +315,18 @@ function fromPlay(s,o={}){
   const d=Math.hypot(end[0]-x,end[1]-y),go=Math.max(T0,at-d/6.5);return['us',[[0,x,y],[go,x,y],[Math.max(at,go+d/7),end[0]-.5,end[1]+.6]],i?{}:{ring:1}]}),
  them=s.them.map(([x,y],i)=>i?p.by?.[0]==='them'&&p.by[1]===i?kick('them',x,y):['them',[[0,x,y],[T0+.2,x,y],[at+.4,x,Math.max(y-2.6,Math.min(y,1))]]]:['gk',[[0,x,y]]]);
  if(long)us.push(kick('us',29,100.2));
- const m=[];if(o.line!=null)m.push(['zone',o.line,T0],['line',o.line,T0-.1]);if(o.tag)m.push(['tag',o.tag[0],...end,o.tag[1],at+.25]);
- return{short:1,night:1,d:at+2.6,v:far?'wide':undefined,z:far?undefined:[34,18,1.2],focus:far?end:undefined,c:o.c||s.t,a:[...us,...them],b,m}}
+ /* slow: the play nearly stands still at the moment of the pass */
+ const D=at+2.6,W=1.3,slow=o.slow&&!far?{wall:D+W,warp:[[0,.2],[1.25,1.22],[1.25+W+.2,1.42],[D+W,D]]}:{},late=slow.wall?W:0;
+ const m=[];if(o.line!=null)m.push(['zone',o.line,T0+late*.45],['line',o.line,T0-.1+late*.1]);if(o.tag)m.push(['tag',o.tag[0],...end,o.tag[1],at+.25+late]);
+ return{short:1,night:1,d:D,...slow,v:far?'wide':undefined,z:far?undefined:[34,18,1.2],focus:far?end:undefined,c:o.c||s.t,a:[...us,...them],b,m}}
 /* ---------- the player ---------- */
 /* The flat film starts at once. When the 3D stadium is ready it takes over, and the camera buttons wake up. */
 /* There is one 3D stadium. The film that is on the screen has it, the others stay flat until they are looked at.
    key is a rule, or a list of steps. few: only the first three cameras */
-const kept={all:'tv',few:'top',tactic:'tv'};
+const kept={all:'tv',few:'top',tactic:'tv',cine:'film',near:'film'};
 function open(root,key,t,num){
  T=t;N=num;const S=typeof key==='string'?FILMS[key]:key,mode=root.dataset.kept||(typeof key==='string'?'all':'few'),cv=root.querySelector('.note'),steps=[...root.querySelectorAll('[data-step]')],btn=root.querySelector('.again'),eyes=[...root.querySelectorAll('[data-angle]')];
- let i=0,u=0,last=0,going=!calm(),from=null,sim=null;const len=s=>s.d||LEN,deep=()=>!!sim&&!sim.lost&&sim.owner===root&&(!S[i].o||!!S[i].m);let seen=0;
+ let i=0,u=0,last=0,going=!calm(),from=null,sim=null;const len=s=>s.wall||s.d||LEN,deep=()=>!!sim&&!sim.lost&&sim.owner===root&&(!S[i].o||!!S[i].m);let seen=0;
  const show=()=>{steps.forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'));btn.dataset.on=going?'1':'';btn.setAttribute('aria-label',going?t(['Pause','থামান']):t(['Play','চালান']));
   root.querySelector('.cap').innerHTML=S.map((s,j)=>`<span${j===i?'':' class="off"'}>${T(s.c)}</span>`).join('');
   root.classList.toggle('flat',!deep());eyes.forEach(b=>{b.disabled=!sim||sim.lost;b.setAttribute('aria-pressed',!!sim&&kept[mode]===b.dataset.angle)})};
@@ -324,7 +335,7 @@ function open(root,key,t,num){
   if(u>=len(S[i])){if(i<S.length-1){from=S[i];i++;u=0;show()}else{u=len(S[i])-.001;going=false;show()}}
   const s=S[i],q=calm()&&!going?len(s)-.6:u;
   if(sim&&!deep()){cv.width=cv.width;const d=cv.width/F.w;F.c.setTransform(d,0,0,d,0,0)}
-  if(deep())sim.frame(cv,s,q,dt,F.w,F.h,T,N);else if(s.o)DRAW[s.o](F.c,F.w,F.h,q);else pitch(F.c,F.w,F.h,s,q,from);
+  if(deep())sim.frame(cv,s,warp(s,q),dt,F.w,F.h,T,N,q);else if(s.o)DRAW[s.o](F.c,F.w,F.h,q);else pitch(F.c,F.w,F.h,s,q,from);
   steps[i]?.style.setProperty('--k',calm()?1:u/len(s));if(settle>0)settle--;return going||settle>0},true);
  let settle=0;const poke=()=>{settle=calm()?1:70;st.kick()};
  const go=(j,run)=>{from=null;i=j;u=0;going=run;show();poke()};

@@ -9,6 +9,7 @@
 /* room for the Ask the referee button below the last card */
 #o-ask{padding-bottom:84px}
 [hidden].flatview,[hidden].deepview{display:none}
+@media(min-width:900px) and (min-height:501px){.law-offside .angles{grid-template-columns:repeat(7,minmax(0,1fr))}}
 /* the parts of the page */
 .parts{position:sticky;top:var(--under,56px);z-index:4;display:flex;gap:4px;padding:5px var(--pad);overflow-x:auto;scrollbar-width:none;background:#4a0819f2;box-shadow:0 1px 0 var(--rule)}.parts::-webkit-scrollbar{display:none}
 .parts button{position:relative;flex:none;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap;transition:color .2s}
@@ -17,7 +18,9 @@
 /* three checks */
 #path{display:grid;gap:18px;margin-top:16px}
 .checks{position:relative;display:grid;gap:22px}
-.checks>.tape{position:absolute;left:18px;top:18px;bottom:0;width:5px;height:auto;background:repeating-linear-gradient(#fff 0 14px,#ff3a2b 14px 28px);opacity:.9}
+.checks>.tape{position:absolute;left:18px;top:18px;bottom:0;width:5px;height:auto;background:repeating-linear-gradient(#fff 0 14px,#ff3a2b 14px 28px);opacity:.28}
+/* the part that the ball has passed is bright */
+.checks>.lit{opacity:1;clip-path:inset(0 -6px calc(100% - var(--lit,0px) + 18px) -6px);filter:drop-shadow(0 0 5px #ff3a2bb0)}
 .check{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;transition:opacity .3s}
 .node{display:grid;place-items:center;width:42px;height:42px;border:3px solid var(--bg);border-radius:50%;background:#7d2340;font-size:18px;font-weight:800;line-height:1;transition:background .3s,color .3s}
 [data-at=done] .node{background:var(--card);color:var(--on)}[data-at=now] .node{color:#0000}
@@ -27,17 +30,17 @@
 .yn button{min-width:84px;min-height:44px;padding:0 18px;border-radius:13px;background:var(--press);font-weight:700;text-align:center;transition:background .2s,color .2s,scale .35s var(--spring)}
 .yn button:active{scale:.95}.yn [aria-pressed=true]{background:var(--card);color:var(--on)}[data-at=now] .yn button{box-shadow:inset 0 0 0 2px #ffffffb3}
 .yn button:disabled{opacity:.45;cursor:default}
-.ball{position:absolute;z-index:1;left:-21px;top:-21px;width:42px;height:42px;background:url(art/balls.webp) 0 50%/1600% 100%;translate:var(--x,21px) var(--y,21px);filter:drop-shadow(0 4px 5px #1c0208aa)}
-.in .ball{transition:translate .8s var(--glide)}.ball.roll{animation:roll .4s steps(16) 2}
-@keyframes roll{to{background-position-x:106.667%}}
-.ruling{display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px 18px;align-items:center;min-height:128px;padding:16px 18px;border-radius:20px;background:var(--bar);transition:background .3s,color .3s}
+.ball{position:absolute;z-index:1;left:-21px;top:-21px;width:42px;height:42px;background:url(art/balls.webp) 0 50%/1600% 100%;filter:drop-shadow(0 5px 5px #1c0208b0);will-change:transform}
+.ruling{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 18px;align-items:center;min-height:128px;padding:16px 18px;border-radius:20px;background:var(--bar);transition:background .3s,color .3s}
 .ruling strong{display:block;font-size:26px;font-weight:800;font-stretch:80%;line-height:1.15}:lang(bn) .ruling strong{line-height:1.35}.ruling p{margin-top:3px;max-width:56ch}
 .ruling>button{grid-column:2;padding:0;justify-self:start;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.ruling>button[hidden]{display:none}
-.ruling.off{background:var(--red);color:#fff}.ruling.on{background:var(--card);color:var(--on)}
-.wave{width:56px;height:80px;overflow:visible;rotate:38deg;scale:.66;transition:rotate .6s var(--spring),scale .6s var(--spring)}
-.ruling.on .cloth path:first-child{stroke:var(--on);stroke-width:2}
-.ruling.off .wave{rotate:0deg;scale:1}.ruling.off .cloth{transform-origin:10px 20px;animation:wave .5s .3s ease-in-out 5 alternate}
-@keyframes wave{to{transform:skewY(7deg) scaleX(.9)}}
+.ruling{position:relative;overflow:hidden;isolation:isolate}
+/* the decision floods in from the flag */
+.ruling:is(.off,.on)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#e5281e,#b3121b);animation:flood .7s .28s var(--glide) both}.ruling.on::before{background:linear-gradient(100deg,#fff,#f3e3e7);animation-delay:.1s}
+@keyframes flood{from{clip-path:circle(0 at 44px 50%)}to{clip-path:circle(150% at 44px 50%)}}
+.ruling.off{color:#fff}.ruling.on{color:var(--on);transition-delay:.15s}
+.ruling:is(.off,.on) .say{animation:say .45s .4s var(--glide) both}.ruling.on .say{animation-delay:.2s}@keyframes say{from{opacity:0;translate:14px 0}to{opacity:1;translate:0}}
+.wave{display:block;width:96px;height:104px}
 /* two views in one place */
 .split{display:grid;gap:12px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--bar)}
@@ -49,7 +52,7 @@
 @media(min-width:620px){.split{grid-template-columns:minmax(0,1fr) auto;align-items:end}.finish{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
 @media(min-width:900px) and (min-height:501px){
 .parts{justify-content:center}
-.checks{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}.checks>.tape{inset:18px 0 auto;width:auto;height:5px;background:repeating-linear-gradient(90deg,#fff 0 14px,#ff3a2b 14px 28px)}.in .checks>.tape{animation:draw 1s var(--glide) both}
+.checks{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}.checks>.tape{inset:18px 0 auto;width:auto;height:5px;background:repeating-linear-gradient(90deg,#fff 0 14px,#ff3a2b 14px 28px)}.checks>.lit{clip-path:inset(-6px calc(100% - var(--lit,0px)) -6px 0)}
 .check{grid-template-columns:1fr;align-content:start}.check>div{display:grid;grid-template-rows:auto 1fr auto;height:100%}.check{grid-template-rows:42px 1fr}
-.ruling{grid-template-columns:58px minmax(0,1fr) auto}.ruling>button{grid-column:3}}
-@media(prefers-reduced-motion:reduce){.law-offside .head .tape,.in .checks>.tape,.ball.roll,.ruling.off .cloth{animation:none}.in .ball,.wave{transition:none}}
+.ruling{grid-template-columns:96px minmax(0,1fr) auto}.ruling>button{grid-column:3}}
+@media(prefers-reduced-motion:reduce){.law-offside .head .tape,.ruling::before,.ruling .say{animation:none!important}}
