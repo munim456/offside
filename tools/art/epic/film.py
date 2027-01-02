@@ -9,30 +9,35 @@ from mathutils import Matrix, Vector, Quaternion
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from people import *
 import faces, stage, moves
-FIT.update(sleeve=.40, flare=.05, body=0, close=.55, leg=.62)
+FIT.update(sleeve=.46, flare=.10, body=.022, close=.8, leg=.95, arm=.18, thigh=.12)
 A = sys.argv[sys.argv.index('--') + 1:]; SHOT, FORM, W, H, SPP, FRAMES, OUT = A[0], A[1], int(A[2]), int(A[3]), int(A[4]), A[5], os.path.abspath(A[6]); PT = FORM == 'tall'
 s = bpy.context.scene; rng = np.random.default_rng(7); STILL = False; GOLD = False; T_ = Matrix.Translation
 s.render.engine = 'CYCLES'; cy = s.cycles; pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.refresh_devices()
 for d in pr.devices: d.use = d.type == 'OPTIX'
 cy.device = 'GPU'; cy.samples = SPP; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .03; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_use_gpu = True
 cy.max_bounces = 5; cy.diffuse_bounces = 2; cy.glossy_bounces = 2; cy.transmission_bounces = 2; cy.transparent_max_bounces = 255; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 5
-s.render.resolution_x, s.render.resolution_y = W, H; s.render.fps = 24; s.render.use_persistent_data = True; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = -.35
-s.render.use_motion_blur = True; s.render.motion_blur_shutter = .4
+s.render.resolution_x, s.render.resolution_y = W, H; s.render.fps = 24; s.render.use_persistent_data = True; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = -.22
+s.render.use_motion_blur = True; s.render.motion_blur_shutter = .24
 night = open(HERE + '/../night/film.py', encoding='utf-8').read(); cutout = lambda a, b: night[night.index(a):night.index(b, night.index(a))]
 exec(cutout('def srgb(h)', 'sm = lambda')); cloth = cutout('def turns(P)', '# everybody in the film has')
-for a_, b_ in (('gt(fade, .0175), .16)', 'gt(fade, .0175), .62)'), ("'Strength': .45, 'Distance': .03", "'Strength': .85, 'Distance': .035")): assert a_ in cloth; cloth = cloth.replace(a_, b_)   # clearer stripes and deeper folds
-exec(cloth); exec(cutout('def makeball()', "if SHOT != 'joy'"))
+for a_, b_ in (('gt(fade, .0175), .16)', 'gt(fade, .0175), .62)'), ("'Strength': .45, 'Distance': .03", "'Strength': .85, 'Distance': .035"),
+    ("m['Subsurface Weight'] = .22; m['Subsurface Radius'] = (.02, .008, .004); m['Subsurface Scale'] = .35", "m['Subsurface Weight'] = .55; m['Subsurface Radius'] = (1, .36, .18); m['Subsurface Scale'] = .0065"),   # light goes into the skin, as it does in people
+    ("m['Roughness'] = m.c('ADD', .44, m.c('MULTIPLY', sweat, .26)); m['Specular IOR Level'] = .38", "m['Roughness'] = m.c('ADD', .36, m.c('MULTIPLY', sweat, .24)); m['Specular IOR Level'] = .5"),
+    ("m['Sheen Weight'] = .10; m['Sheen Roughness'] = .4; m['Specular IOR Level'] = .28", "m['Sheen Weight'] = .02; m['Specular IOR Level'] = .10"), ("m['Roughness'] = .85; m['Sheen Weight'] = .15", "m['Roughness'] = .85; m['Specular IOR Level'] = .10"),
+    ("(.12 + .88 * faces.faded", "(.55 + .45 * faces.faded"), ("{'Strength': .20, 'Distance': .0010, 'Height': pore", "{'Strength': .30, 'Distance': .0010, 'Height': pore"), ("{'Strength': .16, 'Distance': .0016, 'Height': crease}", "{'Strength': .30, 'Distance': .0018, 'Height': crease}"),
+    ("m['Base Color'] = m.mix(lt(Z, .024), srgb(K[4]), srgb(K[3])); m['Roughness'] = .2; m['Coat Weight'] = .5", "tx = m.img(D + 'clothes/shoes06/' + BOOT); g_ = m.n('RGBToBW', {0: tx.outputs[0]}).outputs[0]; c = m.mix(m.c('MULTIPLY', m.c('SUBTRACT', 1.0, g_), .55), srgb(K[4]), srgb('#1b1216')); sw = m.c('PINGPONG', m.c('ADD', m.c('MULTIPLY', Y, .8), Z), .030); c = m.mix(m.c('MULTIPLY', m.c('MULTIPLY', lt(sw, .0075), gt(Z, .030)), lt(Z, .075)), c, srgb(K[0] if K[4] == '#f1f1ec' else K[3])); m['Base Color'] = m.mix(lt(Z, .020), c, srgb('#2a0a14')); m['Roughness'] = .38; m['Coat Weight'] = .15; knit = m.n('TexVoronoi', {'Vector': rest, 'Scale': 260.0}).outputs[0]; m['Normal'] = m.n('Bump', {'Strength': .35, 'Distance': .0015, 'Height': knit}).outputs[0]")): assert a_ in cloth; cloth = cloth.replace(a_, b_)   # clearer stripes and deeper folds
+BOOT = 'shoes06_diffuse.png'; exec(cloth); exec(cutout('def makeball()', "if SHOT != 'joy'"))
 sm, mixv, U = moves.sm, moves.mix, moves.U
 # ---------- who they are: one hero with a face of their own. Small, quick, light skin, brown hair, short stubble
-WHO = dict(hero=dict(race={'caucasian': .88, 'asian': .12}, skin='young_lightskinned_male_diffuse2', tn=(1.0, .93, .88), cut='swept', beard='stubble', tone=(.78, .34), eyes='brown', muscle=.72, lean=.6, features=dict(jaw=(.12, -.1, .05), levator06=(-.05, 0, .04))),
+WHO = dict(hero=dict(race={'caucasian': .88, 'asian': .12}, skin='young_lightskinned_male_diffuse2', tn=(1.0, .93, .88), cut='swept', beard='stubble', tone=(.88, .24), eyes='brown', muscle=.72, lean=.6, features=dict(jaw=(.12, -.1, .05), levator06=(-.05, 0, .04))),
     defender=dict(cut='fade', beard='stubble', tone=(.97, .3)), defender2=dict(race={'caucasian': .5, 'asian': .5}, cut='crop', beard='stubble', tone=(.95, .2)), keeper=dict(cut='crop', beard='beard', tone=(.9, .3)))
-BASE_ = dict(hero='c', defender='a', defender2='b', keeper='b'); TALL = dict(hero=1.72, defender=1.84, defender2=1.82, keeper=1.90); MOOD = dict(run=dict(hero='effort'), spin=dict(hero='calm', defender='effort', defender2='why'), kick=dict(hero='effort'), net=dict(keeper='effort'), joy=dict(hero='laugh'))[SHOT]
+BASE_ = dict(hero='c', defender='a', defender2='b', keeper='b'); TALL = dict(hero=1.72, defender=1.84, defender2=1.82, keeper=1.90); MOOD = dict(run=dict(hero='calm'), spin=dict(hero='calm', defender='effort', defender2='why'), kick=dict(hero='effort'), net=dict(keeper='effort'), joy=dict(hero=os.environ.get('FACE', 'glad')))[SHOT]
 KIT.update(hero=(CL, WH, CL, WH, '#f1f1ec', '11'), keeper=('#1b1a22', '#131218', '#1b1a22', '#e9e6e2', '#e9e6e2', '')); KIT['defender'] = (WH, '#15131b', WH, '#15131b', '#1b1b1f', '4'); KIT['defender2'] = (WH, '#15131b', WH, '#15131b', '#b8202c', '5')
-for k in WHO: LOOKS[k] = {**LOOKS[BASE_[k]], 'tn': TN[BASE_[k]], 'face': MOOD.get(k, 'calm'), 'curl': dict(L=30, R=30, thumb=.5) if k == 'hero' and SHOT != 'joy' else dict(L=96, R=96, thumb=1.3) if k == 'hero' else 26, **WHO[k]}
+for k in WHO: LOOKS[k] = {**LOOKS[BASE_[k]], 'tn': TN[BASE_[k]], 'face': MOOD.get(k, 'calm'), 'curl': dict(L=(33, 78, 84, 86, 86), R=(33, 78, 84, 86, 86), close=.9) if k == 'hero' and SHOT == 'joy' else dict(L=(13, 24, 32, 38, 42), R=(15, 30, 37, 42, 45), close=.7), **WHO[k]}
 INV = moves.SHOTS[SHOT]; T = INV['t']; n = len(T); TT = [2 * T[0] - T[1]] + T + [2 * T[-1] - T[-2]]; names = [q[0] for q in dict(run=[('hero',)], spin=[('hero',), ('defender',), ('defender2',)], kick=[('hero',)], net=[('keeper',)], joy=[('hero',)])[SHOT]]
 JN = {k: np.asarray(stage.joints_of(k)) for k in names}; SIZE = {k: TALL[k] / (JN[k][4][2] + .215) for k in names}
 SH = dict(t=TT, f=[[dict(P, n=k, l=k) for k, P in moves.people(SHOT, JN, SIZE, t)] for t in TT]); print('SIZE', SIZE, 'head', {k: round(float(JN[k][4][2]), 3) for k in names})
-CAST = [player(i) for i in range(len(SH['f'][0]))]; joint = lambda k, j, f: np.array(SH['f'][f + 1][names.index(k)]['p'][moves.N[j]]) * SIZE[k]
+CAST = [player(i) for i in range(len(SH['f'][0]))]; import drape; [drape.wear(SHOT, names[i], CAST[i], TT, ROOT) for i in range(len(CAST)) if not os.environ.get('BARE')]; joint = lambda k, j, f: np.array(SH['f'][f + 1][names.index(k)]['p'][moves.N[j]]) * SIZE[k]
 BALL = [moves.ball(SHOT, t) for t in TT]
 if BALL[0] is not None:
     bl = makeball(); bl.rotation_mode = 'QUATERNION'; q = Quaternion((1, .2, .1, .3)).normalized(); last = None
@@ -48,7 +53,7 @@ if BALL[0] is not None:
 hipw = np.array([joint(names[0], 'hips', i) for i in range(n)]); k_ = np.exp(-(np.arange(-15, 16) / 5) ** 2 / 2); k_ /= k_.sum(); HS = np.stack([np.convolve(np.pad(c, 15, 'reflect', reflect_type='odd'), k_, 'valid') for c in hipw.T], 1); V = lambda *a: np.array(a, float)
 def camera(f):
     f = max(0, min(n - 1, f)); u = f / (n - 1); e = sm(u); t = T[f]; h = HS[f] * (1, 1, 0) + (0, 0, .92)
-    if SHOT == 'run': a = mixv(-38, 24, e); r = mixv(3.9, 2.75, e); return h + V(math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r, mixv(-.62, -.30, e)), h + V(0, .25, mixv(-.02, .12, e)), 42, h + (0, 0, .4)
+    if SHOT == 'run': a = mixv(-52, 22, e); r = mixv(3.8, 3.35, e); return h + V(math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r, mixv(-.58, -.36, e)), h + V(0, .25, mixv(-.04, -.06, e)), 42, h + (0, 0, .4)
     if SHOT == 'spin': a = mixv(-40, 42, sm((u - .12) / .76)); r = mixv(3.5, 3.0, e); m = h + V(0, .35, 0); return m + V(math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r, -.50), m + V(0, 0, -.08), 40, h
     if SHOT == 'kick':
         a = mixv(200, 148, sm(u / .30)) - 190 * sm((f - 18) / 50) - 12 * sm((f - 60) / 24); up = sm((t - .6) / .45); c = V(0, -11.55, mixv(.95, 1.50, up)); r = (mixv(3.4, 2.95, up) + .7 * sm((f - 62) / 18)); return c + V(math.sin(math.radians(a)) * r, math.cos(math.radians(a)) * r, mixv(-.45, -1.05, up)), c + V(0, 0, mixv(.0, .12, up)), 40, V(0, -11.5, mixv(1, 1.45, up))
@@ -61,24 +66,24 @@ CAMS = [framed(f) for f in range(n)]
 w = bpy.data.worlds.new('w'); w.use_nodes = True; s.world = w; w.node_tree.nodes['Background'].inputs[0].default_value = srgb('#3a0a1c'); w.node_tree.nodes['Background'].inputs[1].default_value = .30
 mid = Vector(HS[n // 2]); mid.z = 1.0
 def lamp(at, to, size, e, col, spread=180):
-    L = bpy.data.lights.new('l', 'AREA'); L.shape = 'DISK'; L.size = size; L.energy = e; L.color = col; L.spread = math.radians(spread); o = bpy.data.objects.new('l', L); o.location = at; o.rotation_euler = (Vector(at) - Vector(to)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False; o.visible_glossy = False; s.collection.objects.link(o); o.parent = crane; return o
+    L = bpy.data.lights.new('l', 'AREA'); L.shape = 'DISK'; L.size = size; L.energy = e; L.color = col; L.spread = math.radians(spread); o = bpy.data.objects.new('l', L); o.location = at; o.rotation_euler = (Vector(at) - Vector(to)).to_track_quat('Z', 'Y').to_euler(); o.visible_camera = False; s.collection.objects.link(o); o.parent = crane; return o
 crane = bpy.data.objects.new('crane', None); s.collection.objects.link(crane)   # the lamps follow the hero
 if SHOT in ('run', 'spin', 'joy'):
     for f in range(-1, n + 1): p_ = HS[max(0, min(n - 1, f))] - HS[n // 2]; crane.location = (p_[0], p_[1], 0); crane.keyframe_insert('location', frame=f)
-WHT, WARM, ROSE = (.92, .96, 1), (1, .93, .87), (1, .12, .28)
+WHT, WARM, ROSE = (.95, .97, 1), (1, .94, .88), (1, .62, .64)
 if SHOT == 'net': mid = Vector(moves.GOAL4) + Vector((0, -.5, -.5))
 ca = CAMS[n // 2][0] - mid; face = math.atan2(ca.x, ca.y)
 def round_(a, r, z): b = face + math.radians(a); return (mid.x + math.sin(b) * r, mid.y + math.cos(b) * r, z)
 if SHOT == 'kick':   # the camera flies round, so the lamps stand all the way round
-    for i, (a, e, c) in enumerate(((180, 1700, WHT), (118, 1100, WHT), (-118, 1300, ROSE), (60, 420, ROSE), (-50, 520, WARM), (0, 330, WARM))): lamp(round_(a, 11, 8.5 if i < 3 else 4.5), mid + Vector((0, 0, .4)), 1.6 if i < 3 else 3, e, c, 60)
+    for i, (a, e, c) in enumerate(((180, 1700, WHT), (118, 1100, WHT), (-118, 1100, WHT), (60, 300, ROSE), (-50, 500, WARM), (0, 350, WARM))): lamp(round_(a, 11, 8.5 if i < 3 else 4.5), mid + Vector((0, 0, .4)), 1.6 if i < 3 else 3, e, c, 60)
 else:
-    for a, r, z, sz, e, c in ((148, 12, 8, 1.4, 1900, WHT), (-146, 12, 8, 1.4, 1900, WHT), (98, 8, 3, 2, 420, ROSE), (-98, 8, 3, 2, 420, ROSE), (-30, 7, 4.2, 2.5, 330, WARM)): lamp(round_(a, r, z), mid, sz, e, c, 70)
+    for a, r, z, sz, e, c in ((148, 12, 8, 1.4, 1350, WHT), (-146, 12, 8, 1.4, 1300, WHT), (98, 8, 3, 2, 110, ROSE), (-98, 8, 3, 2, 150, ROSE), (-34, 7, 4.6, 1.9, 430, WARM)): lamp(round_(a, r, z), mid, sz, e, c, 70)
 lamp((mid.x, mid.y, 16), mid, 9, 900, WHT)
 # ---------- wet grass: one square of blades, used many times, over a shining ground
 def turf():
     g = M('grass', None, .3); geo = g.n('NewGeometry'); sp = g.n('SeparateXYZ', {0: geo.outputs['Position']}); st = g.c('GREATER_THAN', g.c('PINGPONG', sp.outputs[1], 5.25), 2.625); rnd = g.n('ObjectInfo').outputs['Random']; isl = geo.outputs['Random Per Island']
-    c = g.mix(st, srgb('#12401a'), srgb('#256a2b')); c = g.mix(g.c('MULTIPLY', isl, .5), c, srgb('#0f3d1c')); g['Base Color'] = c; g['Specular IOR Level'] = .6; g['Roughness'] = g.c('ADD', .22, g.c('MULTIPLY', isl, .25)); tr = g.n('BsdfTranslucent', {0: c}); ms = g.n('MixShader', {0: .3, 1: g.b.outputs[0], 2: tr.outputs[0]}); g.t.links.new(ms.outputs[0], g.t.nodes['Material Output'].inputs[0])
-    soil = M('soil', None, .34, Specular_IOR_Level=.5); geo = soil.n('NewGeometry'); sp = soil.n('SeparateXYZ', {0: geo.outputs['Position']}); st = soil.c('GREATER_THAN', soil.c('PINGPONG', sp.outputs[1], 5.25), 2.625); soil['Base Color'] = soil.mix(st, srgb('#092410'), srgb('#123b1a')); nz = soil.n('TexNoise', {'Vector': geo.outputs['Position'], 'Scale': 60.0, 'Detail': 4.0}).outputs[0]; soil['Normal'] = soil.n('Bump', {'Strength': .5, 'Distance': .02, 'Height': nz}).outputs[0]
+    c = g.mix(st, srgb('#16381b'), srgb('#235428')); c = g.mix(g.c('MULTIPLY', isl, .5), c, srgb('#12331a')); g['Base Color'] = c; g['Specular IOR Level'] = .01; g['Roughness'] = g.c('ADD', .40, g.c('MULTIPLY', isl, .25)); tr = g.n('BsdfTranslucent', {0: c}); ms = g.n('MixShader', {0: .3, 1: g.b.outputs[0], 2: tr.outputs[0]}); g.t.links.new(ms.outputs[0], g.t.nodes['Material Output'].inputs[0])
+    soil = M('soil', None, .34, Specular_IOR_Level=.01); geo = soil.n('NewGeometry'); sp = soil.n('SeparateXYZ', {0: geo.outputs['Position']}); st = soil.c('GREATER_THAN', soil.c('PINGPONG', sp.outputs[1], 5.25), 2.625); soil['Base Color'] = soil.mix(st, srgb('#0b2111'), srgb('#123018')); nz = soil.n('TexNoise', {'Vector': geo.outputs['Position'], 'Scale': 60.0, 'Detail': 4.0}).outputs[0]; soil['Normal'] = soil.n('Bump', {'Strength': .5, 'Distance': .02, 'Height': nz}).outputs[0]
     geom('ground', [(-46, -117, 0), (46, -117, 0), (46, 12, 0), (-46, 12, 0)], [(0, 1, 2, 3)], soil); SQ = 1.5; col = bpy.data.collections.new('turf'); s.collection.children.link(col); tiles = []
     for v in range(3):
         k = 15000; x, y = rng.uniform(0, SQ, k), rng.uniform(0, SQ, k); hgt = rng.uniform(.016, .036, k); wd = .0019; th = rng.uniform(0, 6.283, k); lx, ly = rng.normal(0, .011, k), rng.normal(0, .011, k); o_ = np.zeros(k); cx, sx = np.cos(th) * wd, np.sin(th) * wd
@@ -99,7 +104,8 @@ def turf():
     for cy_, r, a0, a1 in ((-52.5, 9.15, 0, 360), (-11, 9.15, 217, 323)):
         for i in range(90): a, b = (math.radians(a0 + (a1 - a0) * (i + k) / 90) for k in (0, 1)); P.append([(math.cos(q) * (r + v), cy_ + math.sin(q) * (r + v), .020) for q, v in ((a, -.06), (a, .06), (b, .06), (b, -.06))])
     geom('lines', [v for p in P for v in p], [tuple(range(i, i + 4)) for i in range(0, len(P) * 4, 4)], white); print('turf', len(seen))
-turf()
+QUICK = bool(os.environ.get('QUICK'))   # quick grey pictures, to judge the movement
+if not QUICK: turf()
 # ---------- the stadium of ../arena.py, dark, with its fans, flags and lights
 import lib
 arena = open(HERE + '/../arena.py', encoding='utf-8').read(); SIDE = False; KEEP = dict(globals())
@@ -107,14 +113,23 @@ mat, mesh, capsule, ell, union, area, link = (getattr(lib, k) for k in ('mat', '
 before = set(s.objects); code = arena[arena.index('def ring(d, step)'):arena.index('# ---------- camera')]; code = '\n'.join(q for q in code.split('\n') if 'area((x, y' not in q and not q.startswith('for x, y in ((')); exec(code); globals().update(KEEP)
 for o in set(s.objects) - before:
     o.cycles.use_motion_blur = False
+for o in [q for q in s.objects if q.name.startswith('flag')]: bpy.data.objects.remove(o)
+def hue(t, b):   # the crowd in one deep maroon tone, a little lighter here and there
+    a = next(q for q in t.nodes if q.type == 'ATTRIBUTE'); g = t.nodes.new('ShaderNodeRGBToBW'); t.links.new(a.outputs[0], g.inputs[0]); r = t.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = (.012, .002, .005, 1); r.color_ramp.elements[1].color = (.46, .09, .15, 1); t.links.new(g.outputs[0], r.inputs[0]); return r.outputs[0]
+ph = bpy.data.objects.get('phones')
+if ph:   # fewer phones, and not all equally bright
+    me = ph.data; k_ = len(iv); nq = len(me.vertices) // k_; co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(nq, k_, 3); c_ = co.mean(1, keepdims=True); r_ = np.random.default_rng(21); on_ = r_.random(nq) < .34; co = c_ + (co - c_) * (.62 * on_)[:, None, None]; me.vertices.foreach_set('co', co.astype(np.float32).ravel()); v_ = np.repeat((r_.random(nq) ** 2.2 * .95 + .05)[:, None] * np.array([1, .90, .84]), k_, 0); me.attributes['tone'].data.foreach_set('color', np.column_stack([v_, np.ones(len(v_))]).astype(np.float32).ravel())
+def board(m, b):   # the boards round the pitch: dark screens with soft moving light, not one flat colour
+    t = m.node_tree; N = lambda k, **p: (lambda q: [setattr(q, a, v) for a, v in p.items()] and q or q)(t.nodes.new('ShaderNode' + k)); g = N('NewGeometry'); x = N('SeparateXYZ'); t.links.new(g.outputs['Position'], x.inputs[0]); ad = N('Math', operation='ADD'); t.links.new(x.outputs[0], ad.inputs[0]); t.links.new(x.outputs[1], ad.inputs[1]); sk = N('Math', operation='MULTIPLY_ADD'); t.links.new(x.outputs[2], sk.inputs[0]); sk.inputs[1].default_value = 1.1; t.links.new(ad.outputs[0], sk.inputs[2])
+    pp = N('Math', operation='PINGPONG'); t.links.new(sk.outputs[0], pp.inputs[0]); pp.inputs[1].default_value = 4.5; r = N('ValToRGB'); e = r.color_ramp; e.elements[0].position = 0; e.elements[0].color = (.10, .002, .014, 1); e.elements[1].position = 1; e.elements[1].color = (.60, .02, .09, 1); dv = N('Math', operation='DIVIDE'); t.links.new(pp.outputs[0], dv.inputs[0]); dv.inputs[1].default_value = 4.5; t.links.new(dv.outputs[0], r.inputs[0]); t.links.new(r.outputs[0], b.inputs['Emission Color']); b.inputs['Base Color'].default_value = (.01, .001, .002, 1)
 for m in bpy.data.materials:   # the crowd is only a dark mass, with phones that shine
     b = m.node_tree.nodes.get('Principled BSDF') if m.node_tree else None
     if b is None and m.node_tree: b = next((q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'), None)
     if b is None: continue
-    if m.name.startswith('fan'): b.inputs['Emission Strength'].default_value = .05
-    if m.name.startswith('phone'): b.inputs['Emission Strength'].default_value = 26
-    if m.name.startswith('ledw'): b.inputs['Emission Strength'].default_value = 5
-    elif m.name.startswith('led'): b.inputs['Emission Strength'].default_value = .9
+    if m.name.startswith('fan'): b.inputs['Emission Strength'].default_value = .012; m.node_tree.links.new(hue(m.node_tree, b), b.inputs['Base Color'])
+    if m.name.startswith('phone'): b.inputs['Emission Strength'].default_value = 70
+    if m.name.startswith('ledw'): b.inputs['Emission Strength'].default_value = 1.1
+    elif m.name.startswith('led'): b.inputs['Emission Strength'].default_value = .62; board(m, b)
     if m.name.startswith('lamp'): b.inputs['Emission Strength'].default_value = 90
 # ---------- goal and net
 GW, GH = 3.72, 2.5; post = M('post', '#f3f3f1', .18, Coat_Weight=.4, Emission_Color='#ffffff', Emission_Strength=.15); netm = M('net', '#e9e6e8', .6, Emission_Color='#ffffff', Emission_Strength=.04); tubes('goal', [((-GW, 0, 0), (-GW, 0, GH)), ((GW, 0, 0), (GW, 0, GH)), ((-GW - .06, 0, GH), (GW + .06, 0, GH))], .06, post, 24)
@@ -191,14 +206,15 @@ if SHOT == 'joy':
 pq = np.random.default_rng(4); PN = 1500; PP = np.column_stack([pq.uniform(-7, 7, PN), pq.uniform(-38, -24, PN), pq.uniform(.5, 8, PN)]); PS = pq.uniform(.5, 1.0, PN); PH = pq.uniform(0, 6.28, PN); PW = pq.uniform(2, 7, PN)
 pmat = M('paper', None, .45); pa = pmat.n('Attribute', attribute_name='tone').outputs['Color']; pmat['Base Color'] = pa; pmat['Emission Color'] = pa; pmat['Emission Strength'] = .18; paper = bpy.data.objects.new('paper', bpy.data.meshes.new('paper')); s.collection.objects.link(paper); paper.cycles.use_motion_blur = False
 def papers(t):
-    d = t * .8; p = PP - np.stack([0 * PS, 0 * PS, PS * d], 1); p[:, 2] = np.where(p[:, 2] < .03, .03, p[:, 2]); p[:, 0] += .18 * np.sin(d * 2.3 + PH); p[:, 1] += .14 * np.cos(d * 1.9 + PH); a, b = PH + PW * d, PH * 2 + PW * .7 * d; far = np.clip((np.linalg.norm(p - CAM_, axis=1) - 1.5) / .5, 0, 1)[:, None]; u = np.stack([np.cos(b), np.sin(b), 0 * b], 1) * .026 * far; v = np.stack([-np.sin(b) * np.cos(a), np.cos(b) * np.cos(a), np.sin(a)], 1) * .042 * far; q = np.stack([p - u - v, p + u - v, p + u + v, p - u + v], 1).reshape(-1, 3)
+    d = t * .8; p = PP - np.stack([0 * PS, 0 * PS, PS * d], 1); p[:, 2] = np.where(p[:, 2] < .03, .03, p[:, 2]); p[:, 0] += .18 * np.sin(d * 2.3 + PH); p[:, 1] += .14 * np.cos(d * 1.9 + PH); a, b = PH + PW * d, PH * 2 + PW * .7 * d; far = np.clip((np.linalg.norm(p - CAM_, axis=1) - 1.5) / .5, 0, 1); hd = np.array(joint('hero', 'chest', FR_)) + (0, 0, .1) - CAM_; hl = np.linalg.norm(hd); al_ = (p - CAM_) @ hd / hl; off_ = np.linalg.norm(p - CAM_ - al_[:, None] * hd / hl, axis=1); far = (far * np.where(al_ < hl + .3, np.clip((off_ / np.maximum(al_, .1) * hl - .5) / .15, 0, 1), 1))[:, None];   # no paper in front of the hero
+    u = np.stack([np.cos(b), np.sin(b), 0 * b], 1) * .026 * far; v = np.stack([-np.sin(b) * np.cos(a), np.cos(b) * np.cos(a), np.sin(a)], 1) * .042 * far; q = np.stack([p - u - v, p + u - v, p + u + v, p - u + v], 1).reshape(-1, 3)
     me = paper.data; me.clear_geometry(); k = len(q); me.vertices.add(k); me.vertices.foreach_set('co', q.astype(np.float32).ravel()); me.loops.add(k); me.loops.foreach_set('vertex_index', np.arange(k)); me.polygons.add(k // 4); me.polygons.foreach_set('loop_start', np.arange(0, k, 4)); me.update(); c = np.where((np.arange(PN) % 2 == 0)[:, None], np.array(srgb('#f6f1f2')[:3]), np.array(srgb('#8a0f33')[:3])); at_ = me.attributes.get('tone') or me.attributes.new('tone', 'FLOAT_COLOR', 'POINT'); at_.data.foreach_set('color', np.column_stack([np.repeat(c, 4, 0), np.ones(k)]).astype(np.float32).ravel())
     if not me.materials: me.materials.append(pmat.m)
 # beams of light from the roof. They stand behind, and sweep slowly
 BEAM = [(x, y, 41., -1 if x < 0 else 1) for x in (-74, -52, -28, 28, 52, 74) for y in (4, -109)] + [(q * 88, y, 41., q) for q in (-1, 1) for y in (-20, -52, -85)]
 def beams(g, t, k=1.0):
     for i, (x, y, z, q) in enumerate(BEAM):
-        a = V(x, y, z); to = V(x * .18 + 9 * math.sin(t * .8 + i * 1.7), -52 + (y + 52) * .35 + 7 * math.cos(t * .7 + i), 0); m = 14; u = np.linspace(0, 1, m)[:, None]; P = a + (to - a) * u * .95; col = (WHI if i % 3 else PINK) * .34 * k; g.ribbon(P, (.8 + 5.5 * u[:, 0]), np.tile(col, (m, 1)) * (1 - u) ** 1.5)
+        a = V(x, y, z); to = V(x * .18 + 9 * math.sin(t * .8 + i * 1.7), -52 + (y + 52) * .35 + 7 * math.cos(t * .7 + i), 0); m = 14; u = np.linspace(0, 1, m)[:, None]; P = a + (to - a) * u * .95; col = (WHI if i % 3 else PINK) * .34 * k; g.ribbon(P, (.8 + 5.5 * u[:, 0]), np.tile(col, (m, 1)) * (1 - u) ** 1.5 * np.clip(u / .22, 0, 1) ** 1.5 * .8)
 def trail(g, t, back, wid, strong, m=40, cols=(WHI, CRIM)):
     TS = np.linspace(max(t - back, TT[0]) if SHOT != 'net' else t - back, t, m); P = np.array([moves.ball(SHOT, a) for a in TS]); k = np.linspace(0, 1, m); 
     if np.linalg.norm(P[-1] - P[0]) < .15: return
@@ -208,7 +224,8 @@ def limbtrail(g, name, j, f, back, wid, strong, col):
     if len(P) < 3: return
     m = len(P) * 5; x = np.linspace(0, len(P) - 1, m); P = np.stack([np.interp(x, np.arange(len(P)), c) for c in P.T], 1); kk = np.ones(7) / 7; P = np.stack([np.convolve(np.pad(c, 3, 'edge'), kk, 'valid') for c in P.T], 1); k = np.linspace(0, 1, m); g.ribbon(P, wid * k ** .7, np.tile(col, (m, 1)) * (k ** 1.8)[:, None] * strong)
 def effects(f):
-    global CAM_
+    global CAM_, FR_
+    FR_ = f
     t = T[f]; dt = (TT[f + 2] - TT[f + 1]) * .55; CAM_ = np.array(CAMS[f][0]); g = Glow(); beams(g, t if SHOT != 'kick' else f / 24, .8 if SHOT in ('run', 'spin') else 1.0); glowlamp.energy = 0; go.location = (0, 0, -5)
     for b, k, lit in FX: b.draw(g, t, dt, k, lit)
     if SHOT == 'run': trail(g, t, .34, .085, 1.6)
@@ -220,16 +237,16 @@ def effects(f):
             for i in range(3): a0 = f * .22 + i * 2.09; ax_ = (math.sin(i * 2 + f * .05), .6, math.cos(i * 2 + f * .05)); g.ring(b, ax_, .24 + .10 * (1 - charge) + .03 * i, .022, (WHI * 5 if i == 0 else CRIM * 9) * charge, a0, a0 + 3.6)
             r_ = np.random.default_rng(3); k = 130; d = r_.normal(0, 1, (k, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); ph = (r_.random(k) - f * .035) % 1; g.sparks(b + d * (.18 + 1.1 * ph)[:, None], d * .09, np.full(k, .0032), np.where((np.arange(k) % 2)[:, None], WHI * 9, CRIM * 15) * ((1 - ph) * charge)[:, None])
         if q >= 0:
-            w_ = max(0, 1 - q / .17); g.ring(hit + (0, .03, 0), (0, 1, .06), .18 + 9 * q ** .75, .14 + 1.3 * q, WHI * 9 * w_ ** 2); g.ring(hit, (0, 1, .06), .10 + 5.5 * q ** .75, .12 + 1.0 * q, CRIM * 20 * w_ ** 2); g.ring(V(0, -11.5, .05), (0, 0, 1), .3 + 9 * q ** .8, .25 + 1.6 * q, PINK * 3.5 * w_ ** 2); g.puff(hit + (0, -.06, 0), .9 + 2 * q, (WHI * 4 + CRIM * 7) * max(0, 1 - q / .10) ** 2); g.puff(b, .5, (WHI * 3 + CRIM * 5))
+            w_ = max(0, 1 - q / .17); g.ring(hit + (0, .03, 0), (0, 1, .06), .18 + 9 * q ** .75, .14 + 1.3 * q, WHI * 4 * w_ ** 2); g.ring(hit, (0, 1, .06), .10 + 5.5 * q ** .75, .12 + 1.0 * q, CRIM * 20 * w_ ** 2); g.ring(V(0, -11.5, .05), (0, 0, 1), .3 + 9 * q ** .8, .25 + 1.6 * q, PINK * 3.5 * w_ ** 2); g.puff(hit + (0, -.06, 0), .9 + 2 * q, (WHI * 4 + CRIM * 7) * max(0, 1 - q / .10) ** 2); g.puff(b, .5, (WHI * 3 + CRIM * 5))
         go.location = b + (0, 0, .0) if q < 0 else hit; glowlamp.energy = 260 * charge if q < 0 else 2200 * max(0, 1 - q / .16) ** 2
     if SHOT == 'net':
         b = BALL[f + 1]; trail(g, t, .22, .20, 9 * (1 - sm((t - .05) / .2))); q = t - .05; go.location = b; glowlamp.energy = 420 if q < 0 else 2600 * max(0, 1 - q / .30) ** 2 + 60; g.puff(b, .45, (WHI * 2.5 + CRIM * 4) * (1 if q < 0 else max(.0, 1 - q / .35)))
-        if q > 0: c = moves.GOAL4 + (0, .95, 0); w_ = max(0, 1 - q / .34); g.ring(c + (0, .04, 0), (0, 1, .1), .15 + 6 * q ** .8, .14 + 1.2 * q, WHI * 7 * w_ ** 2); g.ring(c, (0, 1, .1), .08 + 3.8 * q ** .8, .12 + .9 * q, CRIM * 16 * w_ ** 2); g.puff(c + (0, .11, 0), 1.2 + 3 * q, (WHI * 5 + CRIM * 6) * max(0, 1 - q / .12) ** 2)
+        if q > 0: c = moves.GOAL4 + (0, .95, 0); w_ = max(0, 1 - q / .34); g.ring(c + (0, .04, 0), (0, 1, .1), .15 + 6 * q ** .8, .14 + 1.2 * q, WHI * 3 * w_ ** 2); g.ring(c, (0, 1, .1), .08 + 3.8 * q ** .8, .12 + .9 * q, CRIM * 16 * w_ ** 2); g.puff(c + (0, .11, 0), 1.2 + 3 * q, (WHI * 5 + CRIM * 6) * max(0, 1 - q / .12) ** 2)
     if SHOT == 'joy': papers(t)
     else: paper.hide_render = True
     g.done()
 # ---------- camera
-C = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', C); s.collection.objects.link(cam); s.camera = cam; C.sensor_fit = 'HORIZONTAL'; C.sensor_width = 36; C.shift_x = 0 if PT else -.15; C.dof.use_dof = True; C.dof.aperture_fstop = dict(run=1.4, spin=1.8, kick=1.8, net=1.8, joy=1.3)[SHOT] * (1 if PT else .4); C.clip_end = 500; C.clip_start = .02; cam.rotation_mode = 'QUATERNION'; lastq = None; shake = dict(run=.014, spin=.010, kick=.005, net=.008, joy=.006)[SHOT]
+C = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', C); s.collection.objects.link(cam); s.camera = cam; C.sensor_fit = 'HORIZONTAL'; C.sensor_width = 36; C.shift_x = 0 if PT else -.15; C.dof.use_dof = True; C.dof.aperture_fstop = dict(run=1.4, spin=1.8, kick=1.8, net=1.8, joy=1.3)[SHOT] * (1.25 if PT else .75); C.clip_end = 500; C.clip_start = .02; cam.rotation_mode = 'QUATERNION'; lastq = None; shake = dict(run=.006, spin=.010, kick=.005, net=.008, joy=.006)[SHOT]
 for f in range(-1, n + 1):
     i = max(0, min(n - 1, f)); p, to, lens, sharp = CAMS[i]; k = shake * (1 + (9 * max(0, 1 - (T[i] - moves.KC) / .16) if SHOT == 'kick' and T[i] >= moves.KC else 0) + (7 * max(0, 1 - (T[i] - .05) / .25) if SHOT == 'net' and T[i] >= .05 else 0)); wob = lambda a, b: k * (math.sin(f * a + b) + .5 * math.sin(f * a * 2.7 + 2 * b)); to = to + Vector((wob(.31, 1), wob(.27, 4), wob(.40, 2))) * (to - p).length * .35
     cam.location = p; q = (p - to).to_track_quat('Z', 'Y')
@@ -238,15 +255,25 @@ for f in range(-1, n + 1):
 # ---------- finish: maroon haze in the distance, and glow round everything bright
 def finish():
     s.view_layers[0].use_pass_mist = True; w.mist_settings.start = 14; w.mist_settings.depth = 130; g = bpy.data.node_groups.new('finish', 'CompositorNodeTree'); s.compositing_node_group = g; g.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor'); r = g.nodes.new('CompositorNodeRLayers'); out = g.nodes.new('NodeGroupOutput'); mx = g.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; k = g.nodes.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = .42; g.links.new(r.outputs['Mist'], k.inputs[0]); g.links.new(k.outputs[0], mx.inputs[0]); g.links.new(r.outputs['Image'], mx.inputs[6]); mx.inputs[7].default_value = (.105, .010, .030, 1); last = mx.outputs[2]
-    gl = g.nodes.new('CompositorNodeGlare'); I_ = {q.name: q for q in gl.inputs}; I_['Type'].default_value = 'Bloom'; I_['Threshold'].default_value = 2.2; I_['Strength'].default_value = .14; I_['Size'].default_value = .62; g.links.new(last, I_['Image']); g.links.new(gl.outputs[0], out.inputs[0])
+    gl = g.nodes.new('CompositorNodeGlare'); I_ = {q.name: q for q in gl.inputs}; I_['Type'].default_value = 'Bloom'; I_['Threshold'].default_value = 2.2; I_['Strength'].default_value = .09; I_['Size'].default_value = .62; g.links.new(last, I_['Image']); g.links.new(gl.outputs[0], out.inputs[0])
 finish()
 MOVES = {o for rig, O, _ in CAST for o in (rig, *O.values())} | {cam} | ({bl} if BALL[0] is not None else set())
 for o in s.objects:
     if o not in MOVES and hasattr(o, 'cycles'): o.cycles.use_motion_blur = False; o.cycles.use_deform_motion = False
+if os.environ.get('CLOSE'):   # a close look at one joint: CLOSE=head,0.5 (metres away)
+    j_, r_ = os.environ['CLOSE'].split(','); cam.animation_data_clear(); C.animation_data_clear(); C.lens = 50; C.shift_x = 0; s.render.use_motion_blur = False
+if QUICK:
+    s.render.engine = 'BLENDER_WORKBENCH'; s.display.shading.light = 'STUDIO'; s.display.shading.color_type = 'OBJECT'; s.compositing_node_group = None; s.render.use_motion_blur = False; s.display.shading.show_cavity = True
+    for o in s.objects: o.hide_render = o not in MOVES or o.type == 'CURVES'
+    gr = geom('floor', [(x, y, 0) for y in range(-64, 0) for x in range(-5, 6)], [(r * 11 + c, r * 11 + c + 1, r * 11 + c + 12, r * 11 + c + 11) for r in range(63) for c in range(10) if (r + c) % 2], None); gr.color = (.25, .5, .3, 1); BALL[0] is not None and setattr(bl, 'color', (1, .8, .2, 1))
+    for rig, O, _ in CAST:
+        for k_, o in O.items(): o.color = dict(skin=(.85, .6, .48, 1), shirt=(.5, .06, .15, 1), socks=(.5, .06, .15, 1)).get(k_, (.92, .92, .92, 1))
 os.makedirs(OUT, exist_ok=True); s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGB'
 for f in (range(*map(int, FRAMES.split(':'))) if ':' in FRAMES else map(int, FRAMES.split(','))):
     p = f'{OUT}/{SHOT}-{f:03d}.png'
     if os.path.exists(p) and ':' in FRAMES: continue
     t0 = time.time()
     if SHOT == 'net': net.data.vertices.foreach_set('co', pull(T[f]).astype(np.float32).ravel()); net.data.update()
-    effects(f); s.frame_set(f); s.render.filepath = p; bpy.ops.render.render(write_still=True); print('FR', SHOT, f, round(time.time() - t0, 1), flush=True)
+    None if QUICK else effects(f); s.frame_set(f)
+    if os.environ.get('CLOSE'): h_ = Vector(joint(names[0], j_, f)) + Vector((0, 0, .10 if j_ == 'head' else 0)); d_ = (CAMS[f][0] - h_).normalized(); cam.location = h_ + d_ * float(r_); cam.rotation_quaternion = d_.to_track_quat('Z', 'Y'); C.dof.focus_distance = float(r_) - (.08 if j_ == 'head' else 0); C.dof.aperture_fstop = 5.6
+    s.render.filepath = p; bpy.ops.render.render(write_still=True); print('FR', SHOT, f, round(time.time() - t0, 1), flush=True)

@@ -134,6 +134,14 @@ const APK='https://github.com/munim456/offside/releases/latest/download/Offside.
 const finder=()=>`<div class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><label for="find">${t(['Search the rules','নিয়ম খুঁজুন'])}</label><input id="find" type="search" autocomplete="off" placeholder="${t(['Handball, red card, throw-in','হ্যান্ডবল, লাল কার্ড, থ্রো-ইন'])}"><div class="hits" id="hits" aria-live="polite" hidden></div></div>`;
 const FILMS={};
 const checkCard=()=>`<section class="band ai"><div><h2>${t(['Was it offside? Ask the AI','অফসাইড ছিল কি? এআইকে জিজ্ঞাসা করুন'])}</h2><p class="lead">${t(['Give a clip from a match. The AI finds the players, draws the offside line and writes a report. The clip stays on your phone.','ম্যাচের একটি ভিডিও দিন। এআই খেলোয়াড় খুঁজে অফসাইড লাইন আঁকবে ও রিপোর্ট দেবে। ভিডিও আপনার ফোনেই থাকে।'])}</p><a class="btn go" href="#check">${t(['Check a video','ভিডিও যাচাই করুন'])}</a></div><a class="clip" href="#check" tabindex="-1" aria-hidden="true">${img('offside')}<i></i></a></section>`;
+/* the film is 1080p, in one shape for computers and one for phones. On slow internet, with data saver on, or on a device that
+   cannot play that smoothly, the small film is used. The small one also takes over when the sharp one has not arrived after 12 seconds */
+async function homeFilm(film){
+ const get=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw 0;return r.blob()},net=navigator.connection,wide=film.endsWith('wide');
+ let sharp=navigator.onLine!==false&&!net?.saveData&&!/2g|3g/.test(net?.effectiveType||'');
+ if(sharp)try{const i=await navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="avc1.640032"',width:wide?2880:1080,height:wide?1080:1148,bitrate:6e6,framerate:24}});sharp=i.supported&&i.smooth}catch{sharp=!wide}
+ if(sharp){const stop=new AbortController(),late=setTimeout(()=>stop.abort(),12000);try{return await get(film+'-hd.mp4',{signal:stop.signal})}catch{}finally{clearTimeout(late)}}
+ return get(film+'.mp4')}
 function home(){
  const wide=matchMedia('(min-width:900px),(min-width:560px) and (max-height:500px)').matches,film='art/hero-'+(wide?'wide':'tall');
  $('#app').innerHTML=`<section class="open"><div class="melt"><video muted playsinline loop preload="auto" poster="${film}.webp" aria-hidden="true" tabindex="-1"></video></div>
@@ -158,7 +166,7 @@ function home(){
  const calm=Art.calm();let near=true;const off=new AbortController(),on={signal:off.signal,passive:true};
  const go=()=>{if(!v.isConnected)return off.abort();if(v.src&&!calm&&near&&!document.hidden&&v.paused)v.play().catch(()=>{})};
  /* the whole film is loaded before it moves, so a slow connection can never make it stop in the middle */
- (FILMS[film]??=fetch(film+'.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>URL.createObjectURL(b))).catch(()=>{delete FILMS[film];return film+'.mp4'}).then(u=>{if(v.isConnected){v.src=u;go()}});
+ (FILMS[film]??=homeFilm(film).then(b=>URL.createObjectURL(b))).catch(()=>{delete FILMS[film];return film+'.mp4'}).then(u=>{if(v.isConnected){v.src=u;go()}});
  /* the still picture drifts slowly closer until the film is ready, then settles back into place */
  const drift=calm?null:v.animate({scale:[1,1.08]},{duration:7000,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});
  v.addEventListener('playing',()=>{if(!drift)return;const at=getComputedStyle(v).scale;drift.cancel();v.animate({scale:[at,1]},{duration:900,easing:'ease-out'})},{once:true});

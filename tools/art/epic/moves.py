@@ -86,40 +86,51 @@ def out(W, yaw, a=24):
     return W
 LEG = {N[a + s] for a in ('thigh', 'shin', 'foot') for s in 'LR'}
 ANK = .085   # an ankle above the grass when the boot stands flat
-# ---------- 1. the run: straight at the camera with the ball at the feet
-V1 = 5.4
-def runner(J, t, size, v=V1, y0=-58., x=0., yaw=0., clipname='sprint', phase=0., lean=6):
-    d = v * t; f = rot(Z, yaw) @ Y; c = CL[clipname]; rate = v / size / (c['step'] / (c['n'] / 30)) ; pz = np.array([x, y0, 0]) + f * d; h, W = clip(J, clipname, t + phase, pz / size, yaw, rate); return tilt((h, out(W, yaw)), J, lean)
-def dribble(t, beat=.44):   # pushed ahead, and caught up with again
-    u = (t / beat) % 1; return .50 + .62 * (1 - (1 - min(1, u / .55)) ** 2) - .62 * sm((u - .45) / .55)
-# ---------- 2. the spin: sole on the ball, all the way round, and away between two defenders
-S0, S1 = .62, 1.52; Y2 = -40.
-def spin_path(t):
-    v = track([(0, 4.9), (S0 - .1, 4.3), (S0 + .25, 1.9), (S1 - .25, 2.6), (S1 + .3, 5.0), (3, 5.6)]); n = max(2, int(abs(t) * 120)); T = np.linspace(0, t, n); return Y2 + float(np.trapezoid([v(a)[0] for a in T], T))
-YS = spin_path(S0)
-def spinner(J, t, size):
-    y = spin_path(t); x = .28 * sm((t - S0) / .5) - .05; c = CL['run']; per = c['step'] / (c['n'] / 30); run = lambda ph: tilt(clip(J, 'run', ph + (y - Y2) / size / per, np.array([x, y, 0]) / size, 0), J, 5)
-    if t < S0 - .16 or t > S1 + .20: return run(.10 if t < 1 else .22)
-    q = t - S0; yaw = -360 * (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (q + .02) / .86))); A = ANK
-    # ankles in the world, from the place where the move begins: (time, (x, y, height, which way the toes point, heel up))
-    L = track([(-.16, (-.10, -.30, .30, 0, 40)), (-.02, (-.02, .28, .235, -10, 8)), (.12, (.0, .42, .235, -70, 8)), (.24, (-.10, .75, .20, -170, 20)), (.36, (-.02, 1.12, A, -235, 0)), (.60, (-.02, 1.12, A, -275, 5)), (.74, (.05, 1.55, .26, -345, 35)), (.90, (.13, 2.25, A, -360, 0))])
-    R = track([(-.16, (.15, .12, A, 0, 0)), (.0, (.17, .16, A, -25, 10)), (.10, (.30, .42, .20, -70, 20)), (.20, (.34, .70, A, -125, 0)), (.40, (.34, .72, A, -190, 12)), (.50, (.20, 1.15, .22, -255, 10)), (.60, (.36, 1.62, A, -325, 0)), (.78, (.36, 1.66, A, -360, 25)), (.90, (.34, 1.95, .28, -360, 55))])
-    hip = np.array([x, y, mix(.90, .80, sm((q + .16) / .2) * (1 - sm((q - .6) / .3))) * size]) / size; H = rot(Z, yaw) @ rot(X, -10) @ rot(Y, 8 * math.sin(PI * min(1, max(0, q / .86)))); C = rot(Z, yaw - 22 * math.sin(PI * min(1, max(0, (q + .05) / .5)))) @ rot(X, -20) @ rot(Y, -6)
-    ft = {}
-    for s, K in (('L', L), ('R', R)): v = K(q); T = rot(Z, v[3]); ft[s] = (np.array([x * 0 + v[0], YS + v[1], v[2]]) / size, T @ np.array([-.15 if s == 'L' else .15, 1, 0]), T @ rot(X, -v[4]))
-    sw = math.sin(q * 7); pose = build(J, hip, H, C, ft, {'L': ((-.34, .02 + .14 * sw, -.24), (-.3, -1, -.2)), 'R': ((.36, .05 - .14 * sw, -.20), (.3, -1, -.2))}, look=(x * .6, y + 2.5, .5) if yaw > -70 or yaw < -290 else None)
-    pre, post = run(.10), run(.22); pose = blend(J, pre, pose, sm((q + .16) / .18)); return blend(J, pose, post, sm((t - S1 + .06) / .26))
-def spin_ball(t):
-    q = t - S0; y = spin_path(t)
-    if q < 0: return np.array([-.03, mix(y + dribble(t + .2), YS + .30, sm((q + .35) / .35)), .11])
-    K = track([(0, (-.03, .30)), (.14, (.0, .40)), (.30, (.02, .95)), (.50, (.12, 1.50)), (.72, (.22, 2.35)), (.95, (.25, 3.5)), (1.3, (.25, 5.2)), (2.2, (.25, 10.3))]); k = K(q); return np.array([k[0], YS + k[1], .11])
-def slider(J, t, size):
-    """a defender who slides in on one side, one leg out, and misses"""
-    d = track([(0, 6.2), (.45, 3.4), (1.0, 0.25), (1.5, -1.0), (2.2, -1.6)])(t)[0]; yaw = 97.; T = rot(Z, yaw); f = T @ Y; at = np.array([-.55, YS - .12, 0]) - f * d * 1.0; go = sm((t - .28) / .34)
-    run = clip(J, 'run', t, at / size, yaw, 1.3); H = T @ rot(X, 48) @ rot(Y, 22); C = T @ rot(X, 30) @ rot(Y, 8); h = np.array([0, 0, .20]); g = lambda v: (at / size + T @ np.array(v)); pose = build(J, at / size + h, H, C, {'L': (g((-.12, .86, .14)), T @ np.array([0, .3, 1]), ('toes', -15)), 'R': (g((.25, .30, .12)), T @ np.array([1, .3, .35]), ('toes', 25))}, {'L': ((-.40, -.16, -.10), (-.2, -1, 0)), 'R': ((.30, -.34, -.28), (.2, -1, 0))}, look=(0, YS + .6, .5)); return blend(J, run, pose, go)
-def chaser(J, t, size):
-    """a second defender runs in from the other side, and is left behind"""
-    y = YS + 3.9 - track([(0, 0), (.8, 2.3), (1.3, 3.3), (2.2, 4.1)])(t)[0]; x = mix(2.1, .98, sm(t / 1.1)); yaw = 180 - 24 + 70 * sm((t - 1.0) / .8); c = CL['jog']; p = clip(J, 'jog', .2 + (YS + 3.9 - y) / size / (c['step'] / (c['n'] / 30)), np.array([x, y, 0]) / size, yaw); return tilt(p, J, 12)
+def frame(d, h): d = U(d); h = U(np.asarray(h, float) - d * np.dot(h, d)); return np.stack([d, h, np.cross(d, h)], 1)
+def wrists(J, pose, k=1.0):
+    """turns the hands as people hold them: in line with the forearm, palms towards the body, or down when the arms are spread"""
+    h, W = pose; W = list(W); p = chain(J, h, W); C = W[2]
+    for s, q in (('L', -1), ('R', 1)):
+        e, f = N['fore' + s], N['hand' + s]; d = U(p[f] - p[e]); m = C @ np.array([-q, 0, 0]); a = min(1, abs(d @ m)) ** 2; palm = m * (1 - a) + C @ np.array([-q * .1, .55, -.8]) * (a + .12)
+        R = frame(d, palm) @ frame(np.array([q * .048, .087, -.053]), np.array([-q * .75, 0, -.66])).T; rel = W[e].T @ R; ld = U(J[f] - J[e]); tw = math.degrees(2 * math.atan2(np.array([rel[2, 1] - rel[1, 2], rel[0, 2] - rel[2, 0], rel[1, 0] - rel[0, 1]]) @ ld, 1 + np.trace(rel))); tw = (tw + 180) % 360 - 180
+        W[f] = slerp(W[f], R, k); W[e] = W[e] @ rot(ld, tw * .5 * k)
+    return h, W
+# ---------- 1. the run: an easy dribble towards the camera at the speed the runner was recorded at. The left foot touches the ball once in every stride;
+# the ball rolls on in a straight line and slows down until the next touch. A boot that stands on the grass stays exactly where it is
+V1 = 3.5; WEAVE = .20; PH = .615   # PH: the part of the stride in which the left foot meets the ball
+STAND = dict(R=(.16, .50), L=(.66, 1.0)); SOLE = .035   # when each boot stands; the recorded runner sinks this much into the grass
+def stride(size): return CL['run']['step'] * size / V1
+def lane(t): return WEAVE * math.sin(PI * (t + .3) / 1.9)
+RUNJ = {}
+def gaze(pose, J, look, k):
+    """turns the head part of the way towards a place"""
+    h, W = pose; W = list(W); p = chain(J, h, W); d = U(np.asarray(look, float) - p[4] - W[4] @ Z * .08); x = U(np.cross(d, Z)); G = np.stack([x, d, np.cross(x, d)], 1); C = W[2]; F = slerp(W[4], G, k); W[3] = slerp(C, F, .45); W[4] = F; return h, W
+def free(t):
+    """the recorded run along the lane, before the boots are held to the grass"""
+    J, size = RUNJ['J'], RUNJ['z']; c = CL['run']; x = lane(t); vx = (lane(t + .01) - lane(t - .01)) / .02; ax = (lane(t + .04) + lane(t - .04) - 2 * x) / .0016; yaw = -math.degrees(math.atan2(vx, V1))
+    pose = clip(J, 'run', t, np.array([x, -58 + V1 * t, 0]) / size, yaw, c['n'] / 30 / stride(size)); h, W = tilt((pose[0], out(pose[1], yaw, 14)), J, 5); R = rot(Y, math.degrees(math.atan2(ax, 9.8)) * .6); low = np.array([h[0], h[1], 0]); return low + R @ (h - low) + (0, 0, SOLE / size), [R @ w for w in W]   # leans into the curve, from the feet up
+TIP = lambda J, s: np.array([0, .15, -J[N['foot' + s]][2] + .004])
+HOLD = {}
+def legs(t):
+    """the run with the boots held: the toes of a standing boot do not slide, turn or sink"""
+    J, size = RUNJ['J'], RUNJ['z']; T = stride(size); h, W = free(t); W = list(W); p = chain(J, h, W)
+    for s in 'LR':
+        a, b = STAND[s]; i = N['foot' + s]; k = math.floor((t / T - a + .12)); u = t / T - k; on = sm((u - a + .10) / .10) * (1 - sm((u - b) / .12)); tip = p[i] + W[i] @ TIP(J, s); want = tip.copy()
+        if on > 0:
+            if (s, k) not in HOLD: q = free((k + (a + b) / 2 + .02) * T); HOLD[s, k] = chain(J, *q)[i] + q[1][i] @ TIP(J, s)
+            want = mix(tip, HOLD[s, k] * (1, 1, 0), on)
+        want[2] = max(want[2], .0); d = want - tip
+        if np.linalg.norm(d) > 1e-5: foot = W[i].copy(); kn = W[N['shin' + s]] @ Y; limb(J, W, p, 'thigh' + s, 'shin' + s, 'foot' + s, p[i] + d, kn, Y); W[i] = foot
+    return h, W
+def runner(J, t, size):
+    RUNJ['J'], RUNJ['z'] = J, size; return gaze(legs(t), J, np.array([lane(t + .5) * .8, -58 + V1 * t + 4.2, .55]) / size, .5)
+TOUCH = {}
+def touch(k):
+    """where the ball is when the left foot meets it in stride number k"""
+    if k not in TOUCH: J, size = RUNJ['J'], RUNJ['z']; t = (k + PH) * stride(size); h, W = legs(t); i = N['footL']; f = W[i] @ Y; f = U(f * (1, 1, 0)); a = (chain(J, h, W)[i] + W[i] @ TIP(J, 'L')) * size; TOUCH[k] = (t, np.array([a[0], a[1], 0]) + f * .11 + np.array([.02, 0, .11]))
+    return TOUCH[k]
+def run_ball(t):
+    k = math.floor(t / stride(RUNJ['z']) - PH); (t0, a), (t1, b) = touch(k), touch(k + 1); u = (t - t0) / (t1 - t0); p = a + (b - a) * u; p[1] += .20 * 4 * u * (1 - u); return p
 # ---------- 3. the overhead kick. Own directions: y is where he looks (away from the goal), the ball goes the other way
 KC = 1.10; KP = np.array([0., -11.5, 0.])   # the moment and the place
 K3 = dict(
@@ -161,24 +172,22 @@ def glider(J, t, size):
     arm = lambda q: (np.array([mix(.34, .46, up) * q, mix(-.05, .03, up), mix(-.15, .24 + .04 * math.sin(t * 6 + q), up)]), (q * .1, -1, -.5)); pulls = sm((t - 1.25) / .35)
     hands = {s: (mix(arm(q)[0], np.array([q * .33, .16, .20 + .05 * math.sin(t * 11)]), pulls), mix(np.array(arm(q)[1]), np.array([q * .9, -.5, -.6]), pulls)) for s, q in (('L', -1), ('R', 1))}
     return build(J, g((0, 0, .50)), T @ rot(X, b * .7), T @ rot(X, b + breathe) @ rot(Z, sway), {'L': (g((-.20, -.34, .10)), T @ np.array([-.28, 1, -.5]), ('toes', 62)), 'R': (g((.20, -.36, .10)), T @ np.array([.28, 1, -.5]), ('toes', 62))}, hands, headR=T @ rot(X, b + 6 - 8 * pulls) @ rot(Z, sway * 2))
-# ---------- the five shots: match time of every picture (24 a second), and who is in them
+# ---------- the four shots: match time of every picture (24 a second), and who is in them
 def times(a, speed, n):
     T = [a]
     for i in range(n - 1): T.append(T[-1] + speed(i) / 24)
     return T
 SHOTS = {
- 'run': dict(t=times(0, lambda i: 1, 42)),
- 'spin': dict(t=times(.10, lambda i: mix(1, .55, sm((i - 8) / 6)) + .45 * sm((i - 34) / 8), 50)),
+ 'run': dict(t=times(0, lambda i: 1, 84)),
  'kick': dict(t=times(.08, lambda i: mix(mix(.95, .055, sm((i - 20) / 7)), .42, sm((i - 62) / 3)), 77)),
  'net': dict(t=times(-.20, lambda i: mix(.62, .30, sm((i - 8) / 5)), 30)),
  'joy': dict(t=times(0, lambda i: mix(.9, .72, sm((i - 10) / 10)), 62))}
 def people(shot, J, size, t):
     """J and size by name; returns [(name, pose)]"""
-    f = {'run': [('hero', lambda j, z: runner(j, t, z))], 'spin': [('hero', lambda j, z: spinner(j, t, z)), ('defender', lambda j, z: slider(j, t, z)), ('defender2', lambda j, z: chaser(j, t, z))], 'kick': [('hero', lambda j, z: kicker(j, t, z))], 'net': [('keeper', lambda j, z: diver(j, t, z))], 'joy': [('hero', lambda j, z: glider(j, t, z))]}[shot]
-    return [(n, person(J[n], g(J[n], size[n]), size[n])) for n, g in f]
+    f = {'run': [('hero', lambda j, z: runner(j, t, z))], 'kick': [('hero', lambda j, z: kicker(j, t, z))], 'net': [('keeper', lambda j, z: diver(j, t, z))], 'joy': [('hero', lambda j, z: glider(j, t, z))]}[shot]
+    return [(n, person(J[n], wrists(J[n], g(J[n], size[n])), size[n])) for n, g in f]
 def ball(shot, t):
-    if shot == 'run': return np.array([-.08 + .05 * math.sin(t * 6), -58 + V1 * t + dribble(t), .11])
-    if shot == 'spin': return spin_ball(t)
+    if shot == 'run': return run_ball(t)
     if shot == 'kick': return to_world(kick_ball(t))
     if shot == 'net': return net_ball(t)
     return None

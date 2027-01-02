@@ -59,8 +59,28 @@ def weights():
 def joints(base):
     J = {k: base[v].mean(0) for k, v in SK['joints'].items()}; inv = {v: k for k, v in KEEP.items()}
     return np.array([J[SK['bones'][inv[n]]['head']] for n in NAMES]), J
+def grip(base, deg):
+    """a natural hand. deg: {'L': (thumb, index, middle, ring, little), 'R': ..., 'close': 0 to 1}: how far each finger bends, and how far the fingers come together"""
+    J = {k: base[v].mean(0) for k, v in SK['joints'].items()}; out = base.copy(); u = lambda v: v / np.linalg.norm(v)
+    def turn(p, h, ax, a): p = p - h; return p * np.cos(a) + np.cross(ax, p) * np.sin(a) + ax * (p @ ax)[:, None] * (1 - np.cos(a)) + h
+    for s in 'LR':
+        B = lambda f, j, e='head': J[SK['bones'][f'finger{f}-{j}.{s}'][e]]; wr = J[SK['bones']['wrist.' + s]['head']]; across = B(2, 1) - B(5, 1); flat = u(np.cross(B(3, 1) - wr, across)); q = -1 if s == 'L' else 1; mid = B(3, 3, 'tail') - B(3, 1); mid = u(mid - flat * (mid @ flat))
+        for f in range(1, 6):
+            w_ = {}
+            for j in (1, 2, 3):
+                w = np.zeros(len(base))
+                for k in range(j, 4):
+                    for i, x in WT.get(f'finger{f}-{k}.{s}', []): w[int(i)] += x
+                w_[j] = w[:, None]
+            d = deg[s][f - 1]
+            for j in (3, 2, 1):
+                along = B(f, j, 'tail') - B(f, j); side = u(across - along * (across @ along) / (along @ along)) if f > 1 else u(-q * flat - across / np.linalg.norm(across) * .5); out += (turn(out, B(f, j), side, np.radians(d * {1: .75, 2: 1.1, 3: .65}[j]) * q) - out) * w_[j]
+            if f > 1 and f != 3:
+                al = B(f, 3, 'tail') - B(f, 1); al = u(al - flat * (al @ flat)); a = np.arctan2(np.cross(al, mid) @ flat, al @ mid); out += (turn(out, B(f, 1), flat, a * deg.get('close', .6)) - out) * w_[1]
+    return out
 def curl(base, deg=26):
     """bends the fingers a little, as a relaxed hand does"""
+    if isinstance(deg, dict) and isinstance(deg['L'], tuple): return grip(base, deg)
     J = {k: base[v].mean(0) for k, v in SK['joints'].items()}; out = base.copy()
     for s in 'LR':
         for f in range(1, 6):

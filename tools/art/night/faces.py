@@ -14,6 +14,7 @@ FACES = {
  'calm': dict(jaw=.5),
  'smile': dict(jaw=4, lid=1, low=8, corner=(.12, .13, -.10), cheek=(.02, .07, .03), oris03=(0, .035, -.02), oris05=(0, .065, -.03), brow=(.0, .02)),
  'grin': dict(jaw=.4, lid=0, low=6, corner=(.13, .10, -.10), cheek=(.02, .07, .03), brow=(.0, .03)),
+ 'glad': dict(jaw=.4, lid=.5, low=6, corner=(.075, .065, -.05), cheek=(.015, .055, .03), brow=(.01, .03)),
  'laugh': dict(jaw=13, lid=3, low=12, corner=(.15, .16, -.12), cheek=(.02, .09, .04), oris03=(0, .055, -.02), oris05=(0, .11, -.03), levator06=(.01, .015, 0), brow=(.01, .04)),
  'shout': dict(jaw=22, lid=-1, low=8, corner=(.07, .08, -.05), cheek=(.02, .08, .03), oris03=(0, .035, 0), oris05=(0, .075, 0), levator06=(.012, .02, 0), brow=(-.05, .03)),
  'why': dict(jaw=9, lid=-5, low=2, corner=(.03, -.04, -.01), oris05=(0, .025, .01), brow=(.12, .03)),

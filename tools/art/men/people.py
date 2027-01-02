@@ -33,9 +33,9 @@ def parts(look, low=False):
     def see(f):
         c = bp[f].mean(0); k = bw[f].mean(0); arm = k[ARM].sum(); s = 'L' if c[0] < 0 else 'R'
         if k[4] + k[3] > .5 and c[2] > j['neck'][2] - .05: return True
-        if abs(c[0]) > .2 and c[2] > j['hips'][2] - .1 and arm > .5: return along(c, s) > .34
+        if abs(c[0]) > .2 and c[2] > j['hips'][2] - .1 and arm > .5: return along(c, s) > FIT.get('arm', .34)
         if c[2] > j['neck'][2] - (.065 if L.get('full') and not low else .03) and abs(c[0]) < .12: return True
-        return sock - .05 < c[2] < hem + .16 and abs(c[0]) < .5 and arm < .2
+        return sock - .05 < c[2] < hem + FIT.get('thigh', .16) and abs(c[0]) < .5 and arm < .2
     out['skin'] = (*cut(bp, bf, bt, bw, [see(f) for f in bf]), buv)
     n = normals(bp, bf); thick = .0045 + .003 * np.clip((bp[:, 2] - sock + .02) / .02, 0, 1); thick = thick * (.1 + .9 * np.clip((bp[:, 2] - j['footL'][2] - .015) / .04, 0, 1)) if L.get('full') and not low else thick; sk = bp + n * thick[:, None]
     out['socks'] = (*cut(sk, bf, bt, bw, [j['footL'][2] - .03 < bp[f].mean(0)[2] < sock + .06 and bw[f][:, ARM].sum() < .1 and not (L.get('full') and not low and bp[f].mean(0)[1] > j['footL'][1] + .062 and bp[f].mean(0)[2] < j['footL'][2] + .03) for f in bf]), buv)
