@@ -405,55 +405,39 @@ function quiz(){
  if(!Art.calm())el.querySelector(done?'.call':'.q').animate({opacity:[0,1],translate:[done?'0 14px':'28px 0','0 0']},{duration:320,easing:'cubic-bezier(.2,.9,.25,1)'})}
 /* nobody is offside in their own half, so the line never goes past halfway */
 const secondLast=s=>Math.min(52.5,s.them.map(q=>q[1]-FR).sort((a,b)=>a-b)[1]);
-const ex=(a,p,l)=>short(p,a.map(s=>Film.fromPlay(s,{line:l?secondLast(s):null,tag:[TAG[l?'off':'on'],l?'bad':'good'],c:s.t.map((x,i)=>`<b>${x}</b> ${s.p[i]}`)})),t(['Examples','উদাহরণ']),'shorts');
 const li=a=>`<ul class="facts">${a.map(x=>`<li>${t(x)}</li>`).join('')}</ul>`;
-/* Three yes or no checks. A ball rolls along the offside line from one check to the next, and the flag gives the answer.
-   Each check: [question, what to look for, the answer that ends it, why play goes on] */
-const CHECKS=[
-[['Were they past the line when the pass was played?','পাস দেওয়ার মুহূর্তে সে কি লাইন পেরিয়ে ছিল?'],['In the other team’s half, and closer to the goal line than both the ball and the second-last opponent.','প্রতিপক্ষের অর্ধে, আর বল ও শেষ থেকে দ্বিতীয় প্রতিপক্ষ দুটোর চেয়েই গোললাইনের কাছে।'],0,['Level with the defender, behind the ball or in your own half is always fine.','ডিফেন্ডারের সমান লাইনে, বলের পেছনে বা নিজের অর্ধে থাকলে কখনোই সমস্যা নেই।']],
-[['Did they get involved?','সে কি খেলায় জড়িয়েছে?'],['They played the ball, got in an opponent’s way, or used a rebound or a save.','সে বল খেলেছে, প্রতিপক্ষকে বাধা দিয়েছে, অথবা ফিরতি বল বা সেভের সুবিধা নিয়েছে।'],0,['Standing in an offside position is not an offence if you stay out of play.','খেলায় না জড়ালে শুধু অফসাইড অবস্থানে দাঁড়ানো অপরাধ নয়।']],
-[['Is there an exception?','কোনো ব্যতিক্রম আছে কি?'],['The ball came straight from a throw-in, corner or goal kick, or an opponent deliberately played it. A save does not count.','বল সরাসরি থ্রো-ইন, কর্নার বা গোল কিক থেকে এসেছে, অথবা প্রতিপক্ষ ইচ্ছা করে খেলেছে। সেভ ধরা হয় না।'],1,['The exception makes it legal, even behind the whole defence.','এই ব্যতিক্রমে পুরো রক্ষণের পেছনে থাকলেও বৈধ।']]];
-const FLAG='<svg class="wave" viewBox="0 0 60 84" aria-hidden="true"><path d="M8 4v76" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g class="cloth"><path d="M10 6h42v34H10z" fill="#fff"/><path d="M10 6h21v17H10zM31 23h21v17H31z" fill="#d42a20"/></g></svg>';
-function bindPath(){
- const root=$('#path'),ball=root.querySelector('.ball'),out=root.querySelector('.ruling'),all=[...root.querySelectorAll('.check')];let at=0,end=null,seen=false;
- const spot=()=>{const n=all[at].querySelector('.node'),wide=WIDE.matches,r=root.querySelector('.checks').getBoundingClientRect(),q=n.getBoundingClientRect();
-  let x=q.left-r.left+q.width/2,y=q.top-r.top+q.height/2;if(end){if(wide)x=r.width-16;else y=r.height-16}
-  root.style.setProperty('--x',x+'px');root.style.setProperty('--y',y+'px')};
- const show=()=>{
-  all.forEach((c,i)=>{c.dataset.at=i<at?'done':i>at?'later':end?'done':'now';c.querySelectorAll('button').forEach(b=>{b.disabled=i>at;if(i>=at&&!(end&&i===at))b.setAttribute('aria-pressed',false)})});
-  const v=!end?['',['The flag is down','পতাকা নামানো'],['Think of a goal you saw. Answer yes or no, and the flag gives the decision.','দেখা কোনো গোলের কথা ভাবুন। হ্যাঁ বা না বলুন, পতাকা সিদ্ধান্ত জানাবে।']]:end==='off'?['off',['Offside','অফসাইড'],['The other team gets an indirect free kick from where the player got involved. There is normally no card.','খেলোয়াড় যেখানে খেলায় জড়িয়েছে, সেখান থেকে অন্য দল পরোক্ষ ফ্রি কিক পায়। সাধারণত কার্ড হয় না।']]:['on',['Play on','খেলা চলবে'],CHECKS[at][3]];
-  out.className='ruling '+v[0];out.querySelector('.say').innerHTML=`<strong>${t(v[1])}</strong><p>${t(v[2])}</p>`;out.querySelector('button').hidden=!end&&!at;spot();
-  if(seen&&!Art.calm()){ball.classList.remove('roll');void ball.offsetWidth;ball.classList.add('roll')}};
- all.forEach((c,i)=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  const yes=+b.dataset.yes;c.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  at=i;end=yes===CHECKS[i][2]?'on':i===CHECKS.length-1?'off':null;if(!end)at++;
-  show();all.slice(i+1).forEach(x=>x.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',false)));
-  /* on a phone the next check, or the answer, can be under the menu */
-  const next=end?out:all[at],r=next.getBoundingClientRect();if(r.bottom>innerHeight-90)next.scrollIntoView({block:'center',behavior:Art.calm()?'auto':'smooth'})}));
- out.querySelector('button').onclick=()=>{at=0;end=null;show();all[0].querySelector('button').focus({preventScroll:true});if(!WIDE.matches)root.scrollIntoView({behavior:Art.calm()?'auto':'smooth'})};
- show();
- const ro=new ResizeObserver(()=>root.isConnected?spot():ro.disconnect());ro.observe(root);
- const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){seen=true;root.classList.add('in');io.disconnect()}},{threshold:.25});io.observe(root)}
-/* the parts of the page, always one tap away */
-function bindParts(){
- const nav=$('.parts'),bar=$('.top'),fit=()=>nav.style.setProperty('--under',(getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0)+'px'),links=[...nav.children],secs=links.map(b=>$('#'+b.dataset.part)),mark=b=>{if(b.hasAttribute('aria-current'))return;links.forEach(x=>x.toggleAttribute('aria-current',x===b));
-  nav.scrollTo({left:b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2,behavior:Art.calm()?'auto':'smooth'})};
- fit();new ResizeObserver((_,o)=>nav.isConnected?fit():o.disconnect()).observe(bar);
- links.forEach((b,i)=>b.onclick=()=>secs[i].scrollIntoView({behavior:Art.calm()?'auto':'smooth'}));
- const look=()=>{if(!nav.isConnected)return removeEventListener('scroll',look);const y=nav.getBoundingClientRect().bottom+innerHeight*.25,end=scrollY+innerHeight>=document.documentElement.scrollHeight-4;
-  mark(links[end?links.length-1:Math.max(0,secs.findLastIndex(x=>x.getBoundingClientRect().top<=y))])};
- addEventListener('scroll',look,{passive:true});look()}
+/* The pictures on the Offside page: [picture, title, what it shows, the play that a tap starts, 1 when it is an offence].
+   The pictures are art/off-NAME.webp, taken in our own 3D stadium. */
+const SHOTS={
+line:[
+['off',['Offside','অফসাইড'],['The striker is already behind the defender when the pass is hit.','পাস দেওয়ার সময়ই স্ট্রাইকার ডিফেন্ডারের পেছনে চলে গেছে।'],{us:[[38,11],[24,32]],them:[[34,1.6],[27,16],[47,19]],path:[[25,30.6],[38,8]]},1],
+['on',['Not offside','অফসাইড নয়'],['The striker is level with the defender. Level is always fine.','স্ট্রাইকার ডিফেন্ডারের সমান লাইনে। সমান থাকলে কোনো সমস্যা নেই।'],{us:[[38,16],[24,32]],them:[[34,1.6],[27,16],[47,19]],path:[[25,30.6],[38,8]]}]],
+join:[
+['ball',['You play the ball','আপনি বল খেললেন'],['One touch is enough.','একবার ছুঁলেই হলো।'],()=>IN[0],1],
+['view',['You block the keeper’s view','গোলরক্ষকের চোখ আড়াল করলেন'],['You don’t even have to touch the ball.','বল না ছুঁলেও ধরা হবে।'],()=>IN[1],1],
+['duel',['You challenge a defender','ডিফেন্ডারের সঙ্গে বলের লড়াইয়ে গেলেন'],['You go for the same ball, or stop them getting to it.','একই বলের জন্য গেলেন, বা তাকে বলের কাছে যেতে দিলেন না।'],()=>IN[2],1],
+['rebound',['You get the rebound','ফিরতি বল পেলেন'],['It comes back off the post, the keeper or a defender, and you were offside when the shot was hit.','বল পোস্ট, গোলরক্ষক বা ডিফেন্ডারের গায়ে লেগে ফিরল, আর শট নেওয়ার সময় আপনি অফসাইডে ছিলেন।'],()=>IN[3],1]],
+safe:[
+['throwin',['Throw-in','থ্রো-ইন'],['Stand wherever you like when it’s thrown to you.','থ্রো নেওয়ার সময় যেখানে খুশি দাঁড়াতে পারেন।'],()=>OUT[0]],
+['corner',['Corner','কর্নার'],['That’s why attackers can stand so close to the goal.','এ জন্যই আক্রমণকারীরা গোলের এত কাছে দাঁড়াতে পারে।'],()=>OUT[1]],
+['goalkick',['Goal kick','গোল কিক'],['It can go over the whole defence, straight to you.','পুরো রক্ষণের ওপর দিয়ে সোজা আপনার কাছে আসতে পারে।'],()=>OUT[2]],
+['half',['Your own half','নিজের অর্ধ'],['You’re fine if you haven’t crossed halfway when the ball is passed.','পাস দেওয়ার সময় মাঝরেখা না পেরোলে সমস্যা নেই।'],{us:[[36,54.8],[44,64]],them:[[34,18],[28,57],[43,58]],path:[[44,62.6],[36,46]]}],
+['behind',['Behind the ball','বলের পেছনে'],['If the ball is ahead of you when it’s passed, you’re fine.','পাস দেওয়ার সময় বল আপনার সামনে থাকলে সমস্যা নেই।'],{us:[[33,10],[43,5.5]],them:[[34,1.6],[27,14],[46,16]],path:[[42.4,6.2],[33.4,8.6]]}],
+['gift',['A defender plays it to you','ডিফেন্ডার নিজেই বল দিল'],['Their bad pass is your luck. A save or a deflection is different.','তাদের ভুল পাসে আপনার লাভ। সেভ বা গায়ে লেগে আসা বল আলাদা।'],()=>OUT[3]]]};
 function offside(){
  const seg=(o,d)=>Object.entries(o).map(([k,v])=>`<button data-${d}="${k}">${t(v)}</button>`).join('');
- const part=(id,name)=>`<button data-part="${id}">${t(name)}</button>`,yn=i=>`<div class="yn"><button data-yes="1" aria-pressed="false">${t(['Yes','হ্যাঁ'])}</button><button data-yes="0" aria-pressed="false">${t(['No','না'])}</button></div>`;
- const why=[EXPLAIN.offside[0],...DET];
- $('#app').innerHTML=`<section class="band rule lay law-offside" id="o-watch"><div class="head"><h1>${t(['The offside rule','অফসাইডের নিয়ম'])}</h1><p class="oneline">${t(['You are offside if you are past the second-last defender when a team-mate passes, and you then join in.','সতীর্থ পাস দেওয়ার মুহূর্তে শেষ থেকে দ্বিতীয় ডিফেন্ডারকে পেরিয়ে থাকলে, আর তারপর খেলায় জড়ালে, আপনি অফসাইড।'])}</p><i class="tape" aria-hidden="true"></i></div>${film('offside')}</section>
- <nav class="parts" aria-label="${t(['Parts of this page','এই পাতার অংশ'])}">${part('o-watch',['Watch it','দেখুন'])}${part('o-check',['Three checks','তিনটি প্রশ্ন'])}${part('o-see',['Examples','উদাহরণ'])}${part('o-try',['Try it','নিজে করুন'])}${part('o-ask',['Questions','প্রশ্নোত্তর'])}</nav>
- <section class="band" id="o-check"><h2>${t(['Make the call in three checks','তিন প্রশ্নে সিদ্ধান্ত নিন'])}</h2>
- <div id="path"><ol class="checks"><i class="tape" aria-hidden="true"></i><i class="ball" aria-hidden="true"></i>${CHECKS.map((c,i)=>`<li class="check"><span class="node" aria-hidden="true">${num(i+1)}</span><div><h3>${t(c[0])}</h3><p>${t(c[1])}</p>${yn(i)}</div></li>`).join('')}</ol>
- <div class="ruling">${FLAG}<div class="say" aria-live="polite"></div><button hidden>${t(['Start again','আবার শুরু'])}</button></div></div></section>
- <section class="band" id="o-see"><div class="split"><div><h2>${t(['Offside or not?','অফসাইড, নাকি নয়?'])}</h2><p class="lead" id="ex-say"></p></div><div class="duo" role="group" aria-label="${t(['Examples','উদাহরণ'])}"><button data-ex="IN">${t(['Offside','অফসাইড'])}</button><button data-ex="OUT">${t(['Not offside','অফসাইড নয়'])}</button></div></div><div id="ex"></div></section>
- <section class="band" id="o-try"><h2>${t(['Move the players yourself','নিজে খেলোয়াড় সরিয়ে দেখুন'])}</h2><p class="lead">${t(['Drag anyone. In the red area, the marked attacker is in an offside position.','যে কাউকে টেনে সরান। লাল অংশে থাকলে চিহ্নিত আক্রমণকারী অফসাইড অবস্থানে।'])}</p>
+ const shots=k=>`<ul class="shots s-${k}">${SHOTS[k].map((s,i)=>`<li><button data-shot="${k} ${i}" aria-label="${t(['Play:','চালান:'])} ${t(s[1])}"><img src="art/off-${s[0]}.webp" width="720" height="480" alt=""${k==='line'?'':' loading="lazy"'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><h3>${t(s[1])}</h3><p>${t(s[2])}</p></li>`).join('')}</ul>`;
+ const ask=[EXPLAIN.offside[0],...DET,
+ [['How do I stay onside?','অনসাইডে থাকব কীভাবে?'],['Stay level with the last defender and start your run when the pass is hit. If you get caught, leave the ball and keep out of everyone’s way.','শেষ ডিফেন্ডারের সমান লাইনে থাকুন, পাস দেওয়ার মুহূর্তে দৌড় শুরু করুন। অফসাইডে পড়ে গেলে বল ছেড়ে দিন, কারও পথে দাঁড়াবেন না।']],
+ [['How do defenders catch someone offside?','ডিফেন্ডাররা কীভাবে অফসাইডে ফেলে?'],['They move up together just before the pass. If one of them stays back, the attacker can be onside.','পাসের ঠিক আগে সবাই একসঙ্গে এগিয়ে যায়। একজন পেছনে থেকে গেলে আক্রমণকারী অনসাইড হয়ে যেতে পারে।']],
+ [['Why does the flag sometimes go up late?','পতাকা কখনো দেরিতে ওঠে কেন?'],['The assistant referee can wait to see how the attack ends. Keep playing until you hear the whistle.','সহকারী রেফারি আক্রমণের শেষ দেখা পর্যন্ত অপেক্ষা করতে পারেন। বাঁশি না শোনা পর্যন্ত খেলতে থাকুন।']],
+ [['Can VAR check it?','VAR কি এটি দেখতে পারে?'],['Yes. VAR can check for offside before a goal.','হ্যাঁ। গোলের আগে অফসাইড ছিল কি না, VAR দেখতে পারে।']]];
+ $('#app').innerHTML=`<section class="band o-top"><div class="head"><h1>${t(['Offside','অফসাইড'])}</h1><p>${t(['If a team-mate passes to you and only the goalkeeper is between you and the goal, you’re offside.','সতীর্থ আপনাকে পাস দিল, আর আপনার ও গোলের মাঝে তখন শুধু গোলরক্ষক। তাহলে আপনি অফসাইড।'])}</p><p>${t(['What matters is where you are when the ball is kicked. You can run past the defenders after that.','বলে কিক করার মুহূর্তে আপনি কোথায়, সেটাই আসল। এরপর দৌড়ে ডিফেন্ডারদের পেরোতে পারেন।'])}</p></div>${film('offside')}</section>
+ <div class="guide">
+ <section class="band" id="o-line"><h2>${t(['Look at the last defender when the ball is kicked','বলে কিক করার সময় শেষ ডিফেন্ডারকে দেখুন'])}</h2>${shots('line')}</section>
+ <section class="band side" id="o-join"><div><h2>${t(['You’re only penalised if you join in','খেলায় জড়ালে তবেই শাস্তি'])}</h2><p>${t(['Standing there is allowed. Do one of these and the other team gets an indirect free kick where you did it. There’s normally no card.','শুধু দাঁড়িয়ে থাকলে সমস্যা নেই। এর কোনো একটি করলে সেই জায়গা থেকে অন্য দল পরোক্ষ ফ্রি কিক পায়। সাধারণত কার্ড হয় না।'])}</p></div>${shots('join')}</section>
+ <section class="band side" id="o-safe"><div><h2>${t(['When you can’t be offside','কখন অফসাইড হয় না'])}</h2><p>${t(['After a throw-in, corner or goal kick, offside counts again as soon as a team-mate plays the ball.','থ্রো-ইন, কর্নার বা গোল কিকের পর সতীর্থ আবার বল খেললেই অফসাইডের নিয়ম ফিরে আসে।'])}</p></div>${shots('safe')}</section></div>
+ <section class="band" id="o-try"><h2>${t(['Try it yourself','নিজে করে দেখুন'])}</h2><p class="lead">${t(['Drag the players. If the striker is in the red area, they’re in an offside position.','খেলোয়াড়দের টেনে সরান। স্ট্রাইকার লাল অংশে থাকলে সে অফসাইড অবস্থানে।'])}</p>
  <div class="sim"><div id="stage"><div class="duo" role="group" aria-label="${t(['How to see it','কীভাবে দেখবেন'])}"><button data-see="flat" aria-pressed="true">${t(['Move the players','খেলোয়াড় সরান'])}</button><button data-see="deep" aria-pressed="false">${t(['Watch in 3D','৩ডি-তে দেখুন'])}</button></div><div class="flatview"><div id="field" class="field" role="group" aria-label="${t(['Offside pitch','অফসাইডের মাঠ'])}"><canvas aria-hidden="true"></canvas><span id="linelab"></span>${['t0','t1','t2','t3','a','b'].map(d=>`<button class="drag${d==='b'?' small':''}" data-d="${d}" aria-label="${d==='a'?t(['Attacker','আক্রমণকারী']):d==='b'?t(['Ball','বল']):d==='t0'?t(['Goalkeeper','গোলরক্ষক']):t(['Defender','ডিফেন্ডার'])+' '+num(d[1])}. ${t(['Drag, or use the arrow keys','টানুন, বা তীরচিহ্নের বোতাম চাপুন'])}"></button>`).join('')}</div><div class="key"><span><i style="background:var(--card)"></i>${t(['Attackers','আক্রমণকারী'])}</span><span><i style="background:#2246c4"></i>${t(['Defenders','ডিফেন্ডার'])}</span><span><i style="background:#f2549b"></i>${t(['Goalkeeper','গোলরক্ষক'])}</span></div></div><div class="deepview" hidden>${short('mine',[mine()],t(['Your set-up in 3D','আপনার সাজানো খেলা ৩ডি-তে']),'mine')}</div></div>
  <div class="ctl"><div class="call" id="call" aria-live="polite"></div>
  <button class="btn" id="play"></button>
@@ -461,23 +445,12 @@ function offside(){
  <fieldset><legend>${t(['The ball comes from a','বল আসছে'])}</legend><div class="seg">${seg(SRC,'src')}</div></fieldset>
  <fieldset><legend>${t(['Then the attacker','তারপর আক্রমণকারী'])}</legend><div class="seg"><button data-go="1">${t(['Plays the ball','বল খেলে'])}</button><button data-go="0">${t(['Leaves it alone','বল ছেড়ে দেয়'])}</button></div></fieldset></div></div></section>
  ${checkCard()}
- <section class="band two tips"><div><h2>${t(['When you are watching','খেলা দেখার সময়'])}</h2>${li([
- ['Look at the defenders when the pass is hit, not when the attacker gets the ball.','আক্রমণকারী বল পাওয়ার সময় নয়, পাস দেওয়ার মুহূর্তে ডিফেন্ডারদের দেখুন।'],
- ['A late flag is normal. The assistant may wait to see how the attack ends.','দেরিতে পতাকা ওঠা স্বাভাবিক। আক্রমণের শেষ দেখতে সহকারী অপেক্ষা করতে পারেন।'],
- ['VAR can check offside before a goal.','গোলের আগের অফসাইড VAR দেখতে পারে।']])}</div>
- <div><h2>${t(['When you are playing','নিজে খেলার সময়'])}</h2>${li([
- ['Attacking: stay level with the second-last defender and start your run as the pass is hit.','আক্রমণে: শেষ থেকে দ্বিতীয় ডিফেন্ডারের সমান লাইনে থাকুন, পাস দেওয়ার মুহূর্তে দৌড় শুরু করুন।'],
- ['Caught offside? Leave the ball and keep out of your opponents’ way.','অফসাইডে পড়ে গেলে বল ছেড়ে দিন, প্রতিপক্ষের পথ থেকে সরে থাকুন।'],
- ['Defending: move up together. One defender left behind can keep everyone onside.','রক্ষণে: একসঙ্গে এগোন। একজন পেছনে থাকলে সবাই অনসাইড হয়ে যেতে পারে।'],
- ['Everyone: play until you hear the whistle.','সবার জন্য: বাঁশি না বাজা পর্যন্ত খেলুন।']])}</div></section>
- <section class="band" id="o-ask"><h2>${t(['Questions people ask','সবাই যা জানতে চায়'])}</h2><div class="list dt">${why.map(d=>`<details><summary>${t(d[0])}</summary><p>${t(d[1])}</p></details>`).join('')}</div><p class="src"><a href="${IF}offside/">${t(['Read the official wording of Law 11','আইন ১১-এর অফিসিয়াল ভাষা পড়ুন (ইংরেজি)'])}</a></p>
- <div class="finish"><div><h2>${t(['Ready to be the referee?','রেফারি হতে তৈরি?'])}</h2><p>${t(['Choose easy, medium or hard, and make the call.','সহজ, মাঝারি বা কঠিন বেছে নিন, তারপর সিদ্ধান্ত দিন।'])}</p></div><a class="btn go" href="#referee">${t(['Start the quiz','কুইজ শুরু করুন'])}</a></div></section>`;
- const show=k=>{$$('[data-ex]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ex===k));
-  $('#ex-say').textContent=t(k==='IN'?['The ringed attacker is past the line. Each of these four actions is an offence.','বৃত্ত দেওয়া আক্রমণকারী লাইন পেরিয়ে আছে। এই চারটি কাজের প্রতিটিই অপরাধ।']:['The attacker is behind the defence in all four, and play still goes on.','চারটিতেই আক্রমণকারী রক্ষণের পেছনে, তবু খেলা চলবে।']);
-  $('#ex').innerHTML=k==='IN'?ex(IN,'i',1):ex(OUT,'o',0)};
- show('IN');$$('[data-ex]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-pressed')==='true')return;show(b.dataset.ex);start();if(!Art.calm())$('#ex').animate({opacity:[0,1],translate:[(b.dataset.ex==='IN'?-24:24)+'px 0','0 0']},{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})});
+ <section class="band side" id="o-ask"><h2>${t(['Questions people ask','সবাই যা জানতে চায়'])}</h2><div><div class="list dt">${ask.map(d=>`<details><summary>${t(d[0])}</summary><p>${t(d[1])}</p></details>`).join('')}</div><p class="src"><a href="${IF}offside/">${t(['Read the official wording of Law 11','আইন ১১-এর অফিসিয়াল ভাষা পড়ুন (ইংরেজি)'])}</a></p></div></section>
+ <section class="band o-end"><h2>${t(['Think you’ve got it?','বুঝে গেছেন?'])}</h2><a class="btn go" href="#referee">${t(['Start the quiz','কুইজ শুরু করুন'])}</a></section>`;
+ $$('[data-shot]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.shot.split(' '),[,name,text,play,off]=SHOTS[k][i],s=typeof play==='function'?play():play;
+  panel(t(['Offside','অফসাইড']),t(name),`<p>${t(text)}</p>`,short('shot',[Film.fromPlay(s,{line:k==='safe'?null:secondLast(s),tag:[TAG[off?'off':'on'],off?'bad':'good'],c:name})],t(name),'solo'));start()});
  $$('[data-see]').forEach(b=>b.onclick=()=>{const deep=b.dataset.see==='deep';$$('[data-see]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('.flatview').hidden=deep;$('.deepview').hidden=!deep;drawSim();if(deep)$('.mine')._film.go(0,!Art.calm())});
- mineKey=JSON.stringify([S,src,go]);start();bindSim();live($('#app'));$('#play').onclick=play;drawSim();bindPath();bindParts()}
+ mineKey=JSON.stringify([S,src,go]);start();bindSim();live($('#app'));$('#play').onclick=play;drawSim()}
 /* ---------- Supabase ---------- */
 const DB=(()=>{
  if(!SUPABASE_URL||!SUPABASE_KEY)return null;
