@@ -1,0 +1,55 @@
+/* The Offside page. One idea holds it together: the red and white offside line.
+   It is drawn once under the title, and the ball rolls along it through the three checks. */
+.tape{display:block;height:5px;border-radius:3px;background:repeating-linear-gradient(90deg,#fff 0 14px,#ff3a2b 14px 28px)}
+.oneline{max-width:46ch;margin-top:6px;font-size:clamp(17px,1.6vw,21px);font-weight:600;line-height:1.35;text-wrap:pretty}:lang(bn) .oneline{line-height:1.5}
+.law-offside .head .tape{margin-top:13px;animation:draw 1.1s .15s var(--glide) both}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#app:has(.parts) .told b,#app:has(.parts) .cap b{display:block;font-size:1.08em;font-weight:700;line-height:1.3}
+:is(#o-watch,#o-check,#o-see,#o-try,#o-ask){scroll-margin-top:30px}#o-watch{scroll-margin-top:0}@media(max-height:500px) and (min-width:560px){:is(#o-check,#o-see,#o-try,#o-ask){scroll-margin-top:-26px}}
+/* room for the Ask the referee button below the last card */
+#o-ask{padding-bottom:84px}
+[hidden].flatview,[hidden].deepview{display:none}
+/* the parts of the page */
+.parts{position:sticky;top:var(--under,56px);z-index:4;display:flex;gap:4px;padding:5px var(--pad);overflow-x:auto;scrollbar-width:none;background:#4a0819f2;box-shadow:0 1px 0 var(--rule)}.parts::-webkit-scrollbar{display:none}
+.parts button{position:relative;flex:none;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap;transition:color .2s}
+.parts button::after{content:"";position:absolute;inset:auto 12px 5px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#fff 0 7px,#ff3a2b 7px 14px);scale:0 1;transform-origin:0 50%;transition:scale .35s var(--glide)}
+.parts [aria-current]{color:var(--ink)}.parts [aria-current]::after{scale:1}
+/* three checks */
+#path{display:grid;gap:18px;margin-top:16px}
+.checks{position:relative;display:grid;gap:22px}
+.checks>.tape{position:absolute;left:18px;top:18px;bottom:0;width:5px;height:auto;background:repeating-linear-gradient(#fff 0 14px,#ff3a2b 14px 28px);opacity:.9}
+.check{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:14px;transition:opacity .3s}
+.node{display:grid;place-items:center;width:42px;height:42px;border:3px solid var(--bg);border-radius:50%;background:#7d2340;font-size:18px;font-weight:800;line-height:1;transition:background .3s,color .3s}
+[data-at=done] .node{background:var(--card);color:var(--on)}[data-at=now] .node{color:#0000}
+.check h3{font-size:18px}.check p{margin-top:4px;max-width:44ch;color:var(--soft)}
+[data-at=later] h3{color:var(--soft)}
+.yn{display:flex;gap:8px;margin-top:10px}
+.yn button{min-width:84px;min-height:44px;padding:0 18px;border-radius:13px;background:var(--press);font-weight:700;text-align:center;transition:background .2s,color .2s,scale .35s var(--spring)}
+.yn button:active{scale:.95}.yn [aria-pressed=true]{background:var(--card);color:var(--on)}[data-at=now] .yn button{box-shadow:inset 0 0 0 2px #ffffffb3}
+.yn button:disabled{opacity:.45;cursor:default}
+.ball{position:absolute;z-index:1;left:-21px;top:-21px;width:42px;height:42px;background:url(art/balls.webp) 0 50%/1600% 100%;translate:var(--x,21px) var(--y,21px);filter:drop-shadow(0 4px 5px #1c0208aa)}
+.in .ball{transition:translate .8s var(--glide)}.ball.roll{animation:roll .4s steps(16) 2}
+@keyframes roll{to{background-position-x:106.667%}}
+.ruling{display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px 18px;align-items:center;min-height:128px;padding:16px 18px;border-radius:20px;background:var(--bar);transition:background .3s,color .3s}
+.ruling strong{display:block;font-size:26px;font-weight:800;font-stretch:80%;line-height:1.15}:lang(bn) .ruling strong{line-height:1.35}.ruling p{margin-top:3px;max-width:56ch}
+.ruling>button{grid-column:2;padding:0;justify-self:start;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.ruling>button[hidden]{display:none}
+.ruling.off{background:var(--red);color:#fff}.ruling.on{background:var(--card);color:var(--on)}
+.wave{width:56px;height:80px;overflow:visible;rotate:38deg;scale:.66;transition:rotate .6s var(--spring),scale .6s var(--spring)}
+.ruling.on .cloth path:first-child{stroke:var(--on);stroke-width:2}
+.ruling.off .wave{rotate:0deg;scale:1}.ruling.off .cloth{transform-origin:10px 20px;animation:wave .5s .3s ease-in-out 5 alternate}
+@keyframes wave{to{transform:skewY(7deg) scaleX(.9)}}
+/* two views in one place */
+.split{display:grid;gap:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--bar)}
+.duo button{min-height:44px;padding:4px 16px;border-radius:12px;font-weight:700;text-align:center;color:var(--soft);transition:background .2s,color .2s}
+.duo [aria-pressed=true]{background:var(--card);color:var(--on)}.duo [data-ex=IN][aria-pressed=true]{background:var(--red);color:#fff}
+#stage{display:grid;gap:10px;align-content:start}#stage .mine{margin:0}@media(min-height:721px),(min-width:900px) and (min-height:501px){#app #stage .mine .screen{aspect-ratio:1.2}}
+.tips>div{padding:16px 18px;border-radius:20px;background:var(--raise)}
+.finish{display:grid;gap:12px;margin-top:26px;padding:20px;border-radius:20px;background:var(--card);color:var(--on)}.finish .btn{background:var(--red);color:#fff;box-shadow:none;text-decoration:none;justify-self:start}
+@media(min-width:620px){.split{grid-template-columns:minmax(0,1fr) auto;align-items:end}.finish{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+@media(min-width:900px) and (min-height:501px){
+.parts{justify-content:center}
+.checks{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}.checks>.tape{inset:18px 0 auto;width:auto;height:5px;background:repeating-linear-gradient(90deg,#fff 0 14px,#ff3a2b 14px 28px)}.in .checks>.tape{animation:draw 1s var(--glide) both}
+.check{grid-template-columns:1fr;align-content:start}.check>div{display:grid;grid-template-rows:auto 1fr auto;height:100%}.check{grid-template-rows:42px 1fr}
+.ruling{grid-template-columns:58px minmax(0,1fr) auto}.ruling>button{grid-column:3}}
+@media(prefers-reduced-motion:reduce){.law-offside .head .tape,.in .checks>.tape,.ball.roll,.ruling.off .cloth{animation:none}.in .ball,.wave{transition:none}}
